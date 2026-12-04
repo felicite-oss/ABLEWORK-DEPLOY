@@ -32,9 +32,40 @@ export default function EmployerPostJob({ profile, refreshData, setActiveTab }) 
   const isDeactivated = profile?.account_status === 'Deactivated' || profile?.status === 'Deactivated';
   const isVerified = profile?.verification_status === 'Approved';
   const [jobType, setJobType] = useState('Full-Time');
-  // NEW STATES for Working Hours and Schedule
+   // NEW STATES for Working Hours and Schedule
   const [workingHours, setWorkingHours] = useState('');
   const [workSchedule, setWorkSchedule] = useState('');
+  const [scheduleDays, setScheduleDays] = useState([]);
+  const [startTime, setStartTime] = useState('');
+  const [endTime, setEndTime] = useState('');
+
+  // Synchronize the widget selections into the single `workSchedule` string for the backend
+  useEffect(() => {
+    if (scheduleDays.length === 0 || !startTime || !endTime) {
+      setWorkSchedule('');
+      return;
+    }
+    
+    const dayOrder = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    const sortedDays = [...scheduleDays].sort((a, b) => dayOrder.indexOf(a) - dayOrder.indexOf(b));
+    
+    let dayString = '';
+    if (sortedDays.length === 7) dayString = 'Every day';
+    else if (sortedDays.length === 5 && sortedDays.every(d => ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'].includes(d))) dayString = 'Mon-Fri';
+    else if (sortedDays.length === 2 && sortedDays.includes('Sat') && sortedDays.includes('Sun')) dayString = 'Weekends';
+    else dayString = sortedDays.join(', ');
+
+    const formatTime = (time) => {
+      if (!time) return '';
+      const [h, m] = time.split(':');
+      const hour = parseInt(h);
+      const ampm = hour >= 12 ? 'PM' : 'AM';
+      const formattedHour = hour % 12 || 12;
+      return `${formattedHour}:${m} ${ampm}`;
+    };
+
+    setWorkSchedule(`${dayString}, ${formatTime(startTime)}–${formatTime(endTime)}`);
+  }, [scheduleDays, startTime, endTime]);
 
   useEffect(() => {
     if (salaryRange.trim() === '') {
@@ -263,8 +294,11 @@ const accommodationSuggestions = [
         setStatusMessage({ type: 'success', text: 'Job posted successfully! Redirecting to dashboard...' });
         setJobTitle('');
         setJobDescription('');
-        setWorkingHours('');
+                setWorkingHours('');
         setWorkSchedule('');
+        setScheduleDays([]);
+        setStartTime('');
+        setEndTime('');
         setSelectedSkills([]);
         setCurrentSkill('');
         setSelectedAccommodations([]);
@@ -443,18 +477,62 @@ const accommodationSuggestions = [
               />
             </div>
 
-            <div className="flex flex-col gap-1.5 sm:gap-2">
+                        <div className="flex flex-col gap-1.5 sm:gap-2">
               <label className={`text-xs sm:text-sm font-extrabold uppercase tracking-wider ${pageText}`}>
                 Work Schedule <span className={isDark ? 'text-white' : 'text-red-500'}>*</span>
               </label>
-              <input
-                type="text"
-                placeholder="e.g. Mon–Fri, 9am–6pm"
-                value={workSchedule}
-                onChange={(e) => setWorkSchedule(e.target.value)}
-                required
-                className={inputSmCls}
-              />
+              
+              <div className="flex flex-col gap-2">
+                {/* Days Selection Widget */}
+                <div className="flex flex-wrap gap-1">
+                  {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(day => {
+                    const isSelected = scheduleDays.includes(day);
+                    return (
+                      <button
+                        key={day}
+                        type="button"
+                        onClick={() => {
+                          if (isSelected) setScheduleDays(scheduleDays.filter(d => d !== day));
+                          else setScheduleDays([...scheduleDays, day]);
+                        }}
+                        className={`px-2 py-1.5 rounded-md text-[10px] sm:text-xs font-bold border-2 transition-all ${
+                          isSelected
+                            ? 'bg-[var(--color-accent)] border-[var(--color-accent)] text-[var(--color-background)]'
+                            : isDark
+                              ? 'bg-black border-white/50 text-white hover:border-white'
+                              : 'bg-white border-gray-200 text-[#03045E] hover:border-[var(--color-accent)]'
+                        }`}
+                      >
+                        {day}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Time Picker Widget */}
+                <div className="flex items-center gap-2">
+                  <input
+                    type="time"
+                    value={startTime}
+                    onChange={(e) => setStartTime(e.target.value)}
+                    required
+                    className={inputSmCls}
+                    title="Start Time"
+                  />
+                  <span className={`text-xs font-bold ${pageText}`}>to</span>
+                  <input
+                    type="time"
+                    value={endTime}
+                    onChange={(e) => setEndTime(e.target.value)}
+                    required
+                    className={inputSmCls}
+                    title="End Time"
+                  />
+                </div>
+                
+                {/* Hidden input for HTML5 form validation */}
+                <input type="text" value={workSchedule} required readOnly className="hidden" />
+              </div>
             </div>
           </div>
 
