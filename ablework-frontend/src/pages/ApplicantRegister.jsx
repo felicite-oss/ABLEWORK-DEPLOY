@@ -112,20 +112,6 @@ export default function ApplicantRegister() {
     return () => { document.body.style.overflow = ''; };
   }, [mapExpanded]);
 
-  // Close the disability dropdown when clicking outside of it
-  const disabilityDropdownRef = useRef(null);
-  useEffect(() => {
-    const handleClickOutside = (event) => {
-      if (disabilityDropdownRef.current && !disabilityDropdownRef.current.contains(event.target)) {
-        setDisabilityDropdownOpen(false);
-      }
-    };
-    if (disabilityDropdownOpen) {
-      document.addEventListener('mousedown', handleClickOutside);
-      return () => document.removeEventListener('mousedown', handleClickOutside);
-    }
-  }, [disabilityDropdownOpen]);
-
   const toggleSelection = (item, selectedArray, setSelectedArray) => {
     if (selectedArray.includes(item)) {
       setSelectedArray(selectedArray.filter(i => i !== item));
@@ -158,8 +144,8 @@ const availableDisabilities = [
 
     const [selectedDisabilities, setSelectedDisabilities] = useState([]);
   const [showOtherDisability, setShowOtherDisability] = useState(false);
+  const [isDisabilityDropdownOpen, setIsDisabilityDropdownOpen] = useState(false);
   const [otherDisability, setOtherDisability] = useState('');
-  const [disabilityDropdownOpen, setDisabilityDropdownOpen] = useState(false);
 
   const handleCustomDisabilityKeyDown = (e) => {
     if (e.key === 'Enter') {
@@ -1170,8 +1156,7 @@ const handleAddressType = (e) => {
               </div>
 
               <hr aria-hidden="true" className="border-[#03045E]/10" />
-
-                         <fieldset className="flex flex-col gap-3">
+              <fieldset className="flex flex-col gap-3">
                 <legend tabIndex="0" title="Physical &amp; Sensory Profile (Work-Enabled)" className="text-xs sm:text-sm font-bold text-[#03045E] focus:outline-none">Physical &amp; Sensory Profile (Work-Enabled) <span className="text-[#03045E]">*</span></legend>
                 <p tabIndex="0" title="Select applicable physical or sensory categories for tailored job accommodation matching." className="text-[11px] sm:text-xs text-[#03045E] focus:outline-none">Select applicable physical or sensory categories for tailored job accommodation matching.</p>
 
@@ -1195,103 +1180,87 @@ const handleAddressType = (e) => {
                   </div>
                 )}
 
-                {/* --- DROPDOWN TRIGGER --- */}
-                <div className="relative" ref={disabilityDropdownRef}>
-                  <button
-                    type="button"
-                    onClick={() => setDisabilityDropdownOpen(prev => !prev)}
-                    className="w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-lg text-[10px] sm:text-xs font-semibold border bg-white text-[#03045E] border-[#03045E]/30 hover:border-[#2C7FFF] transition"
-                    aria-haspopup="listbox"
-                    aria-expanded={disabilityDropdownOpen}
-                    aria-label="Open physical and sensory conditions dropdown"
-                    title="Click to open the list of physical or sensory conditions"
+                {/* Dropdown Toggle */}
+                <button
+                  type="button"
+                  onClick={() => setIsDisabilityDropdownOpen(prev => !prev)}
+                  aria-expanded={isDisabilityDropdownOpen}
+                  aria-controls="disability-dropdown"
+                  title="Open the list of physical or sensory conditions"
+                  className={`w-full flex items-center justify-between gap-2 px-4 py-3 rounded-lg border-2 bg-white text-[#03045E] text-xs sm:text-sm font-bold transition ${
+                    isDisabilityDropdownOpen ? 'border-[#2C7FFF]' : 'border-[#03045E]/30 hover:border-[#2C7FFF]'
+                  }`}
+                >
+                  <span>
+                    {selectedDisabilities.length > 0
+                      ? `${selectedDisabilities.length} condition${selectedDisabilities.length > 1 ? 's' : ''} selected — tap to ${isDisabilityDropdownOpen ? 'hide' : 'edit'}`
+                      : 'Select conditions'}
+                  </span>
+                  <svg
+                    aria-hidden="true"
+                    className={`w-4 h-4 shrink-0 transition-transform duration-300 ${isDisabilityDropdownOpen ? 'rotate-180' : ''}`}
+                    fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24"
                   >
-                    <span className="truncate">
-                      {selectedDisabilities.length > 0
-                        ? `${selectedDisabilities.length} condition${selectedDisabilities.length > 1 ? 's' : ''} selected`
-                        : 'Select conditions...'}
-                    </span>
-                    <svg
-                      aria-hidden="true"
-                      className={`w-4 h-4 shrink-0 transition-transform duration-200 ${disabilityDropdownOpen ? 'rotate-180' : ''}`}
-                      fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24"
-                    >
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
-                    </svg>
-                  </button>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+                  </svg>
+                </button>
 
-                  {disabilityDropdownOpen && (
-                    <div
-                      role="listbox"
-                      aria-label="Physical and sensory conditions"
-                      className="absolute z-[70] top-full left-0 mt-1 w-full bg-white border border-[#03045E]/20 rounded-lg shadow-xl p-2.5 max-h-72 overflow-y-auto"
-                    >
-                      <div className="grid grid-cols-2 gap-2">
-                        {availableDisabilities.map((disability) => (
-                          <button
-                            type="button"
-                            key={disability}
-                            role="option"
-                            aria-selected={selectedDisabilities.includes(disability)}
-                            onClick={() => toggleSelection(disability, selectedDisabilities, setSelectedDisabilities)}
-                            className={`px-2.5 py-1.5 rounded-md text-[10px] sm:text-xs font-semibold border text-left transition ${
-                              selectedDisabilities.includes(disability)
-                                ? 'bg-[#03045E] text-white border-[#03045E]'
-                                : 'bg-white text-[#03045E] border-[#03045E]/20 hover:border-[#2C7FFF]'
-                            }`}
-                            title={`Click to select or deselect ${disability}`}
-                            aria-label={`Select ${disability} as a physical or sensory condition`}
-                          >
-                            {disability} {selectedDisabilities.includes(disability) ? '✓' : '+'}
-                          </button>
-                        ))}
-                      </div>
-
-                      <div className="mt-2 pt-2 border-t border-[#03045E]/10">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setDisabilityDropdownOpen(false);
-                            setShowOtherDisability(true);
-                          }}
-                          className="w-full px-3 py-1.5 rounded-md text-[10px] sm:text-xs font-semibold border bg-white text-[#03045E] border-[#03045E]/20 hover:border-[#2C7FFF] transition text-left"
-                          title="Click to type an unlisted physical or sensory condition"
-                          aria-label="Add other physical or sensory condition"
-                        >
-                          Other (Specify) +
-                        </button>
-                      </div>
-                    </div>
-                  )}
-                </div>
-
-                {/* --- OTHER INPUT (shown only after choosing "Other") --- */}
-                {showOtherDisability && (
-                  <div className="flex flex-col gap-2 mt-1">
-                    <div className="flex items-start gap-2">
-                      <input
-                        type="text"
-                        value={otherDisability}
-                        onChange={(e) => setOtherDisability(e.target.value)}
-                        onKeyDown={handleCustomDisabilityKeyDown}
-                        placeholder="Type custom condition and press Enter (or pick below)..."
-                        className="flex-1 w-full p-3 border border-[#03045E]/20 rounded-lg bg-white text-[#03045E]"
-                        title="Type a custom physical or sensory condition and press Enter."
-                        aria-label="Custom condition input. Type a custom physical or sensory condition and press Enter to add it."
-                      />
+                {/* Dropdown Panel (2 columns) */}
+                {isDisabilityDropdownOpen && (
+                  <div
+                    id="disability-dropdown"
+                    role="group"
+                    aria-label="Physical and sensory condition options"
+                    className="grid grid-cols-2 gap-2 p-3 rounded-lg border border-[#03045E]/20 bg-white animate-fadeIn max-h-72 overflow-y-auto"
+                  >
+                    {availableDisabilities.map((disability) => (
                       <button
                         type="button"
-                        onClick={() => {
-                          setShowOtherDisability(false);
-                          setOtherDisability('');
-                        }}
-                        className="px-3 py-2 rounded-lg text-[10px] sm:text-xs font-bold border border-[#03045E]/20 bg-white text-[#03045E] hover:border-red-500 hover:text-red-500 transition"
-                        title="Close custom condition input"
-                        aria-label="Close custom condition input"
+                        key={disability}
+                        onClick={() => toggleSelection(disability, selectedDisabilities, setSelectedDisabilities)}
+                        className={`w-full text-left px-3 py-2 rounded-lg text-[10px] sm:text-xs font-semibold border transition ${
+                          selectedDisabilities.includes(disability)
+                            ? 'bg-[#03045E] text-white border-[#03045E]'
+                            : 'bg-white text-[#03045E] border-[#03045E]/30 hover:border-[#2C7FFF]'
+                        }`}
+                        title={`Click to select or deselect ${disability}`}
+                        aria-label={`Select ${disability} as a physical or sensory condition`}
+                        aria-pressed={selectedDisabilities.includes(disability)}
                       >
-                        ✕
+                        {disability} {selectedDisabilities.includes(disability) ? '✓' : '+'}
                       </button>
-                    </div>
+                    ))}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsDisabilityDropdownOpen(false);
+                        setShowOtherDisability(true);
+                      }}
+                      className={`w-full text-left px-3 py-2 rounded-lg text-[10px] sm:text-xs font-semibold border transition ${
+                        showOtherDisability
+                          ? 'bg-[#03045E] text-white border-[#03045E]'
+                          : 'bg-white text-[#03045E] border-[#03045E]/30 hover:border-[#2C7FFF]'
+                      }`}
+                      title="Click to type an unlisted physical or sensory condition"
+                      aria-label="Add other physical or sensory condition"
+                    >
+                      Other +
+                    </button>
+                  </div>
+                )}
+
+                {showOtherDisability && (
+                  <div className="flex flex-col gap-2 mt-1">
+                    <input
+                      type="text"
+                      value={otherDisability}
+                      onChange={(e) => setOtherDisability(e.target.value)}
+                      onKeyDown={handleCustomDisabilityKeyDown}
+                      placeholder="Type custom condition and press Enter (or pick below)..."
+                      className="w-full p-3 border border-[#03045E]/20 rounded-lg bg-white text-[#03045E]"
+                      title="Type a custom physical or sensory condition and press Enter."
+                      aria-label="Custom condition input. Type a custom physical or sensory condition and press Enter to add it."
+                    />
                     {otherDisability.length > 0 && (
                       <div className="flex flex-wrap gap-2 animate-fadeIn">
                         {extendedDisabilities
