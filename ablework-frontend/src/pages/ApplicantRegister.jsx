@@ -120,24 +120,24 @@ export default function ApplicantRegister() {
     }
   };
 
-const availableDisabilities = [
-    // Sensory: Vision
-    'Total Blindness','Partially Blind', 'Low Vision', 'Color Blindness',
-    // Sensory: Hearing & Speech
-    'Deafness', 'Hard of Hearing', 'Muteness', 'Speech Impairment', 
-    // Sensory: Combinations
-    'Deafblindness', 
-    // Physical: Amputations
+const sensoryDisabilities = [
+    'Total Blindness', 'Partially Blind', 'Low Vision', 'Color Blindness',
+    'Deafness', 'Hard of Hearing', 'Muteness', 'Speech Impairment',
+    'Deafblindness'
+  ];
+
+  const physicalDisabilities = [
     'Upper Limb Amputation (Left)', 'Upper Limb Amputation (Right)', 'Upper Limb Amputation (Both)',
     'Lower Limb Amputation (Left)', 'Lower Limb Amputation (Right)', 'Lower Limb Amputation (Both)',
-    // Physical: Polio
     'Polio (Upper Limbs)', 'Polio (Lower Limbs)', 'Polio (One Side)',
-    // Physical: Motor & Neuromuscular
     'Paraplegia (Lower Body)', 'Hemiplegia (One Side)', 'Quadriplegia (All Limbs)', 
-    'Cerebral Palsy', 'Limited Fine Motor Skills'
+    'Cerebral Palsy', 'Limited Fine Motor Skills',
+    'Spinal Cord Injury', 'Muscular Dystrophy', 'Spina Bifida', 
+    'Dwarfism', 'Scoliosis', 'Multiple Sclerosis', 'Chronic Pain'
   ];
 
   const extendedDisabilities = [
+    // You can keep this for the search suggestions if needed, or remove it if it's now redundant
     'Spinal Cord Injury', 'Muscular Dystrophy', 'Spina Bifida', 
     'Dwarfism', 'Scoliosis', 'Multiple Sclerosis', 'Chronic Pain'
   ];
@@ -1219,47 +1219,85 @@ const handleAddressType = (e) => {
                   </svg>
                 </button>
 
-                {/* Dropdown Panel (2 columns) */}
+                              {/* Dropdown Panel (2 Categories, 2 Columns) */}
                 {isDisabilityDropdownOpen && (
                   <div
                     id="disability-dropdown"
                     role="group"
                     aria-label="Physical and sensory condition options"
-                    className="grid grid-cols-2 gap-2 p-3 rounded-lg border border-[#03045E]/20 bg-white animate-fadeIn max-h-72 overflow-y-auto"
+                    className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-3 rounded-lg border border-[#03045E]/20 bg-white animate-fadeIn max-h-80 overflow-y-auto"
                   >
-                    {availableDisabilities.map((disability) => (
+                    {/* Physical Disabilities Column */}
+                    <div className="flex flex-col gap-2">
+                      <span className="text-[10px] font-black uppercase tracking-widest text-[#03045E]/60 border-b border-[#03045E]/10 pb-1 mb-1">
+                        Physical Disabilities
+                      </span>
+                      <div className="flex flex-col gap-1.5">
+                        {physicalDisabilities.map((disability) => (
+                          <button
+                            type="button"
+                            key={disability}
+                            onClick={() => toggleSelection(disability, selectedDisabilities, setSelectedDisabilities)}
+                            className={`w-full text-left px-3 py-2 rounded-lg text-[10px] sm:text-xs font-semibold border transition ${
+                              selectedDisabilities.includes(disability)
+                                ? 'bg-[#03045E] text-white border-[#03045E]'
+                                : 'bg-white text-[#03045E] border-[#03045E]/30 hover:border-[#2C7FFF]'
+                            }`}
+                            title={`Click to select or deselect ${disability}`}
+                            aria-label={`Select ${disability} as a physical condition`}
+                            aria-pressed={selectedDisabilities.includes(disability)}
+                          >
+                            {disability} {selectedDisabilities.includes(disability) ? '✓' : '+'}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Sensory Disabilities Column */}
+                    <div className="flex flex-col gap-2">
+                      <span className="text-[10px] font-black uppercase tracking-widest text-[#03045E]/60 border-b border-[#03045E]/10 pb-1 mb-1">
+                        Sensory Disabilities
+                      </span>
+                      <div className="flex flex-col gap-1.5">
+                        {sensoryDisabilities.map((disability) => (
+                          <button
+                            type="button"
+                            key={disability}
+                            onClick={() => toggleSelection(disability, selectedDisabilities, setSelectedDisabilities)}
+                            className={`w-full text-left px-3 py-2 rounded-lg text-[10px] sm:text-xs font-semibold border transition ${
+                              selectedDisabilities.includes(disability)
+                                ? 'bg-[#03045E] text-white border-[#03045E]'
+                                : 'bg-white text-[#03045E] border-[#03045E]/30 hover:border-[#2C7FFF]'
+                            }`}
+                            title={`Click to select or deselect ${disability}`}
+                            aria-label={`Select ${disability} as a sensory condition`}
+                            aria-pressed={selectedDisabilities.includes(disability)}
+                          >
+                            {disability} {selectedDisabilities.includes(disability) ? '✓' : '+'}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Other Button (Spans both columns) */}
+                    <div className="sm:col-span-2 mt-1 pt-2 border-t border-[#03045E]/10">
                       <button
                         type="button"
-                        key={disability}
-                        onClick={() => toggleSelection(disability, selectedDisabilities, setSelectedDisabilities)}
+                        onClick={() => {
+                          setIsDisabilityDropdownOpen(false);
+                          setShowOtherDisability(true);
+                        }}
                         className={`w-full text-left px-3 py-2 rounded-lg text-[10px] sm:text-xs font-semibold border transition ${
-                          selectedDisabilities.includes(disability)
+                          showOtherDisability
                             ? 'bg-[#03045E] text-white border-[#03045E]'
                             : 'bg-white text-[#03045E] border-[#03045E]/30 hover:border-[#2C7FFF]'
                         }`}
-                        title={`Click to select or deselect ${disability}`}
-                        aria-label={`Select ${disability} as a physical or sensory condition`}
-                        aria-pressed={selectedDisabilities.includes(disability)}
+                        title="Click to type an unlisted physical or sensory condition"
+                        aria-label="Add other physical or sensory condition"
                       >
-                        {disability} {selectedDisabilities.includes(disability) ? '✓' : '+'}
+                        Other +
                       </button>
-                    ))}
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setIsDisabilityDropdownOpen(false);
-                        setShowOtherDisability(true);
-                      }}
-                      className={`w-full text-left px-3 py-2 rounded-lg text-[10px] sm:text-xs font-semibold border transition ${
-                        showOtherDisability
-                          ? 'bg-[#03045E] text-white border-[#03045E]'
-                          : 'bg-white text-[#03045E] border-[#03045E]/30 hover:border-[#2C7FFF]'
-                      }`}
-                      title="Click to type an unlisted physical or sensory condition"
-                      aria-label="Add other physical or sensory condition"
-                    >
-                      Other +
-                    </button>
+                    </div>
                   </div>
                 )}
 
