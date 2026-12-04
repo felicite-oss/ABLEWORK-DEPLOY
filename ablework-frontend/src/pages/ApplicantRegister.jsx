@@ -1436,23 +1436,25 @@ const handleAddressType = (e) => {
               <fieldset className="flex flex-col gap-3">
                 <legend tabIndex="0" title="Your Skills" className="text-xs sm:text-sm font-bold text-[#03045E] focus:outline-none">Your Skills <span className="text-[#03045E]">*</span></legend>
                 
-                {/* Primary Input for Semantic SBERT with detailed TalkBack instructions */}
-                <div className="flex flex-col gap-2 mt-1 relative">
-                  <input
-                    type="text"
-                    value={otherSkill}
-                    onChange={(e) => setOtherSkill(e.target.value)}
-                    onKeyDown={handleCustomSkillKeyDown}
-                    placeholder="Type a skill or phrase and press Enter..."
-                    className="w-full p-3.5 sm:p-4 border-2 border-[#03045E]/20 rounded-xl bg-white text-[#03045E] focus:border-[#2C7FFF] outline-none transition font-bold text-xs sm:text-sm shadow-inner"
-                    title="Type a skill or experience and press Enter."
-                    aria-label="Your Skills text input. Describe your abilities in your own words, like a phrase or sentence, and press Enter to add it. Alternatively, you can browse and select from the popular recommendation chips listed below to add skills to your profile."
-                  />
-                  
-                  {/* Visual 'Press Enter' hint (Hidden from screen readers) */}
-                  <div className="absolute right-4 top-1/2 -translate-y-1/2 flex items-center gap-1.5 pointer-events-none opacity-50" aria-hidden="true">
-                    <span className="text-[10px] font-black uppercase tracking-widest text-[#03045E]">Press Enter</span>
-                    <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="3" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" /></svg>
+                            {/* Primary Input for Semantic SBERT with detailed TalkBack instructions */}
+                <div className="flex flex-col gap-2 mt-1">
+                  <div className="relative w-full">
+                    <input
+                      type="text"
+                      value={otherSkill}
+                      onChange={(e) => setOtherSkill(e.target.value)}
+                      onKeyDown={handleCustomSkillKeyDown}
+                      placeholder="Type a skill or phrase and press Enter..."
+                      className="w-full p-3.5 sm:p-4 pr-28 sm:pr-32 border-2 border-[#03045E]/20 rounded-xl bg-white text-[#03045E] focus:border-[#2C7FFF] outline-none transition font-bold text-xs sm:text-sm shadow-inner"
+                      title="Type a skill or experience and press Enter."
+                      aria-label="Your Skills text input. Describe your abilities in your own words, like a phrase or sentence, and press Enter to add it. Alternatively, you can browse and select from the popular recommendation chips listed below to add skills to your profile."
+                    />
+                    
+                    {/* Visual 'Press Enter' hint (Hidden from screen readers) */}
+                    <div className="absolute right-4 top-1/2 -translate-y-1/2 flex items-center gap-1.5 pointer-events-none opacity-50" aria-hidden="true">
+                      <span className="text-[10px] font-black uppercase tracking-widest text-[#03045E]">Press Enter</span>
+                      <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="3" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" /></svg>
+                    </div>
                   </div>
                   
                   {otherSkill.length > 0 && (
