@@ -164,7 +164,20 @@ const availableAccommodations = [
     'Frequent Breaks', 'Service Animal', 'Adjustable Desk', 'Voice-to-Text Software', 
     'Large Print Documents', 'Step-Free Access', 'Walking Assistant', 'Accessible Parking'
   ];
-  const [selectedAccommodations, setSelectedAccommodations] = useState([]);
+   const [selectedAccommodations, setSelectedAccommodations] = useState([]);
+  const [isAccommodationDropdownOpen, setIsAccommodationDropdownOpen] = useState(false);
+  const [showOtherAccommodation, setShowOtherAccommodation] = useState(false);
+  const [otherAccommodation, setOtherAccommodation] = useState('');
+
+  const handleCustomAccommodationKeyDown = (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      if (otherAccommodation.trim() && !selectedAccommodations.includes(otherAccommodation.trim())) {
+        setSelectedAccommodations([...selectedAccommodations, otherAccommodation.trim()]);
+        setOtherAccommodation('');
+      }
+    }
+  };
 
 const defaultAvailable = [
     'Data Entry', 
@@ -1311,27 +1324,112 @@ const handleAddressType = (e) => {
                 </div>
               </fieldset>
 
-              <fieldset className="flex flex-col gap-3">
+                           <fieldset className="flex flex-col gap-3">
                 <legend tabIndex="0" title="Accommodations (Optional)" className="text-xs sm:text-sm font-bold text-[#03045E] focus:outline-none"> Accommodations <span className="text-[#03045E] font-normal ml-1">(Optional)</span></legend>
-                <div className="flex flex-wrap gap-2">
-                  {availableAccommodations.map((acc) => (
+
+                {selectedAccommodations.length > 0 && (
+                  <div className="flex flex-wrap gap-2 p-3 bg-gray-50 rounded-lg border border-gray-200">
+                    <span className="w-full text-xs font-bold text-gray-500 uppercase tracking-wider">Selected Accommodations:</span>
+                    {selectedAccommodations.map(acc => (
+                      <span key={acc} className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#03045E]/15 text-[#03045E] text-[10px] sm:text-xs font-bold rounded-md shadow-sm border border-[#03045E]/30">
+                        {acc}
+                        <button 
+                          type="button" 
+                          onClick={() => setSelectedAccommodations(selectedAccommodations.filter(a => a !== acc))}
+                          className="hover:text-red-500 font-bold ml-0.5"
+                          title={`Remove ${acc}`}
+                          aria-label={`Remove ${acc} from selected accommodations`}
+                        >
+                          ✕
+                        </button>
+                      </span>
+                    ))}
+                  </div>
+                )}
+
+                {/* Dropdown Toggle */}
+                <button
+                  type="button"
+                  onClick={() => setIsAccommodationDropdownOpen(prev => !prev)}
+                  aria-expanded={isAccommodationDropdownOpen}
+                  aria-controls="accommodation-dropdown"
+                  title="Open the list of accommodations"
+                  className={`w-full flex items-center justify-between gap-2 px-4 py-3 rounded-lg border-2 bg-white text-[#03045E] text-xs sm:text-sm font-bold transition ${
+                    isAccommodationDropdownOpen ? 'border-[#2C7FFF]' : 'border-[#03045E]/30 hover:border-[#2C7FFF]'
+                  }`}
+                >
+                  <span>
+                    {selectedAccommodations.length > 0
+                      ? `${selectedAccommodations.length} accommodation${selectedAccommodations.length > 1 ? 's' : ''} selected — tap to ${isAccommodationDropdownOpen ? 'hide' : 'edit'}`
+                      : 'Select accommodations'}
+                  </span>
+                  <svg
+                    aria-hidden="true"
+                    className={`w-4 h-4 shrink-0 transition-transform duration-300 ${isAccommodationDropdownOpen ? 'rotate-180' : ''}`}
+                    fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24"
+                  >
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+                  </svg>
+                </button>
+
+                {/* Dropdown Panel (2 columns) */}
+                {isAccommodationDropdownOpen && (
+                  <div
+                    id="accommodation-dropdown"
+                    role="group"
+                    aria-label="Accommodation options"
+                    className="grid grid-cols-2 gap-2 p-3 rounded-lg border border-[#03045E]/20 bg-white animate-fadeIn max-h-72 overflow-y-auto"
+                  >
+                    {availableAccommodations.map((acc) => (
+                      <button
+                        type="button"
+                        key={acc}
+                        onClick={() => toggleSelection(acc, selectedAccommodations, setSelectedAccommodations)}
+                        className={`w-full text-left px-3 py-2 rounded-lg text-[10px] sm:text-xs font-semibold border transition ${
+                          selectedAccommodations.includes(acc)
+                            ? 'bg-[#03045E] text-white border-[#03045E]'
+                            : 'bg-white text-[#03045E] border-[#03045E]/30 hover:border-[#2C7FFF]'
+                        }`}
+                        title={`Click to select or deselect ${acc}`}
+                        aria-label={`Select ${acc} as a required workplace accommodation`}
+                        aria-pressed={selectedAccommodations.includes(acc)}
+                      >
+                        {acc} {selectedAccommodations.includes(acc) ? '✓' : '+'}
+                      </button>
+                    ))}
                     <button
                       type="button"
-                      key={acc}
-                      onClick={() => toggleSelection(acc, selectedAccommodations, setSelectedAccommodations)}
-                      className={`px-3 py-1.5 sm:px-3.5 sm:py-1.5 rounded-lg text-[10px] sm:text-xs font-semibold border transition ${
-                        selectedAccommodations.includes(acc)
+                      onClick={() => {
+                        setIsAccommodationDropdownOpen(false);
+                        setShowOtherAccommodation(true);
+                      }}
+                      className={`w-full text-left px-3 py-2 rounded-lg text-[10px] sm:text-xs font-semibold border transition ${
+                        showOtherAccommodation
                           ? 'bg-[#03045E] text-white border-[#03045E]'
                           : 'bg-white text-[#03045E] border-[#03045E]/30 hover:border-[#2C7FFF]'
                       }`}
-                      title={`Click to select or deselect ${acc}`}
-                      aria-label={`Select ${acc} as a required workplace accommodation`}
-                      aria-pressed={selectedAccommodations.includes(acc)}
+                      title="Click to type an unlisted accommodation"
+                      aria-label="Add other accommodation"
                     >
-                      {acc} {selectedAccommodations.includes(acc) ? '✓' : '+'}
+                      Other +
                     </button>
-                  ))}
-</div>
+                  </div>
+                )}
+
+                {showOtherAccommodation && (
+                  <div className="flex flex-col gap-2 mt-1">
+                    <input
+                      type="text"
+                      value={otherAccommodation}
+                      onChange={(e) => setOtherAccommodation(e.target.value)}
+                      onKeyDown={handleCustomAccommodationKeyDown}
+                      placeholder="Type custom accommodation and press Enter..."
+                      className="w-full p-3 border border-[#03045E]/20 rounded-lg bg-white text-[#03045E] focus:outline-none focus:border-[#2C7FFF]"
+                      title="Type a custom accommodation and press Enter."
+                      aria-label="Custom accommodation input. Type a custom accommodation and press Enter to add it."
+                    />
+                  </div>
+                )}
               </fieldset>
 
               {/* --- SEMANTIC AI ALIGNED SKILLS SECTION --- */}
