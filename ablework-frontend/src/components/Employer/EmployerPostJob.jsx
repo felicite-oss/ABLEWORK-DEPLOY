@@ -20,9 +20,10 @@ export default function EmployerPostJob({ profile, refreshData, setActiveTab }) 
   const [currency, setCurrency] = useState('PHP');
   const [salaryRange, setSalaryRange] = useState('');
   const [salaryError, setSalaryError] = useState('');
-  const [maxApplications, setMaxApplications] = useState(50);
+   const [maxApplications, setMaxApplications] = useState(50);
   const [selectedBenefits, setSelectedBenefits] = useState([]);
   const [currentBenefit, setCurrentBenefit] = useState('');
+  const [isBenefitDropdownOpen, setIsBenefitDropdownOpen] = useState(false);
   const [selectedDisabilities, setSelectedDisabilities] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
   const [statusMessage, setStatusMessage] = useState({ type: '', text: '' }); 
@@ -685,42 +686,118 @@ const accommodationSuggestions = [
 
           </div>
 
-          {/* Row 3: Benefits Package */}
+                 {/* Row 3: Benefits Package */}
           <div className="flex flex-col gap-2 sm:gap-3 w-full">
             <label className={`text-xs sm:text-sm font-extrabold uppercase tracking-wider ${pageText}`}>
               Benefits Package
             </label>
             <p className={`text-[10px] sm:text-xs font-semibold mb-1 ${muted}`}>Select DOLE-mandated and company-initiated benefits.</p>
             
-            <select
-              value=""
-              onChange={(e) => {
-                const val = e.target.value;
-                if (val && !selectedBenefits.includes(val)) {
-                  setSelectedBenefits([...selectedBenefits, val]);
-                }
-              }}
-              className={`w-full p-2 sm:p-3 border-2 rounded-md font-semibold focus:outline-none transition-all text-xs sm:text-sm cursor-pointer appearance-none ${
-                isContrast || isDarkMode
-                  ? 'border-white bg-black text-white focus:border-white'
-                  : 'border-gray-200 bg-white text-[#03045E] focus:border-gray-200'
+            {/* Dropdown Toggle */}
+            <button
+              type="button"
+              onClick={() => setIsBenefitDropdownOpen(prev => !prev)}
+              aria-expanded={isBenefitDropdownOpen}
+              aria-controls="benefit-dropdown"
+              title="Open the list of benefits"
+              className={`w-full flex items-center justify-between gap-2 px-4 py-3 rounded-lg border-2 font-bold transition ${
+                isDark
+                  ? `bg-black text-white ${isBenefitDropdownOpen ? 'border-white' : 'border-white/30 hover:border-white'}`
+                  : `bg-white text-[#03045E] ${isBenefitDropdownOpen ? 'border-[#2C7FFF]' : 'border-gray-200 hover:border-[#2C7FFF]'}`
               }`}
             >
-              <option value="" disabled>+ Add a benefit...</option>
-              <optgroup label="DOLE-Mandated (Labor Code)">
-                {doleMandatedBenefits.filter(b => !selectedBenefits.includes(b)).map(benefit => (
-                  <option key={benefit} value={benefit}>{benefit}</option>
-                ))}
-              </optgroup>
-              <optgroup label="Company Perks">
-                {standardBenefits.filter(b => !selectedBenefits.includes(b)).map(benefit => (
-                  <option key={benefit} value={benefit}>{benefit}</option>
-                ))}
-              </optgroup>
-            </select>
+              <span className="text-xs sm:text-sm">
+                {selectedBenefits.length > 0
+                  ? `${selectedBenefits.length} benefit${selectedBenefits.length > 1 ? 's' : ''} selected — tap to ${isBenefitDropdownOpen ? 'hide' : 'edit'}`
+                  : 'Select benefits'}
+              </span>
+              <svg
+                aria-hidden="true"
+                className={`w-4 h-4 shrink-0 transition-transform duration-300 ${isBenefitDropdownOpen ? 'rotate-180' : ''}`}
+                fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24"
+              >
+                <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </button>
+
+            {/* Dropdown Panel (2 columns) */}
+            {isBenefitDropdownOpen && (
+              <div
+                id="benefit-dropdown"
+                role="group"
+                aria-label="Benefit options"
+                className={`grid grid-cols-1 sm:grid-cols-2 gap-4 p-3 rounded-lg border animate-fadeIn max-h-72 overflow-y-auto ${
+                  isDark ? 'border-white/30 bg-black' : 'border-gray-200 bg-white'
+                }`}
+              >
+                {/* DOLE-Mandated Column */}
+                <div className="flex flex-col gap-2">
+                  <div className={`text-[10px] uppercase tracking-wider font-extrabold px-1 ${muted}`}>
+                    DOLE-Mandated
+                  </div>
+                  <div className="flex flex-col gap-1.5">
+                    {doleMandatedBenefits.map((benefit) => {
+                      const isSelected = selectedBenefits.includes(benefit);
+                      return (
+                        <button
+                          type="button"
+                          key={benefit}
+                          onClick={() => {
+                            if (isSelected) {
+                              setSelectedBenefits(selectedBenefits.filter((b) => b !== benefit));
+                            } else {
+                              setSelectedBenefits([...selectedBenefits, benefit]);
+                            }
+                          }}
+                          className={`w-full text-left px-3 py-2 rounded-lg text-[10px] sm:text-xs font-semibold border transition ${
+                            isSelected
+                              ? isDark ? 'bg-white text-black border-white' : 'bg-[#03045E] text-white border-[#03045E]'
+                              : isDark ? 'bg-black text-white border-white/30 hover:border-white' : 'bg-white text-[#03045E] border-gray-200 hover:border-[#2C7FFF]'
+                          }`}
+                        >
+                          {benefit} {isSelected ? '✓' : '+'}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Company Perks Column */}
+                <div className="flex flex-col gap-2">
+                  <div className={`text-[10px] uppercase tracking-wider font-extrabold px-1 ${muted}`}>
+                    Company Perks
+                  </div>
+                  <div className="flex flex-col gap-1.5">
+                    {standardBenefits.map((benefit) => {
+                      const isSelected = selectedBenefits.includes(benefit);
+                      return (
+                        <button
+                          type="button"
+                          key={benefit}
+                          onClick={() => {
+                            if (isSelected) {
+                              setSelectedBenefits(selectedBenefits.filter((b) => b !== benefit));
+                            } else {
+                              setSelectedBenefits([...selectedBenefits, benefit]);
+                            }
+                          }}
+                          className={`w-full text-left px-3 py-2 rounded-lg text-[10px] sm:text-xs font-semibold border transition ${
+                            isSelected
+                              ? isDark ? 'bg-white text-black border-white' : 'bg-[#03045E] text-white border-[#03045E]'
+                              : isDark ? 'bg-black text-white border-white/30 hover:border-white' : 'bg-white text-[#03045E] border-gray-200 hover:border-[#2C7FFF]'
+                          }`}
+                        >
+                          {benefit} {isSelected ? '✓' : '+'}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+            )}
 
             {selectedBenefits.length > 0 && (
-              <div className={`${chipContainer} w-full`}>
+              <div className={`${chipContainer} w-full mt-2`}>
                 {selectedBenefits.map(benefit => (
                   <span key={benefit} className={`inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-0.5 sm:py-1 text-[10px] sm:text-xs font-bold rounded-md border-2 ${isDark ? 'bg-black text-white border-white' : 'bg-white text-[#03045E] border-gray-200'}`}>
                     {benefit} 
