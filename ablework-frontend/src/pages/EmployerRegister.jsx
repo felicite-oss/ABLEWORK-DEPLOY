@@ -58,7 +58,8 @@ export default function EmployerRegister() {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-  const [industry, setIndustry] = useState('');
+    const [industry, setIndustry] = useState('');
+  const [otherIndustry, setOtherIndustry] = useState('');
   const [jobRole, setJobRole] = useState('');
   const [address, setAddress] = useState('');
   const [lat, setLat] = useState(null);
@@ -206,8 +207,13 @@ const handleAddressType = (e) => {
           return;
         }
         
-    if (password !== confirmPassword) {
+       if (password !== confirmPassword) {
       setStatusMessage({ type: 'error', text: "Passwords do not match. Please check and try again." });
+      return;
+    }
+
+    if (industry === 'Other' && !otherIndustry.trim()) {
+      setStatusMessage({ type: 'error', text: "Please specify your industry since you selected 'Other'." });
       return;
     }
 
@@ -237,7 +243,7 @@ const handleAddressType = (e) => {
     formData.append('email', email);
     formData.append('phone', phone);
     formData.append('password', password);
-    formData.append('industry', industry);
+        formData.append('industry', industry === 'Other' ? otherIndustry : industry);
     formData.append('jobRole', jobRole);
     formData.append('address', address);
     
@@ -489,7 +495,7 @@ const handleAddressType = (e) => {
                   ></textarea>
                 </div>
 
-                <div className="flex flex-col gap-1.5">
+                               <div className="flex flex-col gap-1.5">
                   <label htmlFor="industry" className="text-xs sm:text-sm font-semibold text-[#03045E] rounded">Industry Type <span className="text-[#03045E]">*</span></label>
                   <select
                     id="industry"
@@ -507,6 +513,19 @@ const handleAddressType = (e) => {
                       </option>
                     ))}
                   </select>
+                  
+                  {/* Conditional Input for 'Other' */}
+                  {industry === 'Other' && (
+                    <input
+                      type="text"
+                      value={otherIndustry}
+                      onChange={(e) => setOtherIndustry(e.target.value)}
+                      placeholder="Please specify your industry..."
+                      required
+                      className="mt-2 w-full p-3 border border-[#03045E]/20 rounded-lg bg-white text-[#03045E] focus:outline-none focus:border-[#2C7FFF] transition animate-fadeIn"
+                      aria-label="Other Industry. Please specify your industry."
+                    />
+                  )}
                 </div>
 
                 <div className="flex flex-col gap-1.5">
