@@ -344,10 +344,15 @@ export default function EmployerApplications({ profile, refreshStats }) {
 
                   return (
                   <tr key={applicant.applicant_id} className={`border-b-2 last:border-b-0 transition-colors ${isDark ? 'border-white/10 hover:bg-white/5' : 'border-gray-100 hover:bg-gray-50'}`}>
-                    <td className="p-4 align-top">
+                                      <td className="p-4 align-top">
                       <h3 className={`text-sm sm:text-base font-bold leading-tight ${pageText}`}>{applicant.firstname} {applicant.lastname}</h3>
                       <p className={`text-[10px] sm:text-xs mt-1 ${subtle}`}>Total Applications: {appCount}</p>
                       
+                      {/* --- DATE APPLIED --- */}
+                      <p className={`text-[10px] sm:text-xs mt-0.5 font-semibold ${isDark ? 'text-[#2C7FFF]' : 'text-[#2C7FFF]/80'}`}>
+                        Applied on: {new Date(applicant.applied_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+                      </p>
+
                       {/* --- NEW: TIME WARNING BADGE --- */}
                       {showWarning && (
                         <div 
@@ -494,7 +499,7 @@ export default function EmployerApplications({ profile, refreshStats }) {
           }`}>
             
             <div className={`flex justify-between items-start gap-2 sm:gap-0 mb-4 sm:mb-6 pb-4 sm:pb-6 border-b-2 ${dividerColor}`}>
-                         <div className="pr-4">
+                          <div className="pr-4">
                 <h2 className={`text-xl sm:text-3xl font-extrabold ${pageText}`}>{selectedApp.firstname} {selectedApp.lastname}</h2>
                 <p className={`text-xs sm:text-base font-semibold mt-1 ${muted}`}>
                   {selectedApp.applicationsList.length > 1 
