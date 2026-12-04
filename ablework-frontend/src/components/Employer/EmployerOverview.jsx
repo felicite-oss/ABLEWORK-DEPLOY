@@ -15,12 +15,12 @@ const mockChartData = [
 ];
 
 const mockDisabilityData = [
-  { name: 'Motor & Neuromuscular', value: 30, color: '#2C7FFF' },
-  { name: 'Vision Impairments', value: 25, color: '#10B981' },
-  { name: 'Hearing & Speech', value: 20, color: '#F59E0B' },
-  { name: 'Amputation', value: 10, color: '#8B5CF6' },
-  { name: 'Polio', value: 10, color: '#EC4899' },
-  { name: 'Deafblindness', value: 5, color: '#6B7280' }, 
+  { name: 'Motor & Neuromuscular', value: 30, color: '#FF6B6B' }, // Coral Red
+  { name: 'Vision Impairments', value: 25, color: '#4ECDC4' },    // Bright Teal
+  { name: 'Hearing & Speech', value: 20, color: '#FFE66D' },      // Sunny Yellow
+  { name: 'Amputation', value: 10, color: '#A78BFA' },            // Soft Purple
+  { name: 'Polio', value: 10, color: '#F472B6' },                 // Bubblegum Pink
+  { name: 'Deafblindness', value: 5, color: '#38BDF8' },          // Sky Blue
 ];
 
 const getLogoUrl = (logoPath) => {
@@ -129,9 +129,9 @@ export default function EmployerOverview({ profile, stats, setActiveTab }) {
               cursor={{ fill: 'var(--color-primary, #2C7FFF)', opacity: 0.1 }}
               contentStyle={{ borderRadius: '16px', border: isDark ? '2px solid #ffffff' : '1px solid rgba(3,4,94,0.1)', boxShadow: '0 10px 30px rgba(3,4,94,0.1)', backgroundColor: isDark ? '#000000' : '#fff', color: isDark ? '#ffffff' : '#03045E', fontWeight: 'bold', fontSize: expanded ? '16px' : '12px' }}
             />
-            <Bar 
+                       <Bar 
               dataKey="applications" 
-              fill={isDark ? '#ffffff' : 'var(--color-primary, #2C7FFF)'} 
+              fill="#8B5CF6" 
               radius={[8, 8, 0, 0]} 
               barSize={expanded ? 60 : 28} 
               animationDuration={1500} 
@@ -183,11 +183,11 @@ export default function EmployerOverview({ profile, stats, setActiveTab }) {
         
         <div className="lg:col-span-1 grid grid-cols-3 gap-2 sm:gap-4 lg:flex lg:flex-col lg:gap-6">
           
-          <button
+                 <button
             type="button"
             onClick={() => setActiveTab && setActiveTab('jobs')}
             aria-label={`Active Postings, ${stats.activeJobs}. Click to view your job listings.`}
-            className={`text-left relative overflow-hidden p-2 sm:p-6 rounded-xl sm:rounded-2xl ${isDark ? 'bg-black border-white' : 'bg-[#f4f4f4] border-[#03045E]/20'} shadow-[0_10px_30px_rgba(3,4,94,0.06)] border flex flex-col lg:flex-row items-center justify-between group transition-all duration-300 cursor-pointer`}
+            className={`text-left relative overflow-hidden p-2 sm:p-6 rounded-xl sm:rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 text-white shadow-lg border-none flex flex-col lg:flex-row items-center justify-between group transition-all duration-300 cursor-pointer hover:-translate-y-1 hover:shadow-2xl`}
           >
             <div className="absolute top-0 right-0 w-16 sm:w-32 h-16 sm:h-32 rounded-bl-full pointer-events-none group-hover:scale-110 transition-transform" style={{ background: 'linear-gradient(to bottom right, color-mix(in srgb, var(--color-primary, #2C7FFF) 10%, transparent), transparent)' }}></div>
             <div className="flex flex-col lg:flex-row items-center gap-1.5 sm:gap-4 relative z-10 w-full">
@@ -206,11 +206,11 @@ export default function EmployerOverview({ profile, stats, setActiveTab }) {
             </div>
           </button>
 
-          <button
+                    <button
             type="button"
             onClick={() => setActiveTab && setActiveTab('applications')}
             aria-label={`Pending Review, ${stats.pendingApps}. Click to view applications.`}
-            className={`text-left relative overflow-hidden p-2 sm:p-6 rounded-xl sm:rounded-2xl ${isDark ? 'bg-black border-white' : 'bg-[#f4f4f4] border-[#03045E]/20'} shadow-[0_10px_30px_rgba(3,4,94,0.06)] border flex flex-col lg:flex-row items-center justify-between group transition-all duration-300 cursor-pointer`}
+            className={`text-left relative overflow-hidden p-2 sm:p-6 rounded-xl sm:rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 text-white shadow-lg border-none flex flex-col lg:flex-row items-center justify-between group transition-all duration-300 cursor-pointer hover:-translate-y-1 hover:shadow-2xl`}
           >
             <div className="absolute top-0 right-0 w-16 sm:w-32 h-16 sm:h-32 rounded-bl-full pointer-events-none group-hover:scale-110 transition-transform" style={{ background: 'linear-gradient(to bottom right, color-mix(in srgb, var(--color-primary, #2C7FFF) 10%, transparent), transparent)' }}></div>
             <div className="flex flex-col lg:flex-row items-center gap-1.5 sm:gap-4 relative z-10 w-full">
@@ -229,11 +229,11 @@ export default function EmployerOverview({ profile, stats, setActiveTab }) {
             </div>
           </button>
 
-          <button
+                   <button
             type="button"
             onClick={() => setActiveTab && setActiveTab('applications')}
             aria-label={`Shortlisted, ${stats.shortlistedApps}. Click to view applications.`}
-            className={`text-left relative overflow-hidden p-2 sm:p-6 rounded-xl sm:rounded-2xl ${isDark ? 'bg-black border-white' : 'bg-[#f4f4f4] border-[#03045E]/20'} shadow-[0_10px_30px_rgba(3,4,94,0.06)] border flex flex-col lg:flex-row items-center justify-between group transition-all duration-300 cursor-pointer`}
+            className={`text-left relative overflow-hidden p-2 sm:p-6 rounded-xl sm:rounded-2xl bg-gradient-to-br from-emerald-400 to-teal-500 text-white shadow-lg border-none flex flex-col lg:flex-row items-center justify-between group transition-all duration-300 cursor-pointer hover:-translate-y-1 hover:shadow-2xl`}
           >
             <div className="absolute top-0 right-0 w-16 sm:w-32 h-16 sm:h-32 rounded-bl-full pointer-events-none group-hover:scale-110 transition-transform" style={{ background: 'linear-gradient(to bottom right, color-mix(in srgb, var(--color-primary, #2C7FFF) 10%, transparent), transparent)' }}></div>
             <div className="flex flex-col lg:flex-row items-center gap-1.5 sm:gap-4 relative z-10 w-full">
@@ -361,15 +361,15 @@ export default function EmployerOverview({ profile, stats, setActiveTab }) {
                   ))}
                 </div>
 
-                {/* Insight Box */}
-                <div className={`mt-2 p-4 rounded-xl border-2 flex items-start gap-3 ${isDark ? 'bg-zinc-900 border-[#2C7FFF]/40' : 'bg-[#f4f4f4] border-[#03045E]'}`}>
-                  <div className={`p-2 rounded-lg shrink-0 ${isDark ? 'bg-[#2C7FFF]' : 'bg-[#03045E]'}`}>
-                    <svg className="w-5 h-5" fill="none" stroke={isDark ? '#000000' : '#FFFFFF'} strokeWidth="2.5" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                              {/* Insight Box */}
+                <div className={`mt-2 p-4 rounded-xl border-2 flex items-start gap-3 bg-gradient-to-r from-yellow-50 to-amber-100 border-yellow-400 shadow-md`}>
+                  <div className={`p-2 rounded-lg shrink-0 bg-yellow-400 text-white shadow-sm`}>
+                    <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
                   </div>
                   <div>
-                    <h4 className={`text-sm font-black ${isDark ? 'text-white' : 'text-[#03045E]'}`}>Key Insight</h4>
+                    <h4 className={`text-sm font-black text-amber-900`}>Pro Tip!</h4>
                     {hasData ? (
                       <p className={`text-xs font-semibold mt-1 leading-relaxed ${isDark ? 'text-white' : 'text-[#03045E]'}`}>
                         The majority of your applicants identify with <span className={`font-bold underline decoration-2 underline-offset-2 ${isDark ? 'text-white decoration-[#2C7FFF]' : 'text-[#03045E] decoration-[#03045E]'}`}>{topCategory?.name}</span> disabilities ({topCategory?.value}%).
