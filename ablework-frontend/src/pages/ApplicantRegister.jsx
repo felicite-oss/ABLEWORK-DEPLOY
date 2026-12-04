@@ -142,9 +142,10 @@ const availableDisabilities = [
     'Dwarfism', 'Scoliosis', 'Multiple Sclerosis', 'Chronic Pain'
   ];
 
-  const [selectedDisabilities, setSelectedDisabilities] = useState([]);
+    const [selectedDisabilities, setSelectedDisabilities] = useState([]);
   const [showOtherDisability, setShowOtherDisability] = useState(false);
   const [otherDisability, setOtherDisability] = useState('');
+  const [showDisabilityDropdown, setShowDisabilityDropdown] = useState(false);       // ✅ NEW
 
   const handleCustomDisabilityKeyDown = (e) => {
     if (e.key === 'Enter') {
@@ -163,7 +164,8 @@ const availableAccommodations = [
     'Frequent Breaks', 'Service Animal', 'Adjustable Desk', 'Voice-to-Text Software', 
     'Large Print Documents', 'Step-Free Access', 'Walking Assistant', 'Accessible Parking'
   ];
-  const [selectedAccommodations, setSelectedAccommodations] = useState([]);
+   const [selectedAccommodations, setSelectedAccommodations] = useState([]);
+  const [showAccommodationDropdown, setShowAccommodationDropdown] = useState(false);  // ✅ NEW
 
 const defaultAvailable = [
     'Data Entry', 
@@ -1180,38 +1182,62 @@ const handleAddressType = (e) => {
                   </div>
                 )}
 
-                <div className="flex flex-wrap gap-2">
-                  {availableDisabilities.map((disability) => (
-                    <button
-                      type="button"
-                      key={disability}
-                      onClick={() => toggleSelection(disability, selectedDisabilities, setSelectedDisabilities)}
-                      className={`px-3 py-1.5 sm:px-3.5 sm:py-1.5 rounded-lg text-[10px] sm:text-xs font-semibold border transition ${
-                        selectedDisabilities.includes(disability)
-                          ? 'bg-[#03045E] text-white border-[#03045E]'
-                          : 'bg-white text-[#03045E] border-[#03045E]/30 hover:border-[#2C7FFF]'
-                      }`}
-                      title={`Click to select or deselect ${disability}`}
-                      aria-label={`Select ${disability} as a physical or sensory condition`}
-                      aria-pressed={selectedDisabilities.includes(disability)}
-                    >
-                      {disability} {selectedDisabilities.includes(disability) ? '✓' : '+'}
-                    </button>
-                  ))}
+                              <div className="relative">
                   <button
                     type="button"
-                    onClick={() => setShowOtherDisability(!showOtherDisability)}
-                    className={`px-3 py-1.5 sm:px-3.5 sm:py-1.5 rounded-lg text-[10px] sm:text-xs font-semibold border transition ${
-                      showOtherDisability
-                        ? 'bg-[#03045E] text-white border-[#03045E]'
-                        : 'bg-white text-[#03045E] border-[#03045E]/30 hover:border-[#2C7FFF]'
-                    }`}
-                    title="Click to type an unlisted physical or sensory condition"
-                    aria-label="Add other physical or sensory condition"
-                    aria-expanded={showOtherDisability}
+                    onClick={() => setShowDisabilityDropdown(!showDisabilityDropdown)}
+                    className="w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-xs sm:text-sm font-semibold border border-[#03045E]/30 bg-white text-[#03045E] hover:border-[#2C7FFF] transition"
+                    aria-label="Open physical or sensory condition dropdown"
+                    aria-expanded={showDisabilityDropdown}
+                    aria-controls="disability-dropdown"
+                    title="Click to open condition dropdown"
                   >
-                    Other {showOtherDisability ? '✓' : '+'}
+                    <span className="truncate text-left">
+                      {selectedDisabilities.length > 0
+                        ? `${selectedDisabilities.length} selected — ${selectedDisabilities.join(', ')}`
+                        : 'Select conditions...'}
+                    </span>
+                    <svg
+                      className={`w-4 h-4 ml-2 shrink-0 transition-transform ${showDisabilityDropdown ? 'rotate-180' : ''}`}
+                      fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24"
+                    >
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+                    </svg>
                   </button>
+
+                  {showDisabilityDropdown && (
+                    <div
+                      id="disability-dropdown"
+                      role="listbox"
+                      aria-multiselectable="true"
+                      className="absolute z-[60] mt-1 w-full max-h-64 overflow-y-auto bg-white border border-[#03045E]/20 rounded-lg shadow-lg p-2 flex flex-col gap-0.5"
+                    >
+                      {availableDisabilities.map((disability) => (
+                        <label
+                          key={disability}
+                          className="flex items-center gap-2 px-2 py-1.5 rounded-md text-[10px] sm:text-xs font-semibold text-[#03045E] hover:bg-[#2C7FFF]/10 cursor-pointer"
+                        >
+                          <input
+                            type="checkbox"
+                            checked={selectedDisabilities.includes(disability)}
+                            onChange={() => toggleSelection(disability, selectedDisabilities, setSelectedDisabilities)}
+                            className="w-3.5 h-3.5 accent-[#2C7FFF]"
+                          />
+                          <span>{disability}</span>
+                        </label>
+                      ))}
+                      <div className="border-t border-[#03045E]/10 mt-1 pt-1">
+                        <button
+                          type="button"
+                          onClick={() => setShowOtherDisability(!showOtherDisability)}
+                          className="w-full text-left px-2 py-1.5 rounded-md text-[10px] sm:text-xs font-bold text-[#2C7FFF] hover:bg-[#2C7FFF]/10"
+                          aria-expanded={showOtherDisability}
+                        >
+                          {showOtherDisability ? '− Hide Other Input' : '+ Add Other Condition'}
+                        </button>
+                      </div>
+                    </div>
+                  )}
                 </div>
 
                 {showOtherDisability && (
@@ -1275,27 +1301,56 @@ const handleAddressType = (e) => {
                 </div>
               </fieldset>
 
-              <fieldset className="flex flex-col gap-3">
+                          <fieldset className="flex flex-col gap-3">
                 <legend tabIndex="0" title="Accommodations (Optional)" className="text-xs sm:text-sm font-bold text-[#03045E] focus:outline-none"> Accommodations <span className="text-[#03045E] font-normal ml-1">(Optional)</span></legend>
-                <div className="flex flex-wrap gap-2">
-                  {availableAccommodations.map((acc) => (
-                    <button
-                      type="button"
-                      key={acc}
-                      onClick={() => toggleSelection(acc, selectedAccommodations, setSelectedAccommodations)}
-                      className={`px-3 py-1.5 sm:px-3.5 sm:py-1.5 rounded-lg text-[10px] sm:text-xs font-semibold border transition ${
-                        selectedAccommodations.includes(acc)
-                          ? 'bg-[#03045E] text-white border-[#03045E]'
-                          : 'bg-white text-[#03045E] border-[#03045E]/30 hover:border-[#2C7FFF]'
-                      }`}
-                      title={`Click to select or deselect ${acc}`}
-                      aria-label={`Select ${acc} as a required workplace accommodation`}
-                      aria-pressed={selectedAccommodations.includes(acc)}
+
+                <div className="relative">
+                  <button
+                    type="button"
+                    onClick={() => setShowAccommodationDropdown(!showAccommodationDropdown)}
+                    className="w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-xs sm:text-sm font-semibold border border-[#03045E]/30 bg-white text-[#03045E] hover:border-[#2C7FFF] transition"
+                    aria-label="Open accommodations dropdown"
+                    aria-expanded={showAccommodationDropdown}
+                    aria-controls="accommodation-dropdown"
+                    title="Click to open accommodations dropdown"
+                  >
+                    <span className="truncate text-left">
+                      {selectedAccommodations.length > 0
+                        ? `${selectedAccommodations.length} selected — ${selectedAccommodations.join(', ')}`
+                        : 'Select accommodations...'}
+                    </span>
+                    <svg
+                      className={`w-4 h-4 ml-2 shrink-0 transition-transform ${showAccommodationDropdown ? 'rotate-180' : ''}`}
+                      fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24"
                     >
-                      {acc} {selectedAccommodations.includes(acc) ? '✓' : '+'}
-                    </button>
-                  ))}
-</div>
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+                    </svg>
+                  </button>
+
+                  {showAccommodationDropdown && (
+                    <div
+                      id="accommodation-dropdown"
+                      role="listbox"
+                      aria-multiselectable="true"
+                      className="absolute z-[60] mt-1 w-full max-h-64 overflow-y-auto bg-white border border-[#03045E]/20 rounded-lg shadow-lg p-2 flex flex-col gap-0.5"
+                    >
+                      {availableAccommodations.map((acc) => (
+                        <label
+                          key={acc}
+                          className="flex items-center gap-2 px-2 py-1.5 rounded-md text-[10px] sm:text-xs font-semibold text-[#03045E] hover:bg-[#2C7FFF]/10 cursor-pointer"
+                        >
+                          <input
+                            type="checkbox"
+                            checked={selectedAccommodations.includes(acc)}
+                            onChange={() => toggleSelection(acc, selectedAccommodations, setSelectedAccommodations)}
+                            className="w-3.5 h-3.5 accent-[#2C7FFF]"
+                          />
+                          <span>{acc}</span>
+                        </label>
+                      ))}
+                    </div>
+                  )}
+                </div>
               </fieldset>
 
               {/* --- SEMANTIC AI ALIGNED SKILLS SECTION --- */}
