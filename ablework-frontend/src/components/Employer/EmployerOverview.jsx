@@ -15,12 +15,8 @@ const mockChartData = [
 ];
 
 const mockDisabilityData = [
-  { name: 'Motor & Neuromuscular', value: 30, color: '#2C7FFF' },
-  { name: 'Vision Impairments', value: 25, color: '#10B981' },
-  { name: 'Hearing & Speech', value: 20, color: '#F59E0B' },
-  { name: 'Amputation', value: 10, color: '#8B5CF6' },
-  { name: 'Polio', value: 10, color: '#EC4899' },
-  { name: 'Deafblindness', value: 5, color: '#6B7280' }, 
+  { name: 'Physical Disabilities', value: 50, color: '#2C7FFF' },
+  { name: 'Sensory Disabilities', value: 50, color: '#10B981' },
 ];
 
 const getLogoUrl = (logoPath) => {
@@ -265,7 +261,7 @@ export default function EmployerOverview({ profile, stats, setActiveTab }) {
             {/* --- NEW DISABILITY BREAKDOWN CHART SECTION --- */}
       <div className={`mt-4 sm:mt-6 p-4 sm:p-8 rounded-xl sm:rounded-2xl ${isDark ? 'bg-black border-white' : 'bg-[#f4f4f4] border-[#03045E]/20'} shadow-[0_10px_30px_rgba(3,4,94,0.06)] border flex flex-col h-auto`}>
         
-        {/* Header */}
+               {/* Header */}
         <div className="flex items-center justify-between gap-2 sm:gap-2.5 mb-1 w-full">
           <div className="flex items-center gap-2 sm:gap-2.5">
             <div className="w-7 h-7 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl flex items-center justify-center shadow-sm" style={{ backgroundColor: 'color-mix(in srgb, var(--color-primary, #2C7FFF) 15%, transparent)', border: '1px solid color-mix(in srgb, var(--color-primary, #2C7FFF) 30%, transparent)', color: 'var(--color-primary, #2C7FFF)' }}>
@@ -274,15 +270,44 @@ export default function EmployerOverview({ profile, stats, setActiveTab }) {
                 <path strokeLinecap="round" strokeLinejoin="round" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z" />
               </svg>
             </div>
-            <h3 className={`text-base sm:text-lg font-extrabold ${isDark ? 'text-white' : 'text-[#03045E]'}`}>Applicant Disability Breakdown</h3>
+            <h3 className={`text-base sm:text-lg font-extrabold ${isDark ? 'text-white' : 'text-[#03045E]'}`}>Physical & Sensory Disability Breakdown</h3>
           </div>
           <span className={`text-[10px] sm:text-xs font-bold ${isDark ? 'text-white bg-black border-white' : 'text-[#03045E] bg-[#f4f4f4] border-[#03045E]/20'} px-2 sm:px-3 py-0.5 sm:py-1 rounded-full border whitespace-nowrap`}>Monthly</span>
         </div>
-        <p className={`text-[10px] sm:text-sm font-semibold ${isDark ? 'text-gray-300' : 'text-[#03045E]/80'} mb-6`}>Percentage breakdown of applicant demographics for this month.</p>
+        <p className={`text-[10px] sm:text-sm font-semibold ${isDark ? 'text-gray-300' : 'text-[#03045E]/80'} mb-6`}>Percentage breakdown of applicant demographics for this month, separated into Physical and Sensory categories.</p>
         
 {/* 2-Column Layout for Chart and Details */}
         {(() => {
-          const liveDisabilityData = stats?.disabilityData || mockDisabilityData;
+          const rawDisabilityData = stats?.disabilityData || mockDisabilityData;
+          
+          // Helper function to group individual conditions into Physical and Sensory
+          const groupDisabilities = (data) => {
+            const sensoryKeywords = ['Vision', 'Hearing', 'Speech', 'Blind', 'Deaf', 'Mute'];
+            const physicalKeywords = ['Motor', 'Amputation', 'Polio', 'Neuromuscular', 'Spinal', 'Dwarfism', 'Scoliosis', 'Multiple Sclerosis', 'Pain'];
+
+            let physicalVal = 0;
+            let sensoryVal = 0;
+
+            data.forEach(item => {
+              const isSensory = sensoryKeywords.some(kw => item.name.includes(kw));
+              const isPhysical = physicalKeywords.some(kw => item.name.includes(kw));
+
+              if (isSensory) {
+                sensoryVal += item.value;
+              } else if (isPhysical) {
+                physicalVal += item.value;
+              } else {
+                physicalVal += item.value; // Default to physical if unknown
+              }
+            });
+
+            return [
+              { name: 'Physical Disabilities', value: physicalVal, color: '#2C7FFF' },
+              { name: 'Sensory Disabilities', value: sensoryVal, color: '#10B981' },
+            ].filter(item => item.value > 0);
+          };
+
+          const liveDisabilityData = groupDisabilities(rawDisabilityData);
           const activePieSlices = liveDisabilityData.filter(d => d.value > 0);
           const hasData = activePieSlices.length > 0;
           const topCategory = liveDisabilityData[0];
