@@ -281,13 +281,14 @@ export default function EmployerOverview({ profile, stats, setActiveTab }) {
         <p className={`text-[10px] sm:text-sm font-semibold ${isDark ? 'text-gray-300' : 'text-[#03045E]/80'} mb-6`}>Percentage breakdown of applicant demographics for this month.</p>
         
 {/* 2-Column Layout for Chart and Details */}
-        {(() => {
+             {(() => {
           const liveDisabilityData = stats?.disabilityData || mockDisabilityData;
           const activePieSlices = liveDisabilityData.filter(d => d.value > 0);
           const hasData = activePieSlices.length > 0;
           const topCategory = liveDisabilityData[0];
 
           return (
+            <>
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-12 items-center w-full">
               
               {/* Left Side: Pie Chart */}
@@ -381,9 +382,66 @@ export default function EmployerOverview({ profile, stats, setActiveTab }) {
                   </div>
                 </div>
 
-              </div>
+                            </div>
 
             </div>
+
+            {/* --- NEW: BOTTOM DATA VISUALIZATION (Horizontal Bar Chart) --- */}
+            <div className={`mt-8 pt-6 border-t-2 border-dashed w-full ${isDark ? 'border-white/20' : 'border-[#03045E]/20'}`}>
+              <div className="flex items-center justify-between mb-4">
+                <h4 className={`text-sm sm:text-base font-extrabold ${isDark ? 'text-white' : 'text-[#03045E]'}`}>
+                  Detailed Percentage Distribution
+                </h4>
+              </div>
+              
+              <div className="w-full h-[300px] sm:h-[350px]" role="img" aria-label="Horizontal bar chart showing the exact percentages of each disability category.">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={liveDisabilityData} layout="vertical" margin={{ top: 5, right: 30, left: 10, bottom: 5 }}>
+                    <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke={isDark ? '#ffffff' : '#03045E'} strokeOpacity={0.15} />
+                    <XAxis 
+                      type="number" 
+                      tick={{ fontSize: 11, fill: (isDark || isHighContrastOrDarkComfort) ? '#ffffff' : '#03045E', fontWeight: 'bold' }} 
+                      axisLine={false} 
+                      tickLine={false} 
+                      tickFormatter={(val) => `${val}%`}
+                    />
+                    <YAxis 
+                      dataKey="name" 
+                      type="category" 
+                      width={130}
+                      tick={{ fontSize: 10, fill: (isDark || isHighContrastOrDarkComfort) ? '#ffffff' : '#03045E', fontWeight: 'bold' }} 
+                      axisLine={false} 
+                      tickLine={false} 
+                    />
+                    <Tooltip 
+                      cursor={{ fill: 'var(--color-primary, #2C7FFF)', opacity: 0.1 }}
+                      contentStyle={{ 
+                        borderRadius: '12px', 
+                        border: isDark ? '2px solid #ffffff' : '1px solid rgba(3,4,94,0.1)', 
+                        boxShadow: '0 10px 30px rgba(3,4,94,0.1)', 
+                        backgroundColor: isDark ? '#000000' : '#fff', 
+                        color: isDark ? '#ffffff' : '#03045E', 
+                        fontWeight: 'bold',
+                        fontSize: '12px'
+                      }}
+                      formatter={(value, name, props) => [`${value}% (${props.payload.count || 0} applicants)`, props.payload.name]}
+                    />
+                    <Bar 
+                      dataKey="value" 
+                      radius={[0, 8, 8, 0]} 
+                      barSize={20}
+                      animationDuration={1500}
+                    >
+                      {liveDisabilityData.map((entry, index) => (
+                        <Cell key={`cell-${index}`} fill={entry.color || '#2C7FFF'} />
+                      ))}
+                    </Bar>
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
+            {/* ------------------------------------------------------------- */}
+            </>
           );
         })()}
 
