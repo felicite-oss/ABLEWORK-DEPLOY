@@ -16,11 +16,11 @@ const mockChartData = [
 
 const mockDisabilityData = [
   { name: 'Motor & Neuromuscular', value: 30, color: '#2C7FFF' },
-  { name: 'Vision Impairments', value: 25, color: '#03045E' },
-  { name: 'Hearing & Speech', value: 20, color: '#2C7FFF' },
-  { name: 'Amputation', value: 10, color: '#03045E' },
-  { name: 'Polio', value: 10, color: '#2C7FFF' },
-  { name: 'Deafblindness', value: 5, color: '#03045E' }, 
+  { name: 'Vision Impairments', value: 25, color: '#10B981' },
+  { name: 'Hearing & Speech', value: 20, color: '#F59E0B' },
+  { name: 'Amputation', value: 10, color: '#8B5CF6' },
+  { name: 'Polio', value: 10, color: '#EC4899' },
+  { name: 'Deafblindness', value: 5, color: '#6B7280' }, 
 ];
 
 const getLogoUrl = (logoPath) => {
@@ -129,13 +129,11 @@ export default function EmployerOverview({ profile, stats, setActiveTab }) {
               cursor={{ fill: 'var(--color-primary, #2C7FFF)', opacity: 0.1 }}
               contentStyle={{ borderRadius: '16px', border: isDark ? '2px solid #ffffff' : '1px solid rgba(3,4,94,0.1)', boxShadow: '0 10px 30px rgba(3,4,94,0.1)', backgroundColor: isDark ? '#000000' : '#fff', color: isDark ? '#ffffff' : '#03045E', fontWeight: 'bold', fontSize: expanded ? '16px' : '12px' }}
             />
-                      <Bar 
+            <Bar 
               dataKey="applications" 
-              fill="#2C7FFF" 
-              stroke="#03045E"
-              strokeWidth={2}
+              fill={isDark ? '#ffffff' : 'var(--color-primary, #2C7FFF)'} 
               radius={[8, 8, 0, 0]} 
-              barSize={expanded ? 60 : 32} 
+              barSize={expanded ? 60 : 28} 
               animationDuration={1500} 
             />
           </BarChart>
@@ -185,15 +183,11 @@ export default function EmployerOverview({ profile, stats, setActiveTab }) {
         
         <div className="lg:col-span-1 grid grid-cols-3 gap-2 sm:gap-4 lg:flex lg:flex-col lg:gap-6">
           
-                   <button
+          <button
             type="button"
             onClick={() => setActiveTab && setActiveTab('jobs')}
             aria-label={`Active Postings, ${stats.activeJobs}. Click to view your job listings.`}
-            className={`text-left relative overflow-hidden p-3 sm:p-6 rounded-2xl ${
-              isDark 
-                ? 'bg-black border-white' 
-                : 'bg-[#f4f4f4] border-4 border-[#2C7FFF] shadow-[0_8px_0_0_#03045E] hover:-translate-y-1 hover:shadow-[0_10px_0_0_#03045E] active:translate-y-1 active:shadow-none'
-            } flex flex-col lg:flex-row items-center justify-between group transition-all duration-200 cursor-pointer`}
+            className={`text-left relative overflow-hidden p-2 sm:p-6 rounded-xl sm:rounded-2xl ${isDark ? 'bg-black border-white' : 'bg-[#f4f4f4] border-[#03045E]/20'} shadow-[0_10px_30px_rgba(3,4,94,0.06)] border flex flex-col lg:flex-row items-center justify-between group transition-all duration-300 cursor-pointer`}
           >
             <div className="absolute top-0 right-0 w-16 sm:w-32 h-16 sm:h-32 rounded-bl-full pointer-events-none group-hover:scale-110 transition-transform" style={{ background: 'linear-gradient(to bottom right, color-mix(in srgb, var(--color-primary, #2C7FFF) 10%, transparent), transparent)' }}></div>
             <div className="flex flex-col lg:flex-row items-center gap-1.5 sm:gap-4 relative z-10 w-full">
@@ -212,15 +206,11 @@ export default function EmployerOverview({ profile, stats, setActiveTab }) {
             </div>
           </button>
 
-                   <button
+          <button
             type="button"
             onClick={() => setActiveTab && setActiveTab('applications')}
             aria-label={`Pending Review, ${stats.pendingApps}. Click to view applications.`}
-            className={`text-left relative overflow-hidden p-3 sm:p-6 rounded-2xl ${
-              isDark 
-                ? 'bg-black border-white' 
-                : 'bg-[#f4f4f4] border-4 border-[#2C7FFF] shadow-[0_8px_0_0_#03045E] hover:-translate-y-1 hover:shadow-[0_10px_0_0_#03045E] active:translate-y-1 active:shadow-none'
-            } flex flex-col lg:flex-row items-center justify-between group transition-all duration-200 cursor-pointer`}
+            className={`text-left relative overflow-hidden p-2 sm:p-6 rounded-xl sm:rounded-2xl ${isDark ? 'bg-black border-white' : 'bg-[#f4f4f4] border-[#03045E]/20'} shadow-[0_10px_30px_rgba(3,4,94,0.06)] border flex flex-col lg:flex-row items-center justify-between group transition-all duration-300 cursor-pointer`}
           >
             <div className="absolute top-0 right-0 w-16 sm:w-32 h-16 sm:h-32 rounded-bl-full pointer-events-none group-hover:scale-110 transition-transform" style={{ background: 'linear-gradient(to bottom right, color-mix(in srgb, var(--color-primary, #2C7FFF) 10%, transparent), transparent)' }}></div>
             <div className="flex flex-col lg:flex-row items-center gap-1.5 sm:gap-4 relative z-10 w-full">
@@ -239,15 +229,11 @@ export default function EmployerOverview({ profile, stats, setActiveTab }) {
             </div>
           </button>
 
-                  <button
+          <button
             type="button"
             onClick={() => setActiveTab && setActiveTab('applications')}
             aria-label={`Shortlisted, ${stats.shortlistedApps}. Click to view applications.`}
-            className={`text-left relative overflow-hidden p-3 sm:p-6 rounded-2xl ${
-              isDark 
-                ? 'bg-black border-white' 
-                : 'bg-[#f4f4f4] border-4 border-[#2C7FFF] shadow-[0_8px_0_0_#03045E] hover:-translate-y-1 hover:shadow-[0_10px_0_0_#03045E] active:translate-y-1 active:shadow-none'
-            } flex flex-col lg:flex-row items-center justify-between group transition-all duration-200 cursor-pointer`}
+            className={`text-left relative overflow-hidden p-2 sm:p-6 rounded-xl sm:rounded-2xl ${isDark ? 'bg-black border-white' : 'bg-[#f4f4f4] border-[#03045E]/20'} shadow-[0_10px_30px_rgba(3,4,94,0.06)] border flex flex-col lg:flex-row items-center justify-between group transition-all duration-300 cursor-pointer`}
           >
             <div className="absolute top-0 right-0 w-16 sm:w-32 h-16 sm:h-32 rounded-bl-full pointer-events-none group-hover:scale-110 transition-transform" style={{ background: 'linear-gradient(to bottom right, color-mix(in srgb, var(--color-primary, #2C7FFF) 10%, transparent), transparent)' }}></div>
             <div className="flex flex-col lg:flex-row items-center gap-1.5 sm:gap-4 relative z-10 w-full">
@@ -363,27 +349,27 @@ export default function EmployerOverview({ profile, stats, setActiveTab }) {
                         </div>
                         <span className={`text-sm font-black ${isDark ? 'text-white' : 'text-[#03045E]'}`}>{item.value}%</span>
                       </div>
-                                         {/* Gamified Progress Bar Background */}
-                      <div className={`w-full h-4 rounded-full overflow-hidden border-2 ${isDark ? 'bg-zinc-800 border-white' : 'bg-[#f4f4f4] border-[#03045E]'}`}>
-                        {/* Gamified Progress Bar Fill */}
+                      {/* Progress Bar Background */}
+                      <div className={`w-full h-2.5 rounded-full overflow-hidden ${isDark ? 'bg-zinc-800' : 'bg-gray-200'}`}>
+                        {/* Progress Bar Fill */}
                         <div 
-                          className="h-full rounded-full transition-all duration-1000 ease-out border-r-2 border-[#03045E]"
+                          className="h-full rounded-full transition-all duration-1000 ease-out"
                           style={{ width: `${item.value}%`, backgroundColor: item.color }}
                         ></div>
                       </div>
                     </div>
                   ))}
                 </div>
-                {/* Gamified Insight Box */}
-                <div className={`mt-4 p-4 rounded-xl border-4 border-dashed flex items-start gap-3 ${isDark ? 'bg-zinc-900 border-[#2C7FFF]' : 'bg-[#f4f4f4] border-[#2C7FFF]'}`}>
-                  <div className={`p-2.5 rounded-xl shrink-0 shadow-sm ${isDark ? 'bg-[#2C7FFF] text-black' : 'bg-[#03045E] text-white'}`}>
-                    {/* Trophy Icon */}
-                    <svg className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
+
+                {/* Insight Box */}
+                <div className={`mt-2 p-4 rounded-xl border-2 flex items-start gap-3 ${isDark ? 'bg-zinc-900 border-[#2C7FFF]/40' : 'bg-[#f4f4f4] border-[#03045E]'}`}>
+                  <div className={`p-2 rounded-lg shrink-0 ${isDark ? 'bg-[#2C7FFF]' : 'bg-[#03045E]'}`}>
+                    <svg className="w-5 h-5" fill="none" stroke={isDark ? '#000000' : '#FFFFFF'} strokeWidth="2.5" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
                   </div>
                   <div>
-                    <h4 className={`text-sm font-black uppercase tracking-wider ${isDark ? 'text-white' : 'text-[#03045E]'}`}>Achievement Unlocked</h4>
+                    <h4 className={`text-sm font-black ${isDark ? 'text-white' : 'text-[#03045E]'}`}>Key Insight</h4>
                     {hasData ? (
                       <p className={`text-xs font-semibold mt-1 leading-relaxed ${isDark ? 'text-white' : 'text-[#03045E]'}`}>
                         The majority of your applicants identify with <span className={`font-bold underline decoration-2 underline-offset-2 ${isDark ? 'text-white decoration-[#2C7FFF]' : 'text-[#03045E] decoration-[#03045E]'}`}>{topCategory?.name}</span> disabilities ({topCategory?.value}%).
