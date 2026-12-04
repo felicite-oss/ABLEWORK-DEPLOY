@@ -693,7 +693,7 @@ const accommodationSuggestions = [
             </label>
             <p className={`text-[10px] sm:text-xs font-semibold mb-1 ${muted}`}>Select DOLE-mandated and company-initiated benefits.</p>
             
-            {/* Dropdown Toggle */}
+                       {/* Dropdown Toggle */}
             <button
               type="button"
               onClick={() => setIsBenefitDropdownOpen(prev => !prev)}
@@ -703,7 +703,7 @@ const accommodationSuggestions = [
               className={`w-full flex items-center justify-between gap-2 px-4 py-3 rounded-lg border-2 font-bold transition ${
                 isDark
                   ? `bg-black text-white ${isBenefitDropdownOpen ? 'border-white' : 'border-white/30 hover:border-white'}`
-                  : `bg-white text-[#03045E] ${isBenefitDropdownOpen ? 'border-[#2C7FFF]' : 'border-gray-200 hover:border-[#2C7FFF]'}`
+                  : `bg-white text-[#03045E] border-gray-200 hover:border-gray-300`
               }`}
             >
               <span className="text-xs sm:text-sm">
