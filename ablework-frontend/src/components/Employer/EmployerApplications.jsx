@@ -494,12 +494,15 @@ export default function EmployerApplications({ profile, refreshStats }) {
           }`}>
             
             <div className={`flex justify-between items-start gap-2 sm:gap-0 mb-4 sm:mb-6 pb-4 sm:pb-6 border-b-2 ${dividerColor}`}>
-              <div className="pr-4">
+                         <div className="pr-4">
                 <h2 className={`text-xl sm:text-3xl font-extrabold ${pageText}`}>{selectedApp.firstname} {selectedApp.lastname}</h2>
                 <p className={`text-xs sm:text-base font-semibold mt-1 ${muted}`}>
                   {selectedApp.applicationsList.length > 1 
                     ? `Applied for ${selectedApp.applicationsList.length} different roles.` 
                     : `Applying for: ${selectedApp.job_title}`}
+                </p>
+                <p className={`text-[10px] sm:text-sm font-bold mt-1.5 ${isDark ? 'text-white/60' : 'text-[#03045E]/60'}`}>
+                  Date Applied: {new Date(selectedApp.applied_at).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}
                 </p>
               </div>
               <button 
