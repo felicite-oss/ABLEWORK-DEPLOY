@@ -142,7 +142,7 @@ const availableDisabilities = [
     'Dwarfism', 'Scoliosis', 'Multiple Sclerosis', 'Chronic Pain'
   ];
 
-    const [selectedDisabilities, setSelectedDisabilities] = useState([]);
+   const [selectedDisabilities, setSelectedDisabilities] = useState([]);
   const [showOtherDisability, setShowOtherDisability] = useState(false);
   const [isDisabilityDropdownOpen, setIsDisabilityDropdownOpen] = useState(false);
   const [otherDisability, setOtherDisability] = useState('');
@@ -1156,7 +1156,8 @@ const handleAddressType = (e) => {
               </div>
 
               <hr aria-hidden="true" className="border-[#03045E]/10" />
-              <fieldset className="flex flex-col gap-3">
+
+                           <fieldset className="flex flex-col gap-3">
                 <legend tabIndex="0" title="Physical &amp; Sensory Profile (Work-Enabled)" className="text-xs sm:text-sm font-bold text-[#03045E] focus:outline-none">Physical &amp; Sensory Profile (Work-Enabled) <span className="text-[#03045E]">*</span></legend>
                 <p tabIndex="0" title="Select applicable physical or sensory categories for tailored job accommodation matching." className="text-[11px] sm:text-xs text-[#03045E] focus:outline-none">Select applicable physical or sensory categories for tailored job accommodation matching.</p>
 
