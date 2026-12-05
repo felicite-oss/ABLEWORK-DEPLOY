@@ -102,6 +102,25 @@ async function sendNotification(userId, title, message, type) {
   }
 }
 
+async function logAuditAction({ actorId = null, actorEmail = null, actorRole = 'system', action, targetUserId = null, details = null }) {
+  try {
+    await db.execute(
+      `INSERT INTO audit_logs (actor_id, actor_email, actor_role, action, target_user_id, details)
+       VALUES (?, ?, ?, ?, ?, ?)`,
+      [actorId, actorEmail, actorRole, action, targetUserId, details ? JSON.stringify(details) : null]
+    );
+  } catch (err) {
+    console.error("Audit Log Error:", err.message);
+  }
+}
+
+function getRequestActor(req) {
+  return {
+    actorId: req.body?.actor_id || req.headers['x-actor-id'] || null,
+    actorRole: String(req.body?.actor_role || req.headers['x-actor-role'] || '').toLowerCase()
+  };
+}
+
 const { GoogleGenerativeAI } = require('@google/generative-ai');
 
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
@@ -458,9 +477,9 @@ app.post('/api/auth/login', async (req, res) => {
         const isMatch = await bcrypt.compare(password, user.password_hash);
         if (!isMatch) return res.status(401).json({ error: "Invalid credentials." });
 
-        if (user.role === 'admin') {
+        if (user.role === 'admin' || user.role === 'superadmin') {
             return res.status(200).json({
-                message: "Admin login successful",
+                message: `${user.role === 'superadmin' ? 'Superadmin' : 'Admin'} login successful`,
                 requiresOtp: false,
                 user: {
                     id: user.id,
@@ -1954,6 +1973,16 @@ app.put('/api/admin/users/:id/verify', async (req, res) => {
             await sendNotification(id, alertTitle, alertMessage, 'system');
         }
 
+        const { actorId, actorRole } = getRequestActor(req);
+        await logAuditAction({
+            actorId,
+            actorEmail: req.body?.actor_email || null,
+            actorRole: actorRole || 'admin',
+            action: status === 'Approved' ? 'VERIFY_APPROVE' : 'VERIFY_REJECT',
+            targetUserId: Number(id),
+            details: { status, rejection_reason: rejection_reason || null }
+        });
+
         res.status(200).json({ message: `User status updated to ${status} and notified.` });
     } catch (error) {
         console.error("Verification Error:", error.message);
@@ -2027,6 +2056,16 @@ app.put('/api/admin/users/:id/account-status', async (req, res) => {
                 );
             }
         }
+
+        const { actorId, actorRole } = getRequestActor(req);
+        await logAuditAction({
+            actorId,
+            actorEmail: req.body?.actor_email || null,
+            actorRole: actorRole || 'admin',
+            action: account_status === 'Disabled' ? 'DISABLE_USER' : 'RESTORE_USER',
+            targetUserId: Number(id),
+            details: { account_status, penalty_days: penalty_days || null, reasons: reasons || [], ticket_id: ticket_id || null }
+        });
 
         res.status(200).json({ success: true, message: `Account status updated to ${account_status}.` });
     } catch (error) {
@@ -2760,6 +2799,140 @@ app.put('/api/admin/support/tickets/:id/status', async (req, res) => {
     } catch (error) {
         console.error("Update Ticket Error:", error.message);
         res.status(500).json({ message: "Server error updating ticket." });
+    }
+});
+
+// ---------------------------------------------------------
+// SUPERADMIN: ADMIN MANAGEMENT & AUDIT LOGS
+// ---------------------------------------------------------
+app.get('/api/setup-superadmin', async (req, res) => {
+    try {
+        const superAdminEmail = process.env.SUPERADMIN_EMAIL || "superadmin@ablework.com";
+        const superAdminPassword = process.env.SUPERADMIN_PASSWORD || "superadmin@123";
+
+        if (!isValidPassword(superAdminPassword)) {
+            return res.status(400).json({ error: "Superadmin password must meet password policy requirements." });
+        }
+
+        const [existing] = await db.execute('SELECT id FROM users WHERE email = ?', [superAdminEmail]);
+        if (existing.length > 0) {
+            return res.status(200).json({ message: "Superadmin already exists!" });
+        }
+
+        const hashedPassword = await bcrypt.hash(superAdminPassword, 10);
+
+        await db.execute(
+            `INSERT INTO users (email, phone, password_hash, ui_preference, verification_status, account_status, role)
+             VALUES (?, ?, ?, ?, ?, ?, ?)`,
+            [superAdminEmail, '000-000-0000', hashedPassword, 'default', 'Approved', 'Active', 'superadmin']
+        );
+
+        res.status(201).json({ message: "Superadmin account created successfully!" });
+    } catch (error) {
+        console.error("Setup Superadmin Error:", error.message);
+        res.status(500).json({ error: "Failed to create superadmin" });
+    }
+});
+
+app.get('/api/superadmin/admins', async (req, res) => {
+    try {
+        const [admins] = await db.execute(`
+            SELECT id, email, phone, IFNULL(account_status, 'Active') AS account_status, created_at
+            FROM users
+            WHERE role = 'admin'
+            ORDER BY created_at DESC
+        `);
+        res.status(200).json(admins);
+    } catch (error) {
+        console.error("Fetch Admins Error:", error.message);
+        res.status(500).json({ message: "Failed to fetch admins." });
+    }
+});
+
+app.post('/api/superadmin/admins', async (req, res) => {
+    const { email, phone, password, actor_id, actor_email } = req.body;
+
+    if (!email || !password) {
+        return res.status(400).json({ message: "Email and password are required." });
+    }
+    if (!isValidPassword(password)) {
+        return res.status(400).json({
+            message: "Password must be at least 8 characters long, with an uppercase, lowercase, number, and special character."
+        });
+    }
+
+    try {
+        const [existing] = await db.execute('SELECT id FROM users WHERE email = ?', [email]);
+        if (existing.length > 0) {
+            return res.status(400).json({ message: "Email is already registered." });
+        }
+
+        const hashedPassword = await bcrypt.hash(password, 10);
+        const [result] = await db.execute(
+            `INSERT INTO users (email, phone, password_hash, ui_preference, verification_status, account_status, role)
+             VALUES (?, ?, ?, 'default', 'Approved', 'Active', 'admin')`,
+            [email, phone || '000-000-0000', hashedPassword]
+        );
+
+        await logAuditAction({
+            actorId: actor_id || null,
+            actorEmail: actor_email || null,
+            actorRole: 'superadmin',
+            action: 'CREATE_ADMIN',
+            targetUserId: result.insertId,
+            details: { email }
+        });
+
+        res.status(201).json({ message: "Admin account created successfully.", adminId: result.insertId });
+    } catch (error) {
+        console.error("Create Admin Error:", error.message);
+        res.status(500).json({ message: "Failed to create admin account." });
+    }
+});
+
+app.put('/api/superadmin/admins/:id/status', async (req, res) => {
+    const adminId = req.params.id;
+    const { account_status, actor_id, actor_email } = req.body;
+
+    if (!['Active', 'Disabled'].includes(account_status)) {
+        return res.status(400).json({ message: "Invalid account status." });
+    }
+
+    try {
+        await db.execute(
+            `UPDATE users
+             SET account_status = ?, disabled_until = NULL, disable_reasons = NULL
+             WHERE id = ? AND role = 'admin'`,
+            [account_status, adminId]
+        );
+
+        await logAuditAction({
+            actorId: actor_id || null,
+            actorEmail: actor_email || null,
+            actorRole: 'superadmin',
+            action: account_status === 'Disabled' ? 'DISABLE_ADMIN' : 'RESTORE_ADMIN',
+            targetUserId: Number(adminId),
+            details: { account_status }
+        });
+
+        res.status(200).json({ message: `Admin account set to ${account_status}.` });
+    } catch (error) {
+        console.error("Update Admin Status Error:", error.message);
+        res.status(500).json({ message: "Failed to update admin status." });
+    }
+});
+
+app.get('/api/superadmin/audit-logs', async (req, res) => {
+    try {
+        const [logs] = await db.execute(`
+            SELECT * FROM audit_logs
+            ORDER BY created_at DESC
+            LIMIT 100
+        `);
+        res.status(200).json(logs);
+    } catch (error) {
+        console.error("Audit Logs Fetch Error:", error.message);
+        res.status(500).json({ message: "Failed to fetch audit logs." });
     }
 });
 

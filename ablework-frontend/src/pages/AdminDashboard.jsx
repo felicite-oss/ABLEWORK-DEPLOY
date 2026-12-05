@@ -39,7 +39,6 @@ export default function AdminDashboard() {
   const [employerModal, setEmployerModal] = useState({ isOpen: false, user: null });
   const [rejectModal, setRejectModal] = useState({ isOpen: false, userId: null, reason: '' });
   const [approveModal, setApproveModal] = useState({ isOpen: false, userId: null });
-// Updated to track both reported reasons (for display) and selected reasons (for calculation)
   const [disableModal, setDisableModal] = useState({ isOpen: false, userId: null, user: null, reportedReasons: [], selectedReasons: [], days: 0 });
   const [restoreModal, setRestoreModal] = useState({ isOpen: false, userId: null });
   const [confirmPopup, setConfirmPopup] = useState({ isOpen: false, type: null, userId: null, reason: null, loading: false });
@@ -47,6 +46,13 @@ export default function AdminDashboard() {
   const [disableLoading, setDisableLoading] = useState(false);
   const [rejectLoading, setRejectLoading] = useState(false);
   const [restoreLoading, setRestoreLoading] = useState(false);
+  const [adminsList, setAdminsList] = useState([]);
+  const [auditLogs, setAuditLogs] = useState([]);
+  const [newAdminEmail, setNewAdminEmail] = useState('');
+  const [newAdminPhone, setNewAdminPhone] = useState('');
+  const [newAdminPassword, setNewAdminPassword] = useState('');
+  const [superAdminMsg, setSuperAdminMsg] = useState('');
+  const [creatingAdmin, setCreatingAdmin] = useState(false);
 
   useEffect(() => {
     const id = requestAnimationFrame(() => setReady(true));
@@ -127,6 +133,16 @@ export default function AdminDashboard() {
         setSupportTicketCount(openTickets);
       }
 
+      const currentUser = adminUser || JSON.parse(localStorage.getItem('user') || 'null');
+      if (currentUser?.role === 'superadmin') {
+        const [adminsRes, logsRes] = await Promise.all([
+          fetch(`${API_BASE_URL}/api/superadmin/admins`),
+          fetch(`${API_BASE_URL}/api/superadmin/audit-logs`)
+        ]);
+        if (adminsRes.ok) setAdminsList(await adminsRes.json());
+        if (logsRes.ok) setAuditLogs(await logsRes.json());
+      }
+
     } catch (error) {
       console.error("Failed to load admin data");
     } finally {
@@ -140,7 +156,7 @@ export default function AdminDashboard() {
     
     const user = JSON.parse(userStr);
     
-    if (user.role !== 'admin') {
+    if (user.role !== 'admin' && user.role !== 'superadmin') {
       console.error("Unauthorized Access. Admin privileges required.");
       navigate('/login'); 
       return;
@@ -183,6 +199,58 @@ export default function AdminDashboard() {
       });
     }
   }, [currentPage]);
+
+const handleCreateAdmin = async (e) => {
+    e.preventDefault();
+    setSuperAdminMsg('');
+    setCreatingAdmin(true);
+    try {
+      const res = await fetch(`${API_BASE_URL}/api/superadmin/admins`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: newAdminEmail,
+          phone: newAdminPhone,
+          password: newAdminPassword,
+          actor_id: adminUser?.id || null,
+          actor_email: adminUser?.email || null
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setSuperAdminMsg(data.message || 'Failed to create admin.');
+      } else {
+        setSuperAdminMsg('Admin account created successfully.');
+        setNewAdminEmail('');
+        setNewAdminPhone('');
+        setNewAdminPassword('');
+        fetchAdminData(true);
+      }
+    } catch (err) {
+      setSuperAdminMsg('Network error creating admin.');
+    } finally {
+      setCreatingAdmin(false);
+    }
+  };
+
+  const handleToggleAdminStatus = async (adminId, nextStatus) => {
+    try {
+      const res = await fetch(`${API_BASE_URL}/api/superadmin/admins/${adminId}/status`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          account_status: nextStatus,
+          actor_id: adminUser?.id || null,
+          actor_email: adminUser?.email || null
+        })
+      });
+      if (res.ok) {
+        fetchAdminData(true);
+      }
+    } catch (err) {
+      alert('Failed to update admin status.');
+    }
+  };
 
   const handleLogout = () => {
     setShowLogoutConfirm(false);
@@ -810,7 +878,12 @@ const penaltyMap = {
                 ), badge: stats?.pendingApplicants > 0 ? stats.pendingApplicants : null },
                 { id: 'SupportTickets', label: 'Support Tickets', desc: 'User reports', icon: (
                   <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
-                ), badge: supportTicketCount > 0 ? supportTicketCount : null }
+                ), badge: supportTicketCount > 0 ? supportTicketCount : null },
+                ...(adminUser?.role === 'superadmin' ? [{
+                  id: 'Superadmin', label: 'Superadmin', desc: 'Admins & audit logs', icon: (
+                    <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
+                  ), badge: null
+                }] : [])
               ].map((tab) => {
                 const isActive = activeTab === tab.id;
                 return (
@@ -928,7 +1001,10 @@ const penaltyMap = {
                 { id: 'Overview', label: 'Overview', desc: 'Dashboard summary', badge: null },
                 { id: 'Employers', label: 'Employers', desc: 'Manage companies', badge: stats?.pendingEmployers > 0 ? stats.pendingEmployers : null },
                 { id: 'Applicants', label: 'Applicants', desc: 'Manage job seekers', badge: stats?.pendingApplicants > 0 ? stats.pendingApplicants : null },
-                { id: 'SupportTickets', label: 'Support Tickets', desc: 'User reports & bans', badge: supportTicketCount > 0 ? supportTicketCount : null }
+                { id: 'SupportTickets', label: 'Support Tickets', desc: 'User reports & bans', badge: supportTicketCount > 0 ? supportTicketCount : null },
+                ...(adminUser?.role === 'superadmin' ? [{
+                  id: 'Superadmin', label: 'Superadmin', desc: 'Admins & audit logs', badge: null
+                }] : [])
               ].map((tab) => {
                 const isActive = activeTab === tab.id;
                 return (
@@ -1098,6 +1174,104 @@ const penaltyMap = {
            {activeTab === 'SupportTickets' && (
             <div className="flex flex-col gap-3 sm:gap-6 animate-in fade-in duration-300 mt-6">
               <AdminSupportTickets onTicketResolved={() => fetchAdminData(true)} />
+            </div>
+          )}
+
+          {activeTab === 'Superadmin' && adminUser?.role === 'superadmin' && (
+            <div className="flex flex-col gap-6 animate-in fade-in duration-300 mt-6">
+              <div className={`${cardBg} p-4 sm:p-6 rounded-xl sm:rounded-2xl border-2 ${bdrMain} shadow-sm`}>
+                <h2 className={`text-lg font-black ${txtMain}`}>Create Admin Account</h2>
+                <p className={`text-xs font-bold mt-0.5 mb-4 ${txtMuted}`}>Provision a new operational admin account.</p>
+
+                <form onSubmit={handleCreateAdmin} className="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                  <input
+                    type="email"
+                    required
+                    value={newAdminEmail}
+                    onChange={(e) => setNewAdminEmail(e.target.value)}
+                    placeholder="Admin email"
+                    className={`px-3 py-2.5 rounded-lg border-2 text-xs font-bold ${isDark ? 'bg-black border-white/25 text-white' : 'bg-[#f4f4f4] border-[#03045E]/20 text-[#03045E]'}`}
+                  />
+                  <input
+                    type="text"
+                    value={newAdminPhone}
+                    onChange={(e) => setNewAdminPhone(e.target.value)}
+                    placeholder="Phone (optional)"
+                    className={`px-3 py-2.5 rounded-lg border-2 text-xs font-bold ${isDark ? 'bg-black border-white/25 text-white' : 'bg-[#f4f4f4] border-[#03045E]/20 text-[#03045E]'}`}
+                  />
+                  <input
+                    type="password"
+                    required
+                    value={newAdminPassword}
+                    onChange={(e) => setNewAdminPassword(e.target.value)}
+                    placeholder="Strong password"
+                    className={`px-3 py-2.5 rounded-lg border-2 text-xs font-bold ${isDark ? 'bg-black border-white/25 text-white' : 'bg-[#f4f4f4] border-[#03045E]/20 text-[#03045E]'}`}
+                  />
+                  <button
+                    type="submit"
+                    disabled={creatingAdmin}
+                    className="px-4 py-2.5 rounded-lg bg-[#2C7FFF] text-white font-black text-xs uppercase tracking-wider cursor-pointer disabled:opacity-50"
+                  >
+                    {creatingAdmin ? 'Creating...' : 'Create Admin'}
+                  </button>
+                </form>
+
+                {superAdminMsg && (
+                  <p className={`mt-3 text-xs font-black ${txtMain}`}>{superAdminMsg}</p>
+                )}
+              </div>
+
+              <div className={`${cardBg} p-4 sm:p-6 rounded-xl sm:rounded-2xl border-2 ${bdrMain} shadow-sm`}>
+                <h2 className={`text-lg font-black mb-3 ${txtMain}`}>Admin Accounts ({adminsList.length})</h2>
+                <div className="flex flex-col gap-2.5">
+                  {adminsList.map((adm) => (
+                    <div key={adm.id} className={`p-3.5 rounded-xl border-2 ${surfaceBg} ${isDark ? 'border-white/15' : 'border-[#03045E]/15'} flex flex-wrap items-center justify-between gap-3`}>
+                      <div>
+                        <p className={`text-xs sm:text-sm font-black ${txtMain}`}>{adm.email}</p>
+                        <p className={`text-[11px] font-bold ${txtMuted}`}>Status: {adm.account_status} • Created: {new Date(adm.created_at).toLocaleDateString()}</p>
+                      </div>
+                      {adm.account_status === 'Disabled' ? (
+                        <button
+                          onClick={() => handleToggleAdminStatus(adm.id, 'Active')}
+                          className="px-3 py-1.5 rounded-lg bg-[#10B981] text-white font-black text-xs cursor-pointer"
+                        >
+                          Enable Admin
+                        </button>
+                      ) : (
+                        <button
+                          onClick={() => handleToggleAdminStatus(adm.id, 'Disabled')}
+                          className="px-3 py-1.5 rounded-lg bg-[#DC2626] text-white font-black text-xs cursor-pointer"
+                        >
+                          Disable Admin
+                        </button>
+                      )}
+                    </div>
+                  ))}
+                  {adminsList.length === 0 && (
+                    <p className={`text-xs font-bold ${txtMuted}`}>No admin accounts found.</p>
+                  )}
+                </div>
+              </div>
+
+              <div className={`${cardBg} p-4 sm:p-6 rounded-xl sm:rounded-2xl border-2 ${bdrMain} shadow-sm`}>
+                <h2 className={`text-lg font-black mb-3 ${txtMain}`}>System Audit Logs</h2>
+                <div className="flex flex-col gap-2 max-h-[420px] overflow-y-auto">
+                  {auditLogs.map((log) => (
+                    <div key={log.id} className={`p-3 rounded-xl border ${surfaceBg} ${isDark ? 'border-white/15' : 'border-[#03045E]/15'} flex flex-col gap-1`}>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className={`text-xs font-black ${txtMain}`}>{log.action}</span>
+                        <span className={`text-[10px] font-bold ${txtMuted}`}>{new Date(log.created_at).toLocaleString()}</span>
+                      </div>
+                      <p className={`text-[11px] font-bold ${txtMuted}`}>
+                        Actor: {log.actor_email || 'N/A'} ({log.actor_role}) • Target User ID: {log.target_user_id ?? 'N/A'}
+                      </p>
+                    </div>
+                  ))}
+                  {auditLogs.length === 0 && (
+                    <p className={`text-xs font-bold ${txtMuted}`}>No audit log entries recorded yet.</p>
+                  )}
+                </div>
+              </div>
             </div>
           )}
 

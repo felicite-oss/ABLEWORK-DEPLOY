@@ -71,7 +71,7 @@ function RouteFocusManager() {
 function GlobalOverlays() {
   const location = useLocation();
   
-  if (location.pathname.includes('/admin')) {
+  if (location.pathname.includes('/admin') || location.pathname.includes('/superadmin')) {
     return null;
   }
 
@@ -91,7 +91,7 @@ function AdminRouteReset() {
   const location = useLocation();
 
   useEffect(() => {
-    if (!location.pathname.includes('/admin')) return;
+    if (!location.pathname.includes('/admin') && !location.pathname.includes('/superadmin')) return;
 
     const root = document.documentElement;
 
@@ -140,12 +140,13 @@ function AdminRouteReset() {
 function AppRoutes() {
   const location = useLocation();
 
-  if (location.pathname.includes('/admin')) {
+  if (location.pathname.includes('/admin') || location.pathname.includes('/superadmin')) {
     return (
       <>
         <AdminRouteReset />
         <Routes>
           <Route path="/admin/dashboard" element={<AdminDashboard />} />
+          <Route path="/superadmin/dashboard" element={<AdminDashboard />} />
         </Routes>
       </>
     );

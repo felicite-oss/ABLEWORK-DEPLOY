@@ -351,7 +351,7 @@ export function Home() {
   useEffect(() => {
     const fetchActiveJobs = async () => {
       try {
-        const res = await fetch('http://localhost:5001/api/jobs');
+        const res = await fetch(`${API_BASE_URL}/api/jobs`);
         if (res.ok) {
           const data = await res.json();
           setJobs(data);
@@ -2477,7 +2477,7 @@ export default function ApplicantRegister() {
   useEffect(() => {
     const fetchPopularSkills = async () => {
       try {
-        const response = await fetch('http://localhost:5001/api/skills/popular');
+        const response = await fetch(`${API_BASE_URL}/api/skills/popular`);
         if (response.ok) {
           const popularSkills = await response.json();
           
@@ -2579,7 +2579,7 @@ export default function ApplicantRegister() {
     formData.append('pwdDocument', pwdFile);
 
     try {
-      const response = await fetch('http://localhost:5001/api/auth/register/applicant', {
+      const response = await fetch(`${API_BASE_URL}/api/auth/register/applicant`, {
         method: 'POST',
         body: formData,
       });
