@@ -118,12 +118,12 @@ const handleLogin = async (e) => {
       if (response.ok) {
           localStorage.setItem('user', JSON.stringify(data.user));
 
-          if (data.user.role === 'admin') setLoginRole('Admin');
+        if (data.user.role === 'admin' || data.user.role === 'superadmin') setLoginRole('Admin');
           else if (data.user.role === 'employer') setLoginRole('Employer');
           else setLoginRole('Applicant');
 
           setTimeout(() => {
-            if (data.user.role === 'admin') navigate('/admin/dashboard');
+            if (data.user.role === 'admin' || data.user.role === 'superadmin') navigate('/admin/dashboard');
             else if (data.user.role === 'employer') navigate('/employer-dashboard');
             else navigate('/applicant-dashboard');
           }, 2000);
@@ -155,12 +155,12 @@ const handleLogin = async (e) => {
           // Success for Admin! Bypass OTP and login directly.
           localStorage.setItem('user', JSON.stringify(data.user));
           
-          if (data.user.role === 'admin') setLoginRole('Admin');
+        if (data.user.role === 'admin' || data.user.role === 'superadmin') setLoginRole('Admin');
           else if (data.user.role === 'employer') setLoginRole('Employer');
           else setLoginRole('Applicant');
           
           setTimeout(() => {
-            if (data.user.role === 'admin') navigate('/admin/dashboard');
+            if (data.user.role === 'admin' || data.user.role === 'superadmin') navigate('/admin/dashboard');
             else if (data.user.role === 'employer') navigate('/employer-dashboard');
             else navigate('/applicant-dashboard');
           }, 2000);

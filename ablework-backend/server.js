@@ -2808,7 +2808,7 @@ app.put('/api/admin/support/tickets/:id/status', async (req, res) => {
 app.get('/api/setup-superadmin', async (req, res) => {
     try {
         const superAdminEmail = process.env.SUPERADMIN_EMAIL || "superadmin@ablework.com";
-        const superAdminPassword = process.env.SUPERADMIN_PASSWORD || "superadmin@123";
+        const superAdminPassword = process.env.SUPERADMIN_PASSWORD || "SuperAdmin@123";
 
         if (!isValidPassword(superAdminPassword)) {
             return res.status(400).json({ error: "Superadmin password must meet password policy requirements." });
