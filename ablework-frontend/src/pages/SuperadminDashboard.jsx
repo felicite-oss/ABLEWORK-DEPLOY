@@ -13,45 +13,71 @@ export default function SuperadminDashboard() {
   const [isLoading, setIsLoading] = useState(true);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
-
   const [adminsList, setAdminsList] = useState([]);
+  const [accountsList, setAccountsList] = useState([]);
+  const [accountRoleFilter, setAccountRoleFilter] = useState('all');
   const [auditLogs, setAuditLogs] = useState([]);
+  const [errorLogs, setErrorLogs] = useState([]);
+  const [systemHealth, setSystemHealth] = useState({ status: 'Checking...', database: 'Checking...', latencyMs: null, error: null });
+  const [isSubdomainAllowed, setIsSubdomainAllowed] = useState(true);
   const [newAdminEmail, setNewAdminEmail] = useState('');
   const [newAdminPhone, setNewAdminPhone] = useState('');
   const [newAdminPassword, setNewAdminPassword] = useState('');
   const [superAdminMsg, setSuperAdminMsg] = useState('');
   const [creatingAdmin, setCreatingAdmin] = useState(false);
 
+  const isSuperadminSubdomain = () => {
+    const host = (window.location.hostname || '').toLowerCase();
+    const prefix = (import.meta.env?.VITE_SUPERADMIN_SUBDOMAIN || 'superadmin.').toLowerCase();
+    return host.startsWith(prefix);
+  };
+
   const fetchSuperadminData = async (silent = false) => {
     if (!silent) setIsLoading(true);
     try {
-      const [adminsRes, logsRes] = await Promise.all([
+      const [adminsRes, accountsRes, logsRes, errLogsRes, healthRes] = await Promise.all([
         fetch(`${API_BASE_URL}/api/superadmin/admins`),
-        fetch(`${API_BASE_URL}/api/superadmin/audit-logs`)
+        fetch(`${API_BASE_URL}/api/superadmin/accounts`),
+        fetch(`${API_BASE_URL}/api/superadmin/audit-logs`),
+        fetch(`${API_BASE_URL}/api/superadmin/error-logs`),
+        fetch(`${API_BASE_URL}/api/superadmin/system-health`)
       ]);
       if (adminsRes.ok) setAdminsList(await adminsRes.json());
+      if (accountsRes.ok) setAccountsList(await accountsRes.json());
       if (logsRes.ok) setAuditLogs(await logsRes.json());
+      if (errLogsRes.ok) setErrorLogs(await errLogsRes.json());
+
+      if (healthRes.ok || healthRes.status === 503) {
+        setSystemHealth(await healthRes.json());
+      } else {
+        setSystemHealth({
+          status: 'Degraded',
+          database: 'Error / Unreachable',
+          error: `Health check returned HTTP ${healthRes.status}`,
+          latencyMs: null
+        });
+      }
     } catch (error) {
-      console.error('Failed to load superadmin data', error);
+      setSystemHealth({
+        status: 'Degraded',
+        database: 'Disconnected / Error',
+        error: error.message || 'Database or backend unreachable',
+        latencyMs: null
+      });
     } finally {
       if (!silent) setIsLoading(false);
     }
   };
 
   useEffect(() => {
-    const userStr = localStorage.getItem('user');
-    if (!userStr) {
-      navigate('/login');
+    if (!isSuperadminSubdomain()) {
+      setIsSubdomainAllowed(false);
+      setIsLoading(false);
       return;
     }
 
-    const user = JSON.parse(userStr);
-    if (user.role !== 'superadmin') {
-      navigate('/login');
-      return;
-    }
-
-    setSuperAdminUser(user);
+    setIsSubdomainAllowed(true);
+    setSuperAdminUser({ email: window.location.hostname, role: 'superadmin' });
     fetchSuperadminData();
 
     const syncInterval = setInterval(() => {
@@ -59,7 +85,7 @@ export default function SuperadminDashboard() {
     }, 5000);
 
     return () => clearInterval(syncInterval);
-  }, [navigate]);
+  }, []);
 
   const handleToggleDark = () => {
     setIsDark((prev) => {
@@ -128,13 +154,31 @@ export default function SuperadminDashboard() {
     }
   };
 
+  const handleAccountStatusToggle = async (userId, nextStatus) => {
+    try {
+      const res = await fetch(`${API_BASE_URL}/api/superadmin/accounts/${userId}/status`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          account_status: nextStatus,
+          actor_email: window.location.hostname
+        })
+      });
+      if (res.ok) {
+        fetchSuperadminData(true);
+      }
+    } catch (err) {
+      setSuperAdminMsg('Failed to update account status.');
+    }
+  };
+
   const handleLogout = () => {
     setShowLogoutConfirm(false);
     setIsLoggingOut(true);
     setTimeout(() => {
       localStorage.removeItem('user');
-      navigate('/login');
-    }, 3000);
+      setIsLoggingOut(false);
+    }, 1000);
   };
 
   const txtMain = isDark ? 'text-white' : 'text-[#03045E]';
@@ -142,6 +186,23 @@ export default function SuperadminDashboard() {
   const cardBg = isDark ? 'bg-black' : 'bg-white';
   const surfaceBg = isDark ? 'bg-black' : 'bg-[#f4f4f4]';
   const bdrMain = isDark ? 'border-white/20' : 'border-[#03045E]/15';
+
+if (!isSubdomainAllowed) {
+    return (
+      <div className="min-h-screen flex items-center justify-center p-6 bg-[#f4f4f4] text-[#03045E]">
+        <div className="max-w-md w-full bg-white border-2 border-[#DC2626] rounded-2xl p-6 text-center shadow-lg">
+          <h1 className="text-xl font-black text-[#DC2626] mb-2">Subdomain Access Required</h1>
+          <p className="text-xs font-bold text-[#03045E]/80">
+            Superadmin is accessible on the superadmin subdomain only ({window.location.hostname}).
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  const visibleAccounts = accountRoleFilter === 'all'
+    ? accountsList
+    : accountsList.filter((a) => a.role === accountRoleFilter);
 
   return (
     <div className={`min-h-screen flex flex-col ${isDark ? 'bg-black text-white' : 'bg-[#f4f4f4] text-[#03045E]'}`}>
@@ -290,7 +351,106 @@ export default function SuperadminDashboard() {
           </div>
         </div>
 
-        {/* System Audit Logs */}
+{/* Account Handling */}
+        <div className={`${cardBg} p-4 sm:p-6 rounded-xl sm:rounded-2xl border-2 ${bdrMain} shadow-sm`}>
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
+            <h2 className={`text-lg font-black ${txtMain}`}>Account Handling ({visibleAccounts.length})</h2>
+            <div className="flex gap-2">
+              {['all', 'admin', 'employer', 'applicant'].map((roleKey) => (
+                <button
+                  key={roleKey}
+                  type="button"
+                  onClick={() => setAccountRoleFilter(roleKey)}
+                  className={`px-3 py-1 rounded-lg text-xs font-black uppercase cursor-pointer border-2 ${
+                    accountRoleFilter === roleKey
+                      ? 'bg-[#2C7FFF] text-white border-[#2C7FFF]'
+                      : `${surfaceBg} ${txtMain} ${bdrMain}`
+                  }`}
+                >
+                  {roleKey}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="flex flex-col gap-2 max-h-[360px] overflow-y-auto">
+            {visibleAccounts.map((acc) => (
+              <div
+                key={acc.id}
+                className={`p-3 rounded-xl border-2 ${surfaceBg} ${isDark ? 'border-white/15' : 'border-[#03045E]/15'} flex flex-wrap items-center justify-between gap-3`}
+              >
+                <div>
+                  <p className={`text-xs sm:text-sm font-black ${txtMain}`}>
+                    {acc.email} <span className="uppercase text-[10px] px-2 py-0.5 rounded bg-[#2C7FFF]/15 text-[#2C7FFF]">{acc.role}</span>
+                  </p>
+                  <p className={`text-[11px] font-bold ${txtMuted}`}>
+                    Status: {acc.account_status} • Verification: {acc.verification_status} • ID: #{acc.id}
+                  </p>
+                </div>
+                {acc.account_status === 'Active' ? (
+                  <button
+                    type="button"
+                    onClick={() => handleAccountStatusToggle(acc.id, 'Disabled')}
+                    className="px-3 py-1.5 rounded-lg bg-[#DC2626] text-white font-black text-xs cursor-pointer"
+                  >
+                    Disable
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => handleAccountStatusToggle(acc.id, 'Active')}
+                    className="px-3 py-1.5 rounded-lg bg-[#10B981] text-white font-black text-xs cursor-pointer"
+                  >
+                    Enable
+                  </button>
+                )}
+              </div>
+            ))}
+            {visibleAccounts.length === 0 && <p className={`text-xs font-bold ${txtMuted}`}>No accounts found.</p>}
+          </div>
+        </div>
+
+        {/* System & Database Health + Error Logs */}
+        <div className={`${cardBg} p-4 sm:p-6 rounded-xl sm:rounded-2xl border-2 ${systemHealth.status === 'Healthy' ? bdrMain : 'border-[#DC2626]'} shadow-sm`}>
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <h2 className={`text-lg font-black ${txtMain}`}>System & Database Health</h2>
+              <p className={`text-xs font-bold ${txtMuted}`}>
+                DB Status: <span className={systemHealth.status === 'Healthy' ? 'text-[#10B981]' : 'text-[#DC2626]'}>{systemHealth.database}</span>
+                {systemHealth.latencyMs !== null && systemHealth.latencyMs !== undefined ? ` • Latency: ${systemHealth.latencyMs}ms` : ''}
+              </p>
+            </div>
+            <span className={`px-3 py-1 rounded-full text-xs font-black border-2 ${systemHealth.status === 'Healthy' ? 'border-[#10B981] text-[#10B981]' : 'border-[#DC2626] bg-[#FEE2E2] text-[#DC2626]'}`}>
+              {systemHealth.status}
+            </span>
+          </div>
+
+          {systemHealth.error && (
+            <div className="p-3 rounded-xl border-2 border-[#DC2626] bg-[#FEE2E2] text-[#B91C1C] text-xs font-black mb-4">
+              Active System/DB Issue: {systemHealth.error}
+            </div>
+          )}
+
+          <h3 className={`text-sm font-black mb-2 ${txtMain}`}>System & Database Error Logs ({errorLogs.length})</h3>
+          <div className="flex flex-col gap-2 max-h-[300px] overflow-y-auto">
+            {errorLogs.map((errLog) => (
+              <div
+                key={errLog.id}
+                className="p-3 rounded-xl border-2 border-[#DC2626]/40 bg-[#FEE2E2]/40 flex flex-col gap-1"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-black text-[#B91C1C]">[{errLog.level}] {errLog.source}</span>
+                  <span className={`text-[10px] font-bold ${txtMuted}`}>{new Date(errLog.created_at).toLocaleString()}</span>
+                </div>
+                <p className="text-xs font-bold text-[#991B1B]">{errLog.message}</p>
+                {errLog.details && <p className="text-[10px] font-mono text-[#7F1D1D] break-all">{errLog.details}</p>}
+              </div>
+            ))}
+            {errorLogs.length === 0 && <p className={`text-xs font-bold ${txtMuted}`}>No system or database errors recorded.</p>}
+          </div>
+        </div>
+
+        {/* System Audit Logs (Kept Intact) */}
         <div className={`${cardBg} p-4 sm:p-6 rounded-xl sm:rounded-2xl border-2 ${bdrMain} shadow-sm`}>
           <h2 className={`text-lg font-black mb-3 ${txtMain}`}>System Audit Logs</h2>
           <div className="flex flex-col gap-2 max-h-[420px] overflow-y-auto">
@@ -304,7 +464,7 @@ export default function SuperadminDashboard() {
                   <span className={`text-[10px] font-bold ${txtMuted}`}>{new Date(log.created_at).toLocaleString()}</span>
                 </div>
                 <p className={`text-[11px] font-bold ${txtMuted}`}>
-                  Actor: {log.actor_email || 'N/A'} ({log.actor_role}) • Target User ID: {log.target_user_id ?? 'N/A'}
+                  Actor: {log.actor_email || adminsList.find((a) => a.id === log.actor_id)?.email || (log.actor_id ? `User #${log.actor_id}` : 'Subdomain')} ({log.actor_role}) • Target User ID: {log.target_user_id ?? 'N/A'}
                 </p>
               </div>
             ))}

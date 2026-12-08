@@ -69,10 +69,16 @@ function RouteFocusManager() {
   return null;
 }
 
+const isSuperadminSubdomain = () => {
+  const host = (window.location.hostname || '').toLowerCase();
+  const prefix = (import.meta.env?.VITE_SUPERADMIN_SUBDOMAIN || 'superadmin.').toLowerCase();
+  return host.startsWith(prefix);
+};
+
 function GlobalOverlays() {
   const location = useLocation();
   
-  if (location.pathname.includes('/admin') || location.pathname.includes('/superadmin')) {
+  if (location.pathname.includes('/admin') || location.pathname.includes('/superadmin') || isSuperadminSubdomain()) {
     return null;
   }
 
@@ -141,13 +147,23 @@ function AdminRouteReset() {
 function AppRoutes() {
   const location = useLocation();
 
-  if (location.pathname.includes('/admin') || location.pathname.includes('/superadmin')) {
+  if (isSuperadminSubdomain()) {
+    return (
+      <>
+        <AdminRouteReset />
+        <Routes>
+          <Route path="*" element={<SuperadminDashboard />} />
+        </Routes>
+      </>
+    );
+  }
+
+  if (location.pathname.includes('/admin')) {
     return (
       <>
         <AdminRouteReset />
         <Routes>
           <Route path="/admin/dashboard" element={<AdminDashboard />} />
-          <Route path="/superadmin/dashboard" element={<SuperadminDashboard />} />
         </Routes>
       </>
     );

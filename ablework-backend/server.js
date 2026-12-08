@@ -2936,6 +2936,23 @@ app.put('/api/superadmin/admins/:id/status', async (req, res) => {
     }
 });
 
+async function logSystemError({ level = 'ERROR', source = 'backend', message, details = null }) {
+    try {
+        await db.execute(
+            `INSERT INTO system_error_logs (level, source, message, details)
+             VALUES (?, ?, ?, ?)`,
+            [
+                level,
+                String(source).slice(0, 120),
+                String(message || 'Unknown error').slice(0, 2000),
+                details ? String(typeof details === 'string' ? details : JSON.stringify(details)).slice(0, 4000) : null
+            ]
+        );
+    } catch (logErr) {
+        console.error("Failed to write to system_error_logs:", logErr.message);
+    }
+}
+
 app.get('/api/superadmin/audit-logs', async (req, res) => {
     try {
         const [logs] = await db.execute(`
@@ -2946,7 +2963,102 @@ app.get('/api/superadmin/audit-logs', async (req, res) => {
         res.status(200).json(logs);
     } catch (error) {
         console.error("Audit Logs Fetch Error:", error.message);
+        await logSystemError({ level: 'ERROR', source: 'GET /api/superadmin/audit-logs', message: error.message });
         res.status(500).json({ message: "Failed to fetch audit logs." });
+    }
+});
+
+app.get('/api/superadmin/system-health', async (req, res) => {
+    const start = Date.now();
+    try {
+        await db.execute('SELECT 1');
+        const latencyMs = Date.now() - start;
+        res.status(200).json({
+            status: 'Healthy',
+            database: 'Connected',
+            latencyMs,
+            uptimeSeconds: Math.floor(process.uptime()),
+            timestamp: new Date().toISOString()
+        });
+    } catch (error) {
+        const latencyMs = Date.now() - start;
+        await logSystemError({
+            level: 'CRITICAL',
+            source: 'database',
+            message: `Database check failed: ${error.message}`,
+            details: { code: error.code || null, errno: error.errno || null }
+        });
+        res.status(503).json({
+            status: 'Degraded',
+            database: 'Disconnected / Error',
+            error: error.message,
+            latencyMs,
+            timestamp: new Date().toISOString()
+        });
+    }
+});
+
+app.get('/api/superadmin/error-logs', async (req, res) => {
+    try {
+        const [rows] = await db.execute(`
+            SELECT * FROM system_error_logs
+            ORDER BY created_at DESC
+            LIMIT 100
+        `);
+        res.status(200).json(rows);
+    } catch (error) {
+        console.error("Error Logs Fetch Error:", error.message);
+        res.status(500).json({ message: "Failed to fetch system error logs." });
+    }
+});
+
+app.get('/api/superadmin/accounts', async (req, res) => {
+    try {
+        const [rows] = await db.execute(`
+            SELECT id, email, phone, role, verification_status, IFNULL(account_status, 'Active') AS account_status, created_at
+            FROM users
+            WHERE role IN ('admin', 'employer', 'applicant')
+            ORDER BY created_at DESC
+            LIMIT 200
+        `);
+        res.status(200).json(rows);
+    } catch (error) {
+        console.error("Superadmin Accounts Fetch Error:", error.message);
+        await logSystemError({ level: 'ERROR', source: 'GET /api/superadmin/accounts', message: error.message });
+        res.status(500).json({ message: "Failed to fetch accounts." });
+    }
+});
+
+app.put('/api/superadmin/accounts/:id/status', async (req, res) => {
+    const targetId = req.params.id;
+    const { account_status, actor_id, actor_email } = req.body;
+
+    if (!['Active', 'Disabled', 'Deactivated'].includes(account_status)) {
+        return res.status(400).json({ message: "Invalid account status." });
+    }
+
+    try {
+        await db.execute(
+            `UPDATE users
+             SET account_status = ?, disabled_until = NULL, disable_reasons = NULL
+             WHERE id = ? AND role != 'superadmin'`,
+            [account_status, targetId]
+        );
+
+        await logAuditAction({
+            actorId: actor_id || null,
+            actorEmail: actor_email || null,
+            actorRole: 'superadmin',
+            action: `SET_ACCOUNT_${account_status.toUpperCase()}`,
+            targetUserId: Number(targetId),
+            details: { account_status }
+        });
+
+        res.status(200).json({ message: `Account status updated to ${account_status}.` });
+    } catch (error) {
+        console.error("Superadmin Account Status Error:", error.message);
+        await logSystemError({ level: 'ERROR', source: 'PUT /api/superadmin/accounts/:id/status', message: error.message });
+        res.status(500).json({ message: "Failed to update account status." });
     }
 });
 
@@ -3086,6 +3198,12 @@ app.use((err, req, res, next) => {
     }
 
     if (err) {
+        logSystemError({
+            level: 'ERROR',
+            source: `${req.method} ${req.originalUrl}`,
+            message: err.message,
+            details: { code: err.code || null, name: err.name || null }
+        });
         return res.status(500).json({ message: 'Server error processing request.' });
     }
 
