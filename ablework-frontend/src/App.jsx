@@ -13,6 +13,7 @@ import EmployerDashboard from './pages/EmployerDashboard';
 import AbbyChatbot from './components/AbbyChatbot';
 import AdminDashboard from './pages/AdminDashboard';
 import ForgotPassword from './components/ForgotPassword';
+import SuperadminDashboard from './pages/SuperadminDashboard';
 
 import {
   Home,
@@ -146,7 +147,7 @@ function AppRoutes() {
         <AdminRouteReset />
         <Routes>
           <Route path="/admin/dashboard" element={<AdminDashboard />} />
-          <Route path="/superadmin/dashboard" element={<AdminDashboard />} />
+          <Route path="/superadmin/dashboard" element={<SuperadminDashboard />} />
         </Routes>
       </>
     );
