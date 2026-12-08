@@ -104,10 +104,24 @@ async function sendNotification(userId, title, message, type) {
 
 async function logAuditAction({ actorId = null, actorEmail = null, actorRole = 'system', action, targetUserId = null, details = null }) {
   try {
+    let resolvedEmail = actorEmail || null;
+    let resolvedRole = actorRole || 'system';
+
+    if (actorId && (!resolvedEmail || actorRole === 'system')) {
+      const [actorRows] = await db.execute(
+        'SELECT email, role FROM users WHERE id = ?',
+        [actorId]
+      );
+      if (actorRows.length > 0) {
+        resolvedEmail = resolvedEmail || actorRows[0].email;
+        resolvedRole = actorRows[0].role || resolvedRole;
+      }
+    }
+
     await db.execute(
       `INSERT INTO audit_logs (actor_id, actor_email, actor_role, action, target_user_id, details)
        VALUES (?, ?, ?, ?, ?, ?)`,
-      [actorId, actorEmail, actorRole, action, targetUserId, details ? JSON.stringify(details) : null]
+      [actorId, resolvedEmail, resolvedRole, action, targetUserId, details ? JSON.stringify(details) : null]
     );
   } catch (err) {
     console.error("Audit Log Error:", err.message);

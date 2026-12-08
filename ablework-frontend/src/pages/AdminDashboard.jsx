@@ -221,7 +221,13 @@ export default function AdminDashboard() {
       const res = await fetch(`${API_BASE_URL}/api/admin/users/${userId}/verify`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ status: newStatus, rejection_reason: reason })
+        body: JSON.stringify({
+          status: newStatus,
+          rejection_reason: reason,
+          actor_id: adminUser?.id || null,
+          actor_email: adminUser?.email || null,
+          actor_role: adminUser?.role || 'admin'
+        })
       });
       if (res.ok) {
         setRejectModal({ isOpen: false, userId: null, reason: '' });
@@ -394,7 +400,10 @@ export default function AdminDashboard() {
         body: JSON.stringify({
           account_status: newStatus,
           penalty_days: penaltyDays,
-          reasons
+          reasons,
+          actor_id: adminUser?.id || null,
+          actor_email: adminUser?.email || null,
+          actor_role: adminUser?.role || 'admin'
         })
       });
       if (res.ok) {
