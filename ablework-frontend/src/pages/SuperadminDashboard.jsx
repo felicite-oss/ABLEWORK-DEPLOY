@@ -375,13 +375,40 @@ export default function SuperadminDashboard() {
         </section>
 
         {/* System & Database Error Logs Table */}
-        <section className={`${cardBg} border ${systemHealth.status === 'Healthy' ? bdrMain : 'border-red-500/60'} rounded-xl overflow-hidden`}>
-          <div className={`px-5 py-4 border-b ${bdrMain} flex flex-wrap items-center justify-between gap-2`}>
+        <section
+          className={`rounded-xl overflow-hidden border ${
+            systemHealth.status === 'Healthy'
+              ? `${cardBg} ${bdrMain}`
+              : isDark
+                ? 'bg-slate-950 border-red-500'
+                : 'bg-white border-red-600'
+          }`}
+        >
+          <div
+            className={`px-5 py-4 border-b flex flex-wrap items-center justify-between gap-2 ${
+              systemHealth.status === 'Healthy'
+                ? bdrMain
+                : isDark
+                  ? 'border-red-500/40 bg-red-950/30'
+                  : 'border-red-200 bg-red-50'
+            }`}
+          >
             <div>
               <h2 className={`text-base font-bold ${txtMain}`}>System & Database Error Logs</h2>
               <p className={`text-xs ${txtMuted}`}>
-                DB: <span className={systemHealth.status === 'Healthy' ? 'text-emerald-500 font-semibold' : 'text-red-500 font-semibold'}>{systemHealth.database}</span>
-                {systemHealth.latencyMs !== null && systemHealth.latencyMs !== undefined ? ` • Latency: ${systemHealth.latencyMs}ms` : ''}
+                DB:{' '}
+                <span
+                  className={
+                    systemHealth.status === 'Healthy'
+                      ? 'text-emerald-600 font-bold'
+                      : 'text-red-600 font-bold'
+                  }
+                >
+                  {systemHealth.database}
+                </span>
+                {systemHealth.latencyMs !== null && systemHealth.latencyMs !== undefined
+                  ? ` • Latency: ${systemHealth.latencyMs}ms`
+                  : ''}
               </p>
             </div>
             <span
@@ -395,8 +422,14 @@ export default function SuperadminDashboard() {
             </span>
           </div>
 
-          {systemHealth.error && (
-            <div className="mx-5 mt-4 p-3 rounded-lg bg-red-500/10 border border-red-500/30 text-red-500 text-xs font-semibold">
+          {Boolean(systemHealth.error) && (
+            <div
+              className={`mx-5 mt-4 px-4 py-3 rounded-lg border text-xs font-semibold ${
+                isDark
+                  ? 'bg-red-950/60 border-red-500/50 text-red-200'
+                  : 'bg-red-50 border-red-300 text-red-900'
+              }`}
+            >
               Active Issue: {systemHealth.error}
             </div>
           )}
@@ -404,7 +437,13 @@ export default function SuperadminDashboard() {
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className={`border-b ${bdrMain} ${panelBg} text-[11px] font-semibold uppercase tracking-wider ${txtMuted}`}>
+                <tr
+                  className={`border-b text-[11px] font-bold uppercase tracking-wider ${
+                    isDark
+                      ? 'bg-slate-900 border-slate-800 text-slate-300'
+                      : 'bg-slate-100 border-slate-200 text-slate-700'
+                  }`}
+                >
                   <th className="py-3 px-5">Severity</th>
                   <th className="py-3 px-5">Source</th>
                   <th className="py-3 px-5">Message</th>
@@ -414,14 +453,14 @@ export default function SuperadminDashboard() {
               <tbody className={`divide-y ${bdrMain} text-xs`}>
                 {errorLogs.map((errLog) => (
                   <tr key={errLog.id} className={rowHover}>
-                    <td className="py-3 px-5">
-                      <span className="px-2 py-0.5 rounded bg-red-500/10 text-red-500 font-semibold text-[11px]">
+                    <td className="py-3 px-5 whitespace-nowrap">
+                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-red-600 text-white font-bold text-[11px]">
                         {errLog.level}
                       </span>
                     </td>
-                    <td className={`py-3 px-5 font-mono ${txtMain}`}>{errLog.source}</td>
+                    <td className={`py-3 px-5 font-mono font-semibold ${txtMain}`}>{errLog.source}</td>
                     <td className={`py-3 px-5 ${txtMain}`}>
-                      <p className="font-medium">{errLog.message}</p>
+                      <p className="font-semibold">{errLog.message}</p>
                       {errLog.details && (
                         <p className={`text-[11px] font-mono mt-0.5 break-all ${txtMuted}`}>{errLog.details}</p>
                       )}
@@ -433,7 +472,7 @@ export default function SuperadminDashboard() {
                 ))}
                 {errorLogs.length === 0 && (
                   <tr>
-                    <td colSpan={4} className={`py-8 px-5 text-center text-xs ${txtMuted}`}>
+                    <td colSpan={4} className={`py-8 px-5 text-center text-xs font-medium ${txtMuted}`}>
                       No system or database errors recorded.
                     </td>
                   </tr>
@@ -442,6 +481,11 @@ export default function SuperadminDashboard() {
             </table>
           </div>
         </section>
+
+
+### Why This Fixes the Visuals
+* **Active Issue banner**: Uses a soft light-red tint (`bg-red-50 border-red-300 text-red-900`) instead of a solid dark-red bar, so any error message inside is dark and easy to read[cite: 20, 21].
+* **Header & badges**: Gives the table header and severity pills explicit light/dark background and text pairs so nothing gets washed out or hidden[cite: 20, 21].
 
         {/* System Audit Logs Table */}
         <section className={`${cardBg} border ${bdrMain} rounded-xl overflow-hidden`}>
