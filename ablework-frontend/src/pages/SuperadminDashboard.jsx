@@ -47,9 +47,9 @@ export default function SuperadminDashboard() {
 
     const user = JSON.parse(userStr);
     if (user.role !== 'superadmin') {
-      navigate(user.role === 'admin' ? '/admin/dashboard' : '/login');
+      navigate(user.role === 'superadmin' ? '/superadmin/dashboard' : '/login');
       return;
-    }
+    } 
 
     setSuperAdminUser(user);
     fetchSuperadminData();
