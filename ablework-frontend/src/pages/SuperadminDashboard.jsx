@@ -19,7 +19,6 @@ export default function SuperadminDashboard() {
   });
   const [isSubdomainAllowed, setIsSubdomainAllowed] = useState(true);
   const [newAdminEmail, setNewAdminEmail] = useState('');
-  const [newAdminPhone, setNewAdminPhone] = useState('');
   const [newAdminPassword, setNewAdminPassword] = useState('');
   const [superAdminMsg, setSuperAdminMsg] = useState('');
   const [creatingAdmin, setCreatingAdmin] = useState(false);
@@ -110,7 +109,6 @@ export default function SuperadminDashboard() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           email: newAdminEmail,
-          phone: newAdminPhone,
           password: newAdminPassword,
           actor_id: superAdminUser?.id || null,
           actor_email: superAdminUser?.email || null
@@ -122,7 +120,6 @@ export default function SuperadminDashboard() {
       } else {
         setSuperAdminMsg('Admin account created successfully.');
         setNewAdminEmail('');
-        setNewAdminPhone('');
         setNewAdminPassword('');
         fetchSuperadminData(true);
       }
@@ -213,21 +210,14 @@ export default function SuperadminDashboard() {
       </header>
 
       <main className="flex-1 pt-24 pb-12 px-4 sm:px-6 lg:px-8 max-w-7xl w-full mx-auto flex flex-col gap-6">
-        {/* Page Header + Action */}
+        {/* Page Header */}
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <h1 className={`text-2xl font-bold tracking-tight ${txtMain}`}>Superadmin Control Panel</h1>
             <p className={`text-xs sm:text-sm mt-0.5 ${txtMuted}`}>
-              Create and manage admin accounts, monitor database health, and inspect system logs.
+              Create and manage admin accounts, monitor database health, and inspect system logs. Auto-syncs every 5 seconds.
             </p>
           </div>
-          <button
-            type="button"
-            onClick={() => fetchSuperadminData(true)}
-            className={`px-3.5 py-2 rounded-lg text-xs font-semibold border ${bdrMain} ${cardBg} ${txtMain} ${rowHover} cursor-pointer transition-colors`}
-          >
-            Sync Now
-          </button>
         </div>
 
         {/* Summary KPI Strip */}
@@ -271,22 +261,13 @@ export default function SuperadminDashboard() {
             <p className={`text-xs mt-0.5 ${txtMuted}`}>Provision a new administrator account for operational access.</p>
           </div>
 
-          <form onSubmit={handleCreateAdmin} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <form onSubmit={handleCreateAdmin} className="grid grid-cols-1 md:grid-cols-3 gap-3">
             <input
               type="email"
               required
               value={newAdminEmail}
               onChange={(e) => setNewAdminEmail(e.target.value)}
               placeholder="Admin email address"
-              className={`px-3.5 py-2.5 rounded-lg border text-xs font-medium outline-none focus:ring-2 focus:ring-blue-500/40 ${
-                isDark ? 'bg-slate-900 border-slate-700 text-white' : 'bg-slate-50 border-slate-300 text-slate-900'
-              }`}
-            />
-            <input
-              type="text"
-              value={newAdminPhone}
-              onChange={(e) => setNewAdminPhone(e.target.value)}
-              placeholder="Phone number (optional)"
               className={`px-3.5 py-2.5 rounded-lg border text-xs font-medium outline-none focus:ring-2 focus:ring-blue-500/40 ${
                 isDark ? 'bg-slate-900 border-slate-700 text-white' : 'bg-slate-50 border-slate-300 text-slate-900'
               }`}
@@ -304,7 +285,7 @@ export default function SuperadminDashboard() {
             <button
               type="submit"
               disabled={creatingAdmin}
-              className="px-4 py-2.5 rounded-lg bg-[#2563EB] hover:bg-blue-700 text-white font-semibold text-xs cursor-pointer transition-colors disabled:opacity-50"
+              className="px-4 py-2.5 rounded-lg bg-[#2563EB] hover:bg-blue-700 text-white font-semibold text-xs whitespace-nowrap cursor-pointer transition-colors disabled:opacity-50"
             >
               {creatingAdmin ? 'Creating Admin...' : '+ Create Admin'}
             </button>
@@ -347,10 +328,10 @@ export default function SuperadminDashboard() {
                       <td className={`py-3.5 px-5 font-semibold ${txtMain}`}>{adm.email}</td>
                       <td className="py-3.5 px-5">
                         <span
-                          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${
+                          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold whitespace-nowrap ${
                             isDisabled
-                              ? 'bg-red-500/10 text-red-500 border border-red-500/20'
-                              : 'bg-emerald-500/10 text-emerald-500 border border-emerald-500/20'
+                              ? 'bg-red-600 text-white'
+                              : 'bg-emerald-600 text-white'
                           }`}
                         >
                           {adm.account_status}
@@ -359,12 +340,12 @@ export default function SuperadminDashboard() {
                       <td className={`py-3.5 px-5 ${txtMuted}`}>
                         {adm.created_at ? new Date(adm.created_at).toLocaleDateString() : '—'}
                       </td>
-                      <td className="py-3.5 px-5 text-right">
+                      <td className="py-3.5 px-5 text-right whitespace-nowrap">
                         {isDisabled ? (
                           <button
                             type="button"
                             onClick={() => handleToggleAdminStatus(adm.id, 'Active')}
-                            className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs cursor-pointer transition-colors"
+                            className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs whitespace-nowrap cursor-pointer transition-colors"
                           >
                             Enable Admin
                           </button>
@@ -372,7 +353,7 @@ export default function SuperadminDashboard() {
                           <button
                             type="button"
                             onClick={() => handleToggleAdminStatus(adm.id, 'Disabled')}
-                            className="px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white font-semibold text-xs cursor-pointer transition-colors"
+                            className="px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white font-bold text-xs whitespace-nowrap cursor-pointer transition-colors"
                           >
                             Disable Admin
                           </button>
@@ -404,10 +385,10 @@ export default function SuperadminDashboard() {
               </p>
             </div>
             <span
-              className={`px-2.5 py-1 rounded-full text-xs font-semibold ${
+              className={`px-3 py-1 rounded-full text-xs font-bold whitespace-nowrap ${
                 systemHealth.status === 'Healthy'
-                  ? 'bg-emerald-500/10 text-emerald-500 border border-emerald-500/20'
-                  : 'bg-red-500/10 text-red-500 border border-red-500/20'
+                  ? 'bg-emerald-600 text-white'
+                  : 'bg-red-600 text-white'
               }`}
             >
               {systemHealth.status}
