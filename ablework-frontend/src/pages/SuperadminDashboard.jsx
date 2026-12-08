@@ -394,13 +394,7 @@ export default function SuperadminDashboard() {
             </span>
           </div>
 
-          {Boolean(systemHealth.error) && (
-            <div className={`mx-5 mt-4 px-4 py-3 rounded-lg border ${bdrMain} ${panelBg} text-xs font-medium ${txtMain}`}>
-              Active Issue: {systemHealth.error}
-            </div>
-          )}
-
-          <div className="overflow-x-auto">
+         <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className={`border-b ${bdrMain} ${panelBg} text-[11px] font-bold uppercase tracking-wider ${txtMuted}`}>
@@ -411,32 +405,54 @@ export default function SuperadminDashboard() {
                 </tr>
               </thead>
               <tbody className={`divide-y ${bdrMain} text-xs`}>
-                {errorLogs.map((errLog) => (
-                  <tr key={errLog.id} className={rowHover}>
-                    <td className="py-3 px-5 whitespace-nowrap">
-                      <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full border ${bdrMain} ${panelBg} ${txtMain} font-bold text-[11px]`}>
-                        {errLog.level}
-                      </span>
-                    </td>
-                    <td className={`py-3 px-5 font-mono font-semibold ${txtMain}`}>{errLog.source}</td>
-                    <td className={`py-3 px-5 ${txtMain}`}>
-                      <p className="font-semibold">{errLog.message}</p>
-                      {errLog.details && (
-                        <p className={`text-[11px] font-mono mt-0.5 break-all ${txtMuted}`}>{errLog.details}</p>
-                      )}
-                    </td>
-                    <td className={`py-3 px-5 whitespace-nowrap ${txtMuted}`}>
-                      {new Date(errLog.created_at).toLocaleString()}
-                    </td>
-                  </tr>
-                ))}
-                {errorLogs.length === 0 && (
-                  <tr>
-                    <td colSpan={4} className={`py-8 px-5 text-center text-xs font-medium ${txtMuted}`}>
-                      No system or database errors recorded.
-                    </td>
-                  </tr>
-                )}
+                {(() => {
+                  const combinedRows = [...errorLogs];
+                  if (systemHealth.error) {
+                    const alreadyListed = combinedRows.some(
+                      (row) => row.message === systemHealth.error
+                    );
+                    if (!alreadyListed) {
+                      combinedRows.unshift({
+                        id: 'live-health-error',
+                        level: 'CRITICAL',
+                        source: 'database',
+                        message: systemHealth.error,
+                        details: systemHealth.database || null,
+                        created_at: new Date().toISOString()
+                      });
+                    }
+                  }
+
+                  if (combinedRows.length === 0) {
+                    return (
+                      <tr>
+                        <td colSpan={4} className={`py-8 px-5 text-center text-xs font-medium ${txtMuted}`}>
+                          No system or database errors recorded.
+                        </td>
+                      </tr>
+                    );
+                  }
+
+                  return combinedRows.map((errLog) => (
+                    <tr key={errLog.id} className={rowHover}>
+                      <td className="py-3 px-5 whitespace-nowrap">
+                        <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full border ${bdrMain} ${panelBg} ${txtMain} font-bold text-[11px]`}>
+                          {errLog.level}
+                        </span>
+                      </td>
+                      <td className={`py-3 px-5 font-mono font-semibold ${txtMain}`}>{errLog.source}</td>
+                      <td className={`py-3 px-5 ${txtMain}`}>
+                        <p className="font-semibold">{errLog.message}</p>
+                        {errLog.details && (
+                          <p className={`text-[11px] font-mono mt-0.5 break-all ${txtMuted}`}>{errLog.details}</p>
+                        )}
+                      </td>
+                      <td className={`py-3 px-5 whitespace-nowrap ${txtMuted}`}>
+                        {errLog.created_at ? new Date(errLog.created_at).toLocaleString() : '—'}
+                      </td>
+                    </tr>
+                  ));
+                })()}
               </tbody>
             </table>
           </div>
