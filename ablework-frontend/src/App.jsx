@@ -1,5 +1,5 @@
 import React, { useEffect, useContext } from 'react';
-import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import './App.css';
 import InstallPWA from './components/InstallPWA';
 import Login from './pages/Login';
@@ -25,6 +25,13 @@ import {
 import { AccessibilityProvider, AccessibilityContext } from './context/AccessibilityContext';
 import { ColorPaletteProvider } from './context/ColorPaletteContext';
 
+const isSuperadminSubdomain = () => {
+  if (typeof window === 'undefined') return false;
+  const host = (window.location.hostname || '').toLowerCase();
+  const prefix = (import.meta.env?.VITE_SUPERADMIN_SUBDOMAIN || 'superadmin.').toLowerCase();
+  return host.startsWith(prefix);
+};
+
 function RouteFocusManager() {
   const location = useLocation();
   const { talkbackActive } = useContext(AccessibilityContext);
@@ -34,7 +41,7 @@ function RouteFocusManager() {
     if (mainContent) {
       setTimeout(() => {
         mainContent.focus();
-        
+
         if (talkbackActive && 'speechSynthesis' in window) {
           window.speechSynthesis.cancel();
           const pageName = location.pathname === '/' ? 'Home' : location.pathname.replace('/', '').replace('-', ' ');
@@ -48,7 +55,7 @@ function RouteFocusManager() {
   useEffect(() => {
     const handleGlobalClick = (e) => {
       if (!talkbackActive) return;
-      
+
       const targetElement = e.target.closest('button, a, span, p, h1, h2, h3, img, [role="button"]');
       if (targetElement) {
         const textToRead = targetElement.getAttribute('aria-label') || targetElement.alt || targetElement.innerText;
@@ -69,15 +76,9 @@ function RouteFocusManager() {
   return null;
 }
 
-const isSuperadminSubdomain = () => {
-  const host = (window.location.hostname || '').toLowerCase();
-  const prefix = (import.meta.env?.VITE_SUPERADMIN_SUBDOMAIN || 'superadmin.').toLowerCase();
-  return host.startsWith(prefix);
-};
-
 function GlobalOverlays() {
   const location = useLocation();
-  
+
   if (location.pathname.includes('/admin') || location.pathname.includes('/superadmin') || isSuperadminSubdomain()) {
     return null;
   }
@@ -98,7 +99,9 @@ function AdminRouteReset() {
   const location = useLocation();
 
   useEffect(() => {
-    if (!location.pathname.includes('/admin') && !location.pathname.includes('/superadmin')) return;
+    if (!location.pathname.includes('/admin') && !location.pathname.includes('/superadmin') && !isSuperadminSubdomain()) {
+      return;
+    }
 
     const root = document.documentElement;
 
@@ -151,9 +154,17 @@ function AppRoutes() {
     return (
       <>
         <AdminRouteReset />
-        <Routes>
-          <Route path="*" element={<SuperadminDashboard />} />
-        </Routes>
+        <main
+          id="main-content"
+          role="main"
+          aria-label="Superadmin Application Content"
+          tabIndex="-1"
+          className="outline-none min-h-screen w-full focus:outline-none"
+        >
+          <Routes>
+            <Route path="*" element={<SuperadminDashboard />} />
+          </Routes>
+        </main>
       </>
     );
   }
@@ -164,6 +175,7 @@ function AppRoutes() {
         <AdminRouteReset />
         <Routes>
           <Route path="/admin/dashboard" element={<AdminDashboard />} />
+          <Route path="*" element={<Navigate to="/admin/dashboard" replace />} />
         </Routes>
       </>
     );
@@ -173,7 +185,7 @@ function AppRoutes() {
     <AccessibilityProvider>
       <ColorPaletteProvider>
         <div className="min-h-screen bg-[var(--bg-primary)] transition-colors duration-300 relative">
-          
+
           <a
             href="#main-content"
             className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-[100] focus:bg-[#2C7FFF] focus:text-white focus:px-4 focus:py-2 focus:rounded-lg focus:outline-none"
@@ -192,11 +204,11 @@ function AppRoutes() {
           {/* ========================================== */}
           <InstallPWA />
 
-          <main 
-            id="main-content" 
-            role="main" 
-            aria-label="Main Application Content" 
-            tabIndex="-1" 
+          <main
+            id="main-content"
+            role="main"
+            aria-label="Main Application Content"
+            tabIndex="-1"
             className="outline-none h-full w-full focus:outline-none"
           >
             <Routes>
@@ -212,6 +224,7 @@ function AppRoutes() {
               <Route path="/terms" element={<Terms />} />
               <Route path="/contact" element={<ContactSupport />} />
               <Route path="/forgot-password" element={<ForgotPassword />} />
+              <Route path="/superadmin/*" element={<Navigate to="/" replace />} />
             </Routes>
           </main>
 
