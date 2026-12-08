@@ -115,14 +115,22 @@ const handleLogin = async (e) => {
 
         const data = await response.json();
 
-      if (response.ok) {
-          localStorage.setItem('user', JSON.stringify(data.user));
+      const isSuperadminHost = () => {
+        if (typeof window === 'undefined') return false;
+        const host = (window.location.hostname || '').toLowerCase();
+        const prefix = (import.meta.env?.VITE_SUPERADMIN_SUBDOMAIN || 'superadmin.').toLowerCase();
+        return host.startsWith(prefix);
+      };
 
-        if (data.user.role === 'superadmin') {
+      if (response.ok) {
+        if (data.user?.role === 'superadmin' && !isSuperadminHost()) {
+          localStorage.removeItem('user');
           setErrorMessage('Superadmin is subdomain-only. Please open the superadmin subdomain.');
           setIsLoading(false);
           return;
         }
+
+        localStorage.setItem('user', JSON.stringify(data.user));
         if (data.user.role === 'admin') setLoginRole('Admin');
         else if (data.user.role === 'employer') setLoginRole('Employer');
         else setLoginRole('Applicant');
@@ -157,14 +165,15 @@ const handleLogin = async (e) => {
           setErrorMessage('');
           setIsLoading(false);
         } else if (data.user) {
+          if (data.user.role === 'superadmin' && !isSuperadminHost()) {
+            localStorage.removeItem('user');
+            setErrorMessage('Superadmin is subdomain-only. Please open the superadmin subdomain.');
+            setIsLoading(false);
+            return;
+          }
+
           // Success for Admin! Bypass OTP and login directly.
           localStorage.setItem('user', JSON.stringify(data.user));
-          
-        if (data.user.role === 'superadmin') {
-          setErrorMessage('Superadmin is subdomain-only. Please open the superadmin subdomain.');
-          setIsLoading(false);
-          return;
-        }
         if (data.user.role === 'admin') setLoginRole('Admin');
         else if (data.user.role === 'employer') setLoginRole('Employer');
         else setLoginRole('Applicant');

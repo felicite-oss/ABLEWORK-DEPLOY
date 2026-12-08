@@ -139,6 +139,23 @@ const { GoogleGenerativeAI } = require('@google/generative-ai');
 
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
 
+function isSuperadminRequest(req) {
+  const host = String(req.headers['x-forwarded-host'] || req.headers.host || '').toLowerCase();
+  const origin = String(req.headers.origin || '').toLowerCase();
+  const prefix = String(process.env.SUPERADMIN_SUBDOMAIN || 'superadmin.').toLowerCase();
+  const hostname = host.split(':')[0];
+  return hostname.startsWith(prefix) || origin.includes(`://${prefix}`);
+}
+
+function requireSuperadminSubdomain(req, res, next) {
+  if (!isSuperadminRequest(req)) {
+    return res.status(403).json({
+      error: 'Superadmin is subdomain-only. Please access it via the superadmin subdomain.'
+    });
+  }
+  next();
+}
+
 const app = express();
 
 app.use(
@@ -148,6 +165,8 @@ app.use(
 app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+
+app.use('/api/superadmin', requireSuperadminSubdomain);
 
 const cloudinary = require('cloudinary').v2;
 const { CloudinaryStorage } = require('multer-storage-cloudinary');
@@ -490,6 +509,12 @@ app.post('/api/auth/login', async (req, res) => {
 
         const isMatch = await bcrypt.compare(password, user.password_hash);
         if (!isMatch) return res.status(401).json({ error: "Invalid credentials." });
+
+        if (user.role === 'superadmin' && !isSuperadminRequest(req)) {
+            return res.status(403).json({
+                error: "Superadmin sign-in is only allowed on the superadmin subdomain."
+            });
+        }
 
         if (user.role === 'admin' || user.role === 'superadmin') {
             return res.status(200).json({
@@ -3156,6 +3181,28 @@ const autoRestoreExpiredAccounts = async () => {
         console.error("Auto-Restore Error:", error.message);
     }
 };
+
+process.on('unhandledRejection', async (reason) => {
+    const msg = reason instanceof Error ? reason.message : String(reason);
+    const stack = reason instanceof Error ? reason.stack : null;
+    console.error("Unhandled Rejection:", reason);
+    await logSystemError({
+        level: 'CRITICAL',
+        source: 'process.unhandledRejection',
+        message: msg,
+        details: stack
+    });
+});
+
+process.on('uncaughtException', async (err) => {
+    console.error("Uncaught Exception:", err);
+    await logSystemError({
+        level: 'CRITICAL',
+        source: 'process.uncaughtException',
+        message: err.message,
+        details: err.stack
+    });
+});
 
 // Run immediately on server start, then every 24 hours
 autoRejectStaleApplications();

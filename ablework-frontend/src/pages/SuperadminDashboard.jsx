@@ -410,7 +410,7 @@ if (!isSubdomainAllowed) {
           </div>
         </div>
 
-        {/* System & Database Health + Error Logs */}
+        {/* System & Database Health + Error Logs (Prioritized for Immediate Action) */}
         <div className={`${cardBg} p-4 sm:p-6 rounded-xl sm:rounded-2xl border-2 ${systemHealth.status === 'Healthy' ? bdrMain : 'border-[#DC2626]'} shadow-sm`}>
           <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
             <div>
@@ -420,9 +420,18 @@ if (!isSubdomainAllowed) {
                 {systemHealth.latencyMs !== null && systemHealth.latencyMs !== undefined ? ` • Latency: ${systemHealth.latencyMs}ms` : ''}
               </p>
             </div>
-            <span className={`px-3 py-1 rounded-full text-xs font-black border-2 ${systemHealth.status === 'Healthy' ? 'border-[#10B981] text-[#10B981]' : 'border-[#DC2626] bg-[#FEE2E2] text-[#DC2626]'}`}>
-              {systemHealth.status}
-            </span>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => fetchSuperadminData(true)}
+                className={`px-3 py-1 rounded-lg text-xs font-black border-2 cursor-pointer ${surfaceBg} ${txtMain} ${bdrMain}`}
+              >
+                Refresh
+              </button>
+              <span className={`px-3 py-1 rounded-full text-xs font-black border-2 ${systemHealth.status === 'Healthy' ? 'border-[#10B981] text-[#10B981]' : 'border-[#DC2626] bg-[#FEE2E2] text-[#DC2626]'}`}>
+                {systemHealth.status}
+              </span>
+            </div>
           </div>
 
           {systemHealth.error && (
@@ -447,28 +456,6 @@ if (!isSubdomainAllowed) {
               </div>
             ))}
             {errorLogs.length === 0 && <p className={`text-xs font-bold ${txtMuted}`}>No system or database errors recorded.</p>}
-          </div>
-        </div>
-
-        {/* System Audit Logs (Kept Intact) */}
-        <div className={`${cardBg} p-4 sm:p-6 rounded-xl sm:rounded-2xl border-2 ${bdrMain} shadow-sm`}>
-          <h2 className={`text-lg font-black mb-3 ${txtMain}`}>System Audit Logs</h2>
-          <div className="flex flex-col gap-2 max-h-[420px] overflow-y-auto">
-            {auditLogs.map((log) => (
-              <div
-                key={log.id}
-                className={`p-3 rounded-xl border ${surfaceBg} ${isDark ? 'border-white/15' : 'border-[#03045E]/15'} flex flex-col gap-1`}
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <span className={`text-xs font-black ${txtMain}`}>{log.action}</span>
-                  <span className={`text-[10px] font-bold ${txtMuted}`}>{new Date(log.created_at).toLocaleString()}</span>
-                </div>
-                <p className={`text-[11px] font-bold ${txtMuted}`}>
-                  Actor: {log.actor_email || adminsList.find((a) => a.id === log.actor_id)?.email || (log.actor_id ? `User #${log.actor_id}` : 'Subdomain')} ({log.actor_role}) • Target User ID: {log.target_user_id ?? 'N/A'}
-                </p>
-              </div>
-            ))}
-            {auditLogs.length === 0 && <p className={`text-xs font-bold ${txtMuted}`}>No audit log entries recorded yet.</p>}
           </div>
         </div>
       </main>
