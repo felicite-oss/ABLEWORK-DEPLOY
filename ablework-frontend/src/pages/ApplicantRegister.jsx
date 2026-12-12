@@ -804,7 +804,7 @@ const handleAddressType = (e) => {
                   />
                 </div>
 
-                <div className="flex flex-col gap-1.5">
+                              <div className="flex flex-col gap-1.5">
                   <label htmlFor="password" tabIndex="0" title="Password" className="text-xs sm:text-sm font-semibold text-[#03045E] focus:outline-none">Password <span className="text-[#03045E]">*</span></label>
                   <div className="relative">
                     <input 
@@ -814,15 +814,16 @@ const handleAddressType = (e) => {
                       onChange={(e) => setPassword(e.target.value)} 
                       placeholder="Enter your Password" 
                       required 
-                      // Turns the border red instantly if they start typing and the format is wrong
-                      className={`w-full p-3 pr-12 border rounded-lg bg-white text-[#03045E] focus:outline-none transition ${password.length > 0 && !/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).{8,}$/.test(password) ? '!border-red-500 focus:!border-red-500' : 'border-[#03045E]/20 focus:border-[#2C7FFF]'}`} 
+                      /* Added classes below to hide native browser eye icons */
+                      className={`w-full p-3 pr-12 border rounded-lg bg-white text-[#03045E] focus:outline-none transition [&::-ms-reveal]:hidden [&::-ms-clear]:hidden [&::-webkit-credentials-auto-fill-button]:hidden ${password.length > 0 && !/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).{8,}$/.test(password) ? '!border-red-500 focus:!border-red-500' : 'border-[#03045E]/20 focus:border-[#2C7FFF]'}`} 
                       title="Please create a secure password with at least 8 characters."
                       aria-label="Password. Please create a secure password with at least 8 characters."
                     />
                     <button
                       type="button"
                       onClick={() => setShowPassword(!showPassword)}
-                      className={`absolute right-3 top-1/2 -translate-y-1/2 transition cursor-pointer ${isAccessibilityMode ? '!text-white hover:!text-white' : 'text-[#03045E]/50 hover:text-[#2C7FFF]'}`}
+                      /* Changed the last text color to always be #2C7FFF */
+                      className={`absolute right-3 top-1/2 -translate-y-1/2 transition cursor-pointer ${isAccessibilityMode ? '!text-white hover:!text-white' : 'text-[#2C7FFF] hover:text-[#03045E]'}`}
                       aria-label={showPassword ? "Hide password" : "Show password"}
                     >
                       {showPassword ? (
@@ -838,7 +839,7 @@ const handleAddressType = (e) => {
                     </button>
                   </div>
                   {/* Real-time inline error message that disappears once the format is correct */}
-                                 {password.length > 0 && !/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).{8,}$/.test(password) && (
+                  {password.length > 0 && !/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).{8,}$/.test(password) && (
                     <p tabIndex="0" title="Must be 8+ chars and include an uppercase letter, lowercase letter, number, and special character." aria-label="Must be 8+ chars and include an uppercase letter, lowercase letter, number, and special character." className={`text-xs font-semibold mt-1 ${isDarkMode || isAccessibilityMode ? '!text-red-500' : 'text-red-500'}`} aria-live="polite">
                       Must be 8+ chars and include an uppercase letter, lowercase letter, number, and special character.
                     </p>
@@ -855,14 +856,16 @@ const handleAddressType = (e) => {
                       onChange={(e) => setConfirmPassword(e.target.value)} 
                       placeholder="Confirm your Password" 
                       required 
-                      className={`w-full p-3 pr-12 border rounded-lg bg-white text-[#03045E] focus:outline-none transition ${confirmPassword.length > 0 && password !== confirmPassword ? '!border-red-500 focus:!border-red-500' : 'border-[#03045E]/20 focus:border-[#2C7FFF]'}`} 
+                      /* Added classes below to hide native browser eye icons */
+                      className={`w-full p-3 pr-12 border rounded-lg bg-white text-[#03045E] focus:outline-none transition [&::-ms-reveal]:hidden [&::-ms-clear]:hidden [&::-webkit-credentials-auto-fill-button]:hidden ${confirmPassword.length > 0 && password !== confirmPassword ? '!border-red-500 focus:!border-red-500' : 'border-[#03045E]/20 focus:border-[#2C7FFF]'}`} 
                       title="Please re-enter your password to confirm it matches."
                       aria-label="Confirm Password. Please re-enter your password to confirm it matches."
                     />
                     <button
                       type="button"
                       onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                      className={`absolute right-3 top-1/2 -translate-y-1/2 transition cursor-pointer ${isAccessibilityMode ? '!text-white hover:!text-white' : 'text-[#03045E]/50 hover:text-[#2C7FFF]'}`}
+                      /* Changed the last text color to always be #2C7FFF */
+                      className={`absolute right-3 top-1/2 -translate-y-1/2 transition cursor-pointer ${isAccessibilityMode ? '!text-white hover:!text-white' : 'text-[#2C7FFF] hover:text-[#03045E]'}`}
                       aria-label={showConfirmPassword ? "Hide password" : "Show password"}
                     >
                       {showConfirmPassword ? (
@@ -878,7 +881,7 @@ const handleAddressType = (e) => {
                     </button>
                   </div>
                   {/* Real-time inline error message for mismatched passwords */}
-                                  {confirmPassword.length > 0 && password !== confirmPassword && (
+                  {confirmPassword.length > 0 && password !== confirmPassword && (
                     <p tabIndex="0" role="alert" aria-label="Passwords do not match." title="Passwords do not match." className={`text-xs font-semibold mt-1 ${isDarkMode || isAccessibilityMode ? '!text-red-500' : 'text-red-500'}`} aria-live="polite">
                       Passwords do not match.
                     </p>
