@@ -1,8 +1,7 @@
 import React, { useContext, useState, useEffect } from 'react';
 import { AccessibilityContext } from '../../context/AccessibilityContext';
 import { useColorPalette } from '../../context/ColorPaletteContext';
-// Added ComposedChart and Line to imports
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, Legend, ComposedChart, Line } from 'recharts';
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, Legend } from 'recharts';
 import API_BASE_URL from '../../../config';
 
 const mockChartData = [
@@ -37,14 +36,6 @@ const mockTopSkillsData = [
   { name: 'Data Entry', count: 14, color: '#03045E' },
   { name: 'Python / Backend', count: 10, color: '#8B5CF6' },
   { name: 'Communication', count: 8, color: '#EC4899' },
-];
-
-const mockApplicantData = [
-  { id: 1, name: 'Jane Doe', date: '27 Mar 2024', status: 'Pending', position: 'Software Engineer' },
-  { id: 2, name: 'John Smith', date: '26 Mar 2024', status: 'Rejected', position: 'Data Analyst' },
-  { id: 3, name: 'Alice Johnson', date: '25 Mar 2024', status: 'Shortlisted', position: 'Customer Support' },
-  { id: 4, name: 'Bob Williams', date: '24 Mar 2024', status: 'Shortlisted', position: 'Graphic Designer' },
-  { id: 5, name: 'Charlie Brown', date: '23 Mar 2024', status: 'Pending', position: 'Software Engineer' },
 ];
 
 const getLogoUrl = (logoPath) => {
@@ -402,83 +393,56 @@ export default function EmployerOverview({ profile, stats, setActiveTab }) {
       {/* JOB POSITION & SKILLS BREAKDOWN SECTION */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6 mt-4 sm:mt-6">
         
-        {/* 1. Percentage of Applicants by Position (NEW COMBINED CHART LAYOUT) */}
-        <div className={`p-4 sm:p-8 rounded-xl sm:rounded-2xl border shadow-sm flex flex-col h-auto ${isDark ? 'bg-black border-white/20' : 'bg-white border-[#03045E]/10'}`}>
-          
-          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-2 sm:mb-6">
-            <div>
+        {/* 1. Percentage of Applicants by Position (Light Green Bubble) */}
+        <div className={`p-4 sm:p-8 rounded-xl sm:rounded-2xl border shadow-sm flex flex-col h-auto ${isDark ? 'bg-black border-white/20' : 'bg-[#10B981]/5 border-[#03045E]/10'}`}>
+          <div className="flex items-center justify-between gap-2 sm:gap-2.5 mb-1 w-full">
+            <div className="flex items-center gap-2 sm:gap-2.5">
+              <div className={`w-7 h-7 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl flex items-center justify-center shadow-sm ${isDark ? 'bg-[#10B981] text-white' : 'bg-[#10B981] text-white'}`}>
+                <svg className="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                </svg>
+              </div>
               <h3 className={`text-base sm:text-lg font-extrabold ${isDark ? 'text-white' : 'text-[#03045E]'}`}>Applicants by Position</h3>
-              <p className={`text-[10px] sm:text-sm font-semibold ${isDark ? 'text-gray-300' : 'text-[#03045E]/80'} mt-1`}>Percentage of applications received per job posting.</p>
             </div>
-            
-            {/* Dropdown Mock (matching the "Yearly" from the image) */}
-            <div className={`flex items-center justify-between gap-4 px-3 py-1.5 rounded-lg border cursor-pointer min-w-[100px] ${isDark ? 'border-white/20 bg-white/5 text-white' : 'border-[#03045E]/20 bg-white text-[#03045E]'}`}>
-              <span className="text-xs font-bold">Overall</span>
-              <svg className="w-3 h-3" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
-              </svg>
-            </div>
+            <span className={`text-[10px] sm:text-xs font-bold ${isDark ? 'text-white bg-black border-white/20' : 'text-[#03045E] bg-white border-[#03045E]/20'} px-2 sm:px-3 py-0.5 sm:py-1 rounded-full border whitespace-nowrap`}>Overall</span>
           </div>
+          <p className={`text-[10px] sm:text-sm font-semibold ${isDark ? 'text-gray-300' : 'text-[#03045E]/80'} mb-6`}>Percentage of applications received per job posting.</p>
           
           {(() => {
             const positionData = stats?.jobPositionData || mockJobPositionData;
             return (
-              <div className="flex-1 w-full min-h-[300px] h-full">
-                <ResponsiveContainer width="100%" height="100%">
-                  <ComposedChart data={positionData} margin={{ top: 20, right: 10, left: -20, bottom: 20 }}>
-                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={isDark ? '#ffffff' : '#03045E'} strokeOpacity={0.1} />
-                    
-                    <XAxis 
-                      dataKey="name" 
-                      tick={{ fontSize: 10, fill: isDark ? '#ffffff' : '#03045E', fontWeight: 'bold' }} 
-                      axisLine={false} 
-                      tickLine={false} 
-                      interval={0} 
-                      angle={-15} 
-                      textAnchor="end"
-                      dy={10}
-                    />
-                    
-                    <YAxis 
-                      tick={{ fontSize: 10, fill: isDark ? '#ffffff' : '#03045E', fontWeight: 'bold' }} 
-                      axisLine={false} 
-                      tickLine={false} 
-                      tickFormatter={(val) => `${val}%`}
-                    />
-                    
-                    <Tooltip 
-                      cursor={{ fill: 'transparent' }}
-                      contentStyle={{ 
-                        borderRadius: '16px', 
-                        border: isDark ? '2px solid #ffffff' : '1px solid #03045E10', 
-                        boxShadow: '0 10px 30px rgba(3,4,94,0.1)', 
-                        backgroundColor: isDark ? '#000000' : '#ffffff', 
-                        color: isDark ? '#ffffff' : '#03045E', 
-                        fontWeight: 'bold',
-                        fontSize: '12px'
-                      }}
-                      formatter={(value, name, props) => [`${value}% (${props.payload.count} apps)`, name]}
-                    />
-                    
-                    {/* Light background bars */}
-                    <Bar 
-                      dataKey="value" 
-                      fill={isDark ? '#ffffff15' : '#f4f4f4'} 
-                      radius={[8, 8, 0, 0]} 
-                      barSize={30}
-                    />
-                    
-                    {/* Foreground Line with Markers */}
-                    <Line 
-                      type="monotone" 
-                      dataKey="value" 
-                      stroke="#2C7FFF" 
-                      strokeWidth={3} 
-                      dot={{ r: 6, fill: isDark ? '#000' : '#fff', stroke: '#2C7FFF', strokeWidth: 3 }} 
-                      activeDot={{ r: 8, fill: '#2C7FFF' }}
-                    />
-                  </ComposedChart>
-                </ResponsiveContainer>
+              <div className="flex flex-col gap-3 w-full justify-center flex-1">
+                {positionData.map((item, index) => (
+                  <div 
+                    key={index} 
+                    className={`flex items-center justify-between p-3 sm:p-4 rounded-xl border transition-all hover:scale-[1.01] ${isDark ? 'bg-zinc-900 border-white/20' : 'bg-white border-[#03045E]/10 shadow-sm'}`}
+                  >
+                    <div className="flex items-center gap-3">
+                      {/* Static Initial Avatar */}
+                      <div 
+                        className="w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center text-white font-black text-sm sm:text-lg shadow-sm shrink-0"
+                        style={{ backgroundColor: item.color || '#2C7FFF' }}
+                      >
+                        {item.name.charAt(0)}
+                      </div>
+                      <div>
+                        <h4 className={`text-sm sm:text-base font-bold ${isDark ? 'text-white' : 'text-[#03045E]'}`}>{item.name}</h4>
+                        <p className={`text-[10px] sm:text-xs font-semibold ${isDark ? 'text-gray-300' : 'text-[#03045E]/70'}`}>
+                          {item.count} applications
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span 
+                        className={`text-xs sm:text-sm font-black px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-lg border ${
+                          isDark ? 'bg-black text-white border-white/20' : 'bg-[#f4f4f4] text-[#03045E] border-[#03045E]/20'
+                        }`}
+                      >
+                        {item.value}%
+                      </span>
+                    </div>
+                  </div>
+                ))}
               </div>
             );
           })()}
@@ -537,50 +501,6 @@ export default function EmployerOverview({ profile, stats, setActiveTab }) {
           })()}
         </div>
 
-      </div>
-
-      {/* RECENT APPLICANTS TABLE SECTION */}
-      <div className={`mt-4 sm:mt-6 p-4 sm:p-8 rounded-xl sm:rounded-2xl border shadow-sm flex flex-col h-auto ${isDark ? 'bg-black border-white/20' : 'bg-white border-[#03045E]/10'}`}>
-        <div className="flex items-center justify-between mb-4">
-          <h3 className={`text-base sm:text-lg font-extrabold ${isDark ? 'text-white' : 'text-[#03045E]'}`}>Recent Applications</h3>
-          <button 
-            onClick={() => setActiveTab && setActiveTab('applications')}
-            className={`text-xs sm:text-sm font-bold flex items-center gap-1 hover:underline cursor-pointer ${isDark ? 'text-[#2C7FFF]' : 'text-[#2C7FFF]'}`}
-          >
-            View All <span aria-hidden="true">&rsaquo;</span>
-          </button>
-        </div>
-        
-        <div className="overflow-x-auto w-full">
-          <table className="w-full text-left border-collapse min-w-[600px]">
-            <thead>
-              <tr className={`border-b ${isDark ? 'border-white/20 bg-zinc-900/50' : 'border-[#03045E]/10 bg-[#f4f4f4]/50'}`}>
-                <th className={`py-3 px-4 text-xs font-bold uppercase tracking-wider rounded-tl-lg ${isDark ? 'text-gray-300' : 'text-[#03045E]/70'}`}>Applicant Name</th>
-                <th className={`py-3 px-4 text-xs font-bold uppercase tracking-wider ${isDark ? 'text-gray-300' : 'text-[#03045E]/70'}`}>Date Applied</th>
-                <th className={`py-3 px-4 text-xs font-bold uppercase tracking-wider ${isDark ? 'text-gray-300' : 'text-[#03045E]/70'}`}>Position</th>
-                <th className={`py-3 px-4 text-xs font-bold uppercase tracking-wider rounded-tr-lg ${isDark ? 'text-gray-300' : 'text-[#03045E]/70'}`}>Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              {mockApplicantData.map((applicant, index) => (
-                <tr key={index} className={`border-b last:border-0 ${isDark ? 'border-white/10 hover:bg-white/5' : 'border-[#03045E]/5 hover:bg-[#f4f4f4]'} transition-colors`}>
-                  <td className={`py-3.5 px-4 text-sm font-bold ${isDark ? 'text-white' : 'text-[#03045E]'}`}>{applicant.name}</td>
-                  <td className={`py-3.5 px-4 text-sm font-semibold ${isDark ? 'text-gray-300' : 'text-[#03045E]/80'}`}>{applicant.date}</td>
-                  <td className={`py-3.5 px-4 text-sm font-semibold ${isDark ? 'text-gray-300' : 'text-[#03045E]/80'}`}>{applicant.position}</td>
-                  <td className="py-3.5 px-4">
-                    <span className={`inline-block px-4 py-1.5 rounded-full text-xs font-bold ${
-                      applicant.status === 'Pending' ? (isDark ? 'bg-orange-500/20 text-orange-400' : 'bg-[#FFF3E0] text-[#E65100]') :
-                      applicant.status === 'Rejected' ? (isDark ? 'bg-red-500/20 text-red-400' : 'bg-[#EF4444] text-white') :
-                      (isDark ? 'bg-green-500/20 text-green-400' : 'bg-[#10B981] text-white')
-                    }`}>
-                      {applicant.status}
-                    </span>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
       </div>
 
       {analyticsExpanded && (
@@ -687,7 +607,7 @@ export function AccessibilityToolbar() {
               <button
                 onClick={() => handleFontSizeChange('xlarge')}
                 className={`py-1.5 px-1 text-sm font-bold rounded-lg border cursor-pointer flex items-center justify-center whitespace-nowrap ${
-                  fontSize === 'xlarge' ? 'bg-[#2C7FFF] text-white border-transparent' : 'bg-[#f4f4f4] text-[#03045E] border-[#03045E]/20'
+                  fontSize === 'xlarge' ? 'bg-[#2C7FFF] text-white border-transparent' : 'bg-[#f4f4f4] text-[#03045E] border-[#03045E]/10'
                 }`}
                 aria-label="Extra Large Font Size"
               >
