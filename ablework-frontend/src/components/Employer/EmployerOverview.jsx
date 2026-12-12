@@ -17,25 +17,24 @@ const mockChartData = [
 const mockDisabilityData = [
   { name: 'Motor & Neuromuscular', value: 30, color: '#2C7FFF' },
   { name: 'Vision Impairments', value: 25, color: '#10B981' },
-  { name: 'Hearing & Speech', value: 20, color: '#F59E0B' },
-  { name: 'Amputation', value: 10, color: '#8B5CF6' },
-  { name: 'Polio', value: 10, color: '#EC4899' },
-  { name: 'Deafblindness', value: 5, color: '#6B7280' }, 
+  { name: 'Hearing & Speech', value: 20, color: '#03045E' },
+  { name: 'Amputation', value: 10, color: '#60A5FA' },
+  { name: 'Polio', value: 10, color: '#34D399' },
+  { name: 'Deafblindness', value: 5, color: '#93C5FD' }, 
 ];
 
 const mockJobPositionData = [
   { name: 'Software Engineer', value: 45, count: 18, color: '#2C7FFF' },
   { name: 'Data Analyst', value: 30, count: 12, color: '#10B981' },
-  { name: 'Customer Support', value: 15, count: 6, color: '#F59E0B' },
-  { name: 'Graphic Designer', value: 10, count: 4, color: '#8B5CF6' },
+  { name: 'Customer Support', value: 15, count: 6, color: '#03045E' },
+  { name: 'Graphic Designer', value: 10, count: 4, color: '#60A5FA' },
 ];
 
 const mockTopSkillsData = [
   { name: 'React / Frontend', count: 25, color: '#2C7FFF' },
   { name: 'Customer Service', count: 18, color: '#10B981' },
-  { name: 'Data Entry', count: 14, color: '#F59E0B' },
-  { name: 'Python / Backend', count: 10, color: '#8B5CF6' },
-  { name: 'Communication', count: 8, color: '#EC4899' },
+  { name: 'Data Entry', count: 14, color: '#03045E' },
+  { name: 'Python / Backend', count: 10, color: '#60A5FA' },
 ];
 
 const getLogoUrl = (logoPath) => {
@@ -59,7 +58,7 @@ export default function EmployerOverview({ profile, stats, setActiveTab }) {
   const [imageError, setImageError] = useState(false);
 
   // Calculate total applicants for the 4th card
-  const totalApplicants = (stats?.pendingApps || 0) + (stats?.shortlistedApps || 0) + (stats?.activeJobs || 0) * 2; // Mock calculation
+  const totalApplicants = (stats?.pendingApps || 0) + (stats?.shortlistedApps || 0) + (stats?.activeJobs || 0) * 2; 
 
   return (
     <div className={`animate-fadeIn max-w-[1600px] mx-auto pb-10 px-2 sm:px-6 ${isDark ? 'bg-black' : 'bg-[#f4f4f4]'}`}>
@@ -93,12 +92,12 @@ export default function EmployerOverview({ profile, stats, setActiveTab }) {
       {/* TOP ROW: 4 STAT CARDS */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mb-6">
         
-        {/* Active Postings */}
+        {/* Card 1 */}
         <div className={`p-5 rounded-2xl border shadow-sm flex flex-col justify-between ${isDark ? 'bg-zinc-900 border-white/10' : 'bg-white border-[#03045E]/5'}`}>
           <div className="flex justify-between items-start mb-4">
             <div>
               <p className={`text-xs font-bold uppercase tracking-wider ${isDark ? 'text-gray-400' : 'text-[#03045E]/60'}`}>Active Postings</p>
-              <h3 className={`text-3xl font-black mt-1 ${isDark ? 'text-white' : 'text-[#03045E]'}`}>{stats.activeJobs}</h3>
+              <h3 className={`text-3xl font-black mt-1 ${isDark ? 'text-white' : 'text-[#03045E]'}`}>{stats?.activeJobs || 0}</h3>
             </div>
             <div className="w-10 h-10 rounded-full bg-[#2C7FFF]/10 text-[#2C7FFF] flex items-center justify-center">
               <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" /></svg>
@@ -109,12 +108,12 @@ export default function EmployerOverview({ profile, stats, setActiveTab }) {
           </div>
         </div>
 
-        {/* Pending Review */}
+        {/* Card 2 */}
         <div className={`p-5 rounded-2xl border shadow-sm flex flex-col justify-between ${isDark ? 'bg-zinc-900 border-white/10' : 'bg-white border-[#03045E]/5'}`}>
           <div className="flex justify-between items-start mb-4">
             <div>
               <p className={`text-xs font-bold uppercase tracking-wider ${isDark ? 'text-gray-400' : 'text-[#03045E]/60'}`}>Pending Review</p>
-              <h3 className={`text-3xl font-black mt-1 ${isDark ? 'text-white' : 'text-[#03045E]'}`}>{stats.pendingApps}</h3>
+              <h3 className={`text-3xl font-black mt-1 ${isDark ? 'text-white' : 'text-[#03045E]'}`}>{stats?.pendingApps || 0}</h3>
             </div>
             <div className="w-10 h-10 rounded-full bg-[#10B981]/10 text-[#10B981] flex items-center justify-center">
               <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
@@ -125,12 +124,12 @@ export default function EmployerOverview({ profile, stats, setActiveTab }) {
           </div>
         </div>
 
-        {/* Shortlisted */}
+        {/* Card 3 */}
         <div className={`p-5 rounded-2xl border shadow-sm flex flex-col justify-between ${isDark ? 'bg-zinc-900 border-white/10' : 'bg-white border-[#03045E]/5'}`}>
           <div className="flex justify-between items-start mb-4">
             <div>
               <p className={`text-xs font-bold uppercase tracking-wider ${isDark ? 'text-gray-400' : 'text-[#03045E]/60'}`}>Shortlisted</p>
-              <h3 className={`text-3xl font-black mt-1 ${isDark ? 'text-white' : 'text-[#03045E]'}`}>{stats.shortlistedApps}</h3>
+              <h3 className={`text-3xl font-black mt-1 ${isDark ? 'text-white' : 'text-[#03045E]'}`}>{stats?.shortlistedApps || 0}</h3>
             </div>
             <div className="w-10 h-10 rounded-full bg-[#03045E]/10 text-[#03045E] flex items-center justify-center">
               <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" /></svg>
@@ -141,7 +140,7 @@ export default function EmployerOverview({ profile, stats, setActiveTab }) {
           </div>
         </div>
 
-        {/* Highlighted Card (Total Applicants) */}
+        {/* Card 4 (Solid Color) */}
         <div className={`p-5 rounded-2xl border shadow-sm flex flex-col justify-between bg-[#2C7FFF] border-[#2C7FFF] text-white`}>
           <div className="flex justify-between items-start mb-4">
             <div>
@@ -173,7 +172,7 @@ export default function EmployerOverview({ profile, stats, setActiveTab }) {
           </div>
           <div className="flex-1 w-full min-h-[300px]">
             <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={stats.chartData || mockChartData} margin={{ top: 10, right: 0, left: -20, bottom: 0 }}>
+              <AreaChart data={stats?.chartData || mockChartData} margin={{ top: 10, right: 0, left: -20, bottom: 0 }}>
                 <defs>
                   <linearGradient id="colorApps" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="5%" stopColor="#2C7FFF" stopOpacity={0.3}/>
@@ -223,7 +222,6 @@ export default function EmployerOverview({ profile, stats, setActiveTab }) {
                 Post a Job
               </button>
             </div>
-            {/* Decorative circles */}
             <div className="absolute -bottom-10 -right-10 w-32 h-32 bg-white/10 rounded-full blur-2xl"></div>
             <div className="absolute top-0 right-0 w-24 h-24 bg-[#2C7FFF]/20 rounded-bl-full"></div>
           </div>
@@ -340,6 +338,127 @@ export default function EmployerOverview({ profile, stats, setActiveTab }) {
         </div>
 
       </div>
+
+    </div>
+  );
+}
+
+export function AccessibilityToolbar() {
+  const { mode, setMode } = useContext(AccessibilityContext);
+  const [isOpen, setIsOpen] = useState(false);
+  const [fontSize, setFontSize] = useState('normal');
+
+  useEffect(() => {
+    const root = document.documentElement;
+    root.classList.remove('high-contrast', 'standard');
+    if (mode === 'High Contrast') {
+      root.classList.add('high-contrast');
+    } else {
+      root.classList.add('standard');
+    }
+  }, [mode]);
+
+  const handleFontSizeChange = (size) => {
+    setFontSize(size);
+    const root = document.documentElement;
+    root.classList.remove('font-normal', 'font-large', 'font-xlarge');
+    root.classList.add(`font-${size}`);
+  };
+
+  const handleThemeChange = (newMode) => {
+    setMode(newMode);
+  };
+
+  return (
+    <div className="fixed bottom-6 left-4 sm:left-6 z-[9999] flex flex-col items-start">
+      {isOpen && (
+        <div 
+        className="mb-3 w-[calc(100vw-2rem)] max-w-72 sm:w-72 bg-white border border-[#03045E]/20 rounded-2xl shadow-2xl p-4 flex flex-col gap-4 text-[#03045E]"
+          role="region"
+          aria-label="Accessibility Control Panel"
+        >
+          <div className="flex justify-between items-center border-b pb-2">
+            <h3 className="font-bold text-sm tracking-wide uppercase text-[#2C7FFF]">Accessibility Controls</h3>
+            <button 
+              onClick={() => setIsOpen(false)}
+              className="text-[#03045E] hover:text-[#2C7FFF] font-bold text-lg px-2 cursor-pointer"
+              aria-label="Close accessibility menu"
+            >
+              &times;
+            </button>
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <span className="text-xs font-semibold text-[#03045E]/70">Display Theme</span>
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                onClick={() => handleThemeChange('Standard')}
+                className={`py-2 text-xs font-bold rounded-lg border cursor-pointer ${
+                  mode === 'Standard' ? 'bg-[#2C7FFF] text-white border-transparent' : 'bg-[#f4f4f4] text-[#03045E] border-[#03045E]/20'
+                }`}
+                aria-label="Standard Mode"
+              >
+                Standard
+              </button>
+              <button
+                onClick={() => handleThemeChange('High Contrast')}
+                className={`py-2 text-xs font-bold rounded-lg border cursor-pointer ${
+                  mode === 'High Contrast' ? 'bg-[#2C7FFF] text-white border-transparent' : 'bg-[#f4f4f4] text-[#03045E] border-[#03045E]/20'
+                }`}
+                aria-label="High Contrast Mode"
+              >
+                Contrast
+              </button>
+            </div>
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <span className="text-xs font-semibold text-[#03045E]/70">Font Size Adjustment</span>
+            <div className="grid grid-cols-3 gap-1.5">
+              <button
+                onClick={() => handleFontSizeChange('normal')}
+                className={`py-1.5 text-xs font-bold rounded-lg border cursor-pointer ${
+                  fontSize === 'normal' ? 'bg-[#2C7FFF] text-white border-transparent' : 'bg-[#f4f4f4] text-[#03045E] border-[#03045E]/20'
+                }`}
+                aria-label="Normal Font Size"
+              >
+                A
+              </button>
+              <button
+                onClick={() => handleFontSizeChange('large')}
+                className={`py-1.5 text-sm font-bold rounded-lg border cursor-pointer ${
+                  fontSize === 'large' ? 'bg-[#2C7FFF] text-white border-transparent' : 'bg-[#f4f4f4] text-[#03045E] border-[#03045E]/20'
+                }`}
+                aria-label="Large Font Size"
+              >
+                A+
+              </button>
+              <button
+                onClick={() => handleFontSizeChange('xlarge')}
+                className={`py-1.5 px-1 text-sm font-bold rounded-lg border cursor-pointer flex items-center justify-center whitespace-nowrap ${
+                  fontSize === 'xlarge' ? 'bg-[#2C7FFF] text-white border-transparent' : 'bg-[#f4f4f4] text-[#03045E] border-[#03045E]/20'
+                }`}
+                aria-label="Extra Large Font Size"
+              >
+                A++
+              </button>
+            </div>
+          </div>
+
+        </div>
+      )}
+
+      <button
+        onClick={() => setIsOpen(!isOpen)}
+        className="bg-[#2C7FFF] hover:bg-[#03045E] text-white p-4 rounded-full shadow-2xl flex items-center justify-center transition-transform hover:scale-110 border border-white cursor-pointer"
+        aria-label="Open Accessibility Menu"
+        aria-expanded={isOpen}
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" className="h-7 w-7" viewBox="0 0 24 24" fill="currentColor">
+          <circle cx="12" cy="4" r="2" />
+          <path d="M19 13h-2v-3c0-1.1-.9-2-2-2h-3.5c-.3-.6-.9-1-1.5-1h-2c-1.1 0-2 .9-2 2v5c0 1.1.9 2 2 2h2v4h2v-4h1v4h2v-5.5c0-.8-.7-1.5-1.5-1.5z" />
+        </svg>
+      </button>
 
     </div>
   );
