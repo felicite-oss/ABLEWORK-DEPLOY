@@ -20,7 +20,7 @@ const mockDisabilityData = [
   { name: 'Hearing & Speech', value: 20, color: '#F59E0B' },
   { name: 'Amputation', value: 10, color: '#8B5CF6' },
   { name: 'Polio', value: 10, color: '#EC4899' },
-  { name: 'Deafblindness', value: 5, color: '#6B7280' },
+  { name: 'Deafblindness', value: 5, color: '#6B7280' }, 
 ];
 
 const mockJobPositionData = [
@@ -114,33 +114,33 @@ export default function EmployerOverview({ profile, stats, setActiveTab }) {
         </div>
       </div>
       <p className={`text-[10px] sm:text-sm font-semibold ${isDark ? 'text-gray-300' : 'text-[#03045E]/80'} mb-4 sm:mb-6`}>Volume of candidate applications received over the last 7 days.</p>
-
+      
       <div className={`flex-1 w-full ${expanded ? 'h-[calc(100vh-200px)]' : 'h-full'} min-h-[180px] sm:min-h-[200px]`} role="img" aria-label="Bar chart showing application trends for the last 7 days.">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={stats.chartData || mockChartData} margin={{ top: 10, right: 10, left: -25, bottom: 0 }}>
             <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={isDark ? '#ffffff' : '#03045E'} strokeOpacity={0.15} />
-            <XAxis
-              dataKey="name"
-              tick={{ fontSize: expanded ? 14 : 10, fill: (isDark || isHighContrastOrDarkComfort) ? '#ffffff' : '#03045E', fontWeight: 'bold' }}
-              axisLine={false}
-              tickLine={false}
-              dy={10}
+            <XAxis 
+              dataKey="name" 
+              tick={{ fontSize: expanded ? 14 : 10, fill: (isDark || isHighContrastOrDarkComfort) ? '#ffffff' : '#03045E', fontWeight: 'bold' }} 
+              axisLine={false} 
+              tickLine={false} 
+              dy={10} 
             />
-            <YAxis
-              tick={{ fontSize: expanded ? 14 : 10, fill: (isDark || isHighContrastOrDarkComfort) ? '#ffffff' : '#03045E', fontWeight: 'bold' }}
-              axisLine={false}
-              tickLine={false}
+            <YAxis 
+              tick={{ fontSize: expanded ? 14 : 10, fill: (isDark || isHighContrastOrDarkComfort) ? '#ffffff' : '#03045E', fontWeight: 'bold' }} 
+              axisLine={false} 
+              tickLine={false} 
             />
-            <Tooltip
+            <Tooltip 
               cursor={{ fill: '#2C7FFF', opacity: 0.1 }}
               contentStyle={{ borderRadius: '16px', border: isDark ? '2px solid #ffffff' : '1px solid #03045E10', boxShadow: '0 10px 30px rgba(3,4,94,0.1)', backgroundColor: isDark ? '#000000' : '#f4f4f4', color: isDark ? '#ffffff' : '#03045E', fontWeight: 'bold', fontSize: expanded ? '16px' : '12px' }}
             />
-            <Bar
-              dataKey="applications"
-              fill={isDark ? '#ffffff' : '#2C7FFF'}
-              radius={[8, 8, 0, 0]}
-              barSize={expanded ? 60 : 28}
-              animationDuration={1500}
+            <Bar 
+              dataKey="applications" 
+              fill={isDark ? '#ffffff' : '#2C7FFF'} 
+              radius={[8, 8, 0, 0]} 
+              barSize={expanded ? 60 : 28} 
+              animationDuration={1500} 
             />
           </BarChart>
         </ResponsiveContainer>
@@ -150,9 +150,9 @@ export default function EmployerOverview({ profile, stats, setActiveTab }) {
 
   return (
     <div className={`animate-fadeIn max-w-9xl mx-auto pb-6 sm:pb-10 px-1 sm:px-0 ${isDark ? 'bg-black' : 'bg-[#f4f4f4]'}`}>
-
-      {/* HEADER BANNER — light bg tint from #2C7FFF */}
-      <div className={`flex flex-col md:flex-row justify-between items-start md:items-center gap-3 sm:gap-4 mb-6 sm:mb-8 p-4 sm:p-6 rounded-2xl shadow-sm border ${isDark ? 'bg-black border-white/20' : 'bg-[#2C7FFF]/10 border-[#03045E]/10'}`}>
+      
+      {/* HEADER BANNER */}
+      <div className={`flex flex-col md:flex-row justify-between items-start md:items-center gap-3 sm:gap-4 mb-6 sm:mb-8 p-4 sm:p-6 rounded-2xl shadow-sm border ${isDark ? 'bg-black border-white/20' : 'bg-gradient-to-r from-[#f4f4f4] to-[#2C7FFF]/10 border-[#03045E]/10'}`}>
         <div>
           <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 mb-1 sm:mb-1.5">
             <span className={`text-[10px] sm:text-xs font-extrabold px-2 sm:px-3 py-0.5 sm:py-1 rounded-full uppercase tracking-wider border ${isDark ? 'bg-white/10 text-white border-white/40' : 'bg-[#2C7FFF] text-white border-transparent'}`}>Employer Hub</span>
@@ -160,7 +160,7 @@ export default function EmployerOverview({ profile, stats, setActiveTab }) {
               <span className={`w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full animate-pulse ${isDark ? 'bg-[#2C7FFF]' : 'bg-[#10B981]'}`}></span> Live System
             </span>
           </div>
-          <div className="flex items-center gap-3 mb-1">
+           <div className="flex items-center gap-3 mb-1">
             {profile?.company_logo && !imageError ? (
               <img
                 src={getLogoUrl(profile.company_logo)}
@@ -169,7 +169,7 @@ export default function EmployerOverview({ profile, stats, setActiveTab }) {
                 onError={() => setImageError(true)}
               />
             ) : (
-              <div
+              <div 
                 className={`w-10 h-10 sm:w-12 sm:h-12 rounded-lg bg-[#2C7FFF] text-white flex items-center justify-center font-black text-lg shadow-sm border-2 border-white`}
               >
                 {profile?.company_name?.[0]?.toUpperCase() || 'E'}
@@ -183,13 +183,13 @@ export default function EmployerOverview({ profile, stats, setActiveTab }) {
           <p className={`text-xs sm:text-sm font-semibold ${isDark ? 'text-gray-300' : 'text-[#03045E]/80'} mt-0.5`}>Real-time statistics, geofenced recruitment zone, and candidate pipelines for <span className={`font-bold ${isDark ? 'text-white' : 'text-[#03045E]'}`}>{profile.company_name}</span>.</p>
         </div>
       </div>
-
+      
       {/* MAIN GRID (STAT CARDS) */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
-
+        
         <div className="lg:col-span-1 grid grid-cols-3 gap-2 sm:gap-4 lg:flex lg:flex-col lg:gap-6">
-
-          {/* ACTIVE POSTINGS CARD — #2C7FFF tint */}
+          
+          {/* ACTIVE POSTINGS CARD (Light Blue Bubble) */}
           <button
             type="button"
             onClick={() => setActiveTab && setActiveTab('jobs')}
@@ -213,7 +213,7 @@ export default function EmployerOverview({ profile, stats, setActiveTab }) {
             </div>
           </button>
 
-          {/* PENDING REVIEW CARD — #10B981 tint */}
+          {/* PENDING REVIEW CARD (Light Green Bubble) */}
           <button
             type="button"
             onClick={() => setActiveTab && setActiveTab('applications')}
@@ -237,7 +237,7 @@ export default function EmployerOverview({ profile, stats, setActiveTab }) {
             </div>
           </button>
 
-          {/* SHORTLISTED CARD — #03045E tint */}
+          {/* SHORTLISTED CARD (Light Dark Blue Bubble) */}
           <button
             type="button"
             onClick={() => setActiveTab && setActiveTab('applications')}
@@ -263,18 +263,18 @@ export default function EmployerOverview({ profile, stats, setActiveTab }) {
 
         </div>
 
-        {/* BAR CHART CONTAINER — #2C7FFF tint */}
+        {/* BAR CHART CONTAINER */}
         <div className="lg:col-span-2">
-          <div className={`p-4 sm:p-8 rounded-xl sm:rounded-2xl border shadow-sm flex flex-col h-[380px] sm:h-full min-h-[380px] relative ${isDark ? 'bg-black border-white/20' : 'bg-[#2C7FFF]/5 border-[#03045E]/10'}`}>
+          <div className={`p-4 sm:p-8 rounded-xl sm:rounded-2xl border shadow-sm flex flex-col h-[380px] sm:h-full min-h-[380px] relative ${isDark ? 'bg-black border-white/20' : 'bg-white border-[#03045E]/10'}`}>
             {renderChart(false)}
           </div>
         </div>
 
       </div>
 
-      {/* DISABILITY BREAKDOWN CHART SECTION — #f4f4f4 */}
+      {/* DISABILITY BREAKDOWN CHART SECTION */}
       <div className={`mt-4 sm:mt-6 p-4 sm:p-8 rounded-xl sm:rounded-2xl border shadow-sm flex flex-col h-auto ${isDark ? 'bg-black border-white/20' : 'bg-[#f4f4f4] border-[#03045E]/10'}`}>
-
+        
         <div className="flex items-center justify-between gap-2 sm:gap-2.5 mb-1 w-full">
           <div className="flex items-center gap-2 sm:gap-2.5">
             <div className={`w-7 h-7 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl flex items-center justify-center shadow-sm ${isDark ? 'bg-[#2C7FFF] text-white' : 'bg-[#2C7FFF] text-white'}`}>
@@ -288,7 +288,7 @@ export default function EmployerOverview({ profile, stats, setActiveTab }) {
           <span className={`text-[10px] sm:text-xs font-bold ${isDark ? 'text-white bg-black border-white/20' : 'text-[#03045E] bg-white border-[#03045E]/20'} px-2 sm:px-3 py-0.5 sm:py-1 rounded-full border whitespace-nowrap`}>Monthly</span>
         </div>
         <p className={`text-[10px] sm:text-sm font-semibold ${isDark ? 'text-gray-300' : 'text-[#03045E]/80'} mb-6`}>Percentage breakdown of applicant demographics for this month.</p>
-
+        
         {(() => {
           const liveDisabilityData = stats?.disabilityData || mockDisabilityData;
           const activePieSlices = liveDisabilityData.filter(d => d.value > 0);
@@ -298,7 +298,7 @@ export default function EmployerOverview({ profile, stats, setActiveTab }) {
           return (
             <>
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-12 items-center w-full">
-
+              
               <div className="w-full h-[360px] sm:h-[450px] relative flex items-center justify-center" role="img" aria-label="Pie chart showing the monthly percentage breakdown of applicant disabilities.">
                 {hasData ? (
                   <ResponsiveContainer width="100%" height="100%">
@@ -306,7 +306,7 @@ export default function EmployerOverview({ profile, stats, setActiveTab }) {
                       <Pie
                         data={activePieSlices}
                         cx="50%"
-                        cy="50%"
+                        cy="50%" 
                         outerRadius={165}
                         dataKey="value"
                         stroke={isDark ? '#000000' : '#f4f4f4'}
@@ -316,14 +316,14 @@ export default function EmployerOverview({ profile, stats, setActiveTab }) {
                           <Cell key={`cell-${index}`} fill={entry.color || '#2C7FFF'} />
                         ))}
                       </Pie>
-                      <Tooltip
+                      <Tooltip 
                         formatter={(value, name, props) => [`${value}% (${props.payload.count || 0} applicant${props.payload.count === 1 ? '' : 's'})`, name]}
-                        contentStyle={{
-                          borderRadius: '16px',
-                          border: isDark ? '2px solid #ffffff' : '1px solid #03045E10',
-                          boxShadow: '0 10px 30px rgba(3,4,94,0.1)',
-                          backgroundColor: isDark ? '#000000' : '#ffffff',
-                          color: isDark ? '#ffffff' : '#03045E',
+                        contentStyle={{ 
+                          borderRadius: '16px', 
+                          border: isDark ? '2px solid #ffffff' : '1px solid #03045E10', 
+                          boxShadow: '0 10px 30px rgba(3,4,94,0.1)', 
+                          backgroundColor: isDark ? '#000000' : '#ffffff', 
+                          color: isDark ? '#ffffff' : '#03045E', 
                           fontWeight: 'bold',
                           fontSize: '14px'
                         }}
@@ -353,9 +353,8 @@ export default function EmployerOverview({ profile, stats, setActiveTab }) {
                         </div>
                         <span className={`text-sm font-black ${isDark ? 'text-white' : 'text-[#03045E]'}`}>{item.value}%</span>
                       </div>
-                      {/* Progress track — #f4f4f4 */}
-                      <div className={`w-full h-2.5 rounded-full overflow-hidden ${isDark ? 'bg-zinc-800' : 'bg-[#f4f4f4] border border-[#03045E]/10'}`}>
-                        <div
+                      <div className={`w-full h-2.5 rounded-full overflow-hidden ${isDark ? 'bg-zinc-800' : 'bg-white border border-[#03045E]/10'}`}>
+                        <div 
                           className="h-full rounded-full transition-all duration-1000 ease-out"
                           style={{ width: `${item.value}%`, backgroundColor: item.color }}
                         ></div>
@@ -364,8 +363,7 @@ export default function EmployerOverview({ profile, stats, setActiveTab }) {
                   ))}
                 </div>
 
-                {/* Key Insight box — #2C7FFF tint */}
-                <div className={`mt-2 p-4 rounded-xl border flex items-start gap-3 ${isDark ? 'bg-zinc-900 border-white/20' : 'bg-[#2C7FFF]/5 border-[#03045E]/10'}`}>
+                <div className={`mt-2 p-4 rounded-xl border flex items-start gap-3 ${isDark ? 'bg-zinc-900 border-white/20' : 'bg-white border-[#03045E]/10'}`}>
                   <div className={`p-2 rounded-lg shrink-0 ${isDark ? 'bg-[#2C7FFF]' : 'bg-[#2C7FFF]'}`}>
                     <svg className="w-5 h-5" fill="none" stroke="#FFFFFF" strokeWidth="2.5" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -391,11 +389,11 @@ export default function EmployerOverview({ profile, stats, setActiveTab }) {
           );
         })()}
       </div>
-
+      
       {/* JOB POSITION & SKILLS BREAKDOWN SECTION */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6 mt-4 sm:mt-6">
-
-        {/* 1. Percentage of Applicants by Position — #10B981 tint */}
+        
+        {/* 1. Percentage of Applicants by Position (Light Green Bubble) */}
         <div className={`p-4 sm:p-8 rounded-xl sm:rounded-2xl border shadow-sm flex flex-col h-auto ${isDark ? 'bg-black border-white/20' : 'bg-[#10B981]/5 border-[#03045E]/10'}`}>
           <div className="flex items-center justify-between gap-2 sm:gap-2.5 mb-1 w-full">
             <div className="flex items-center gap-2 sm:gap-2.5">
@@ -409,7 +407,7 @@ export default function EmployerOverview({ profile, stats, setActiveTab }) {
             <span className={`text-[10px] sm:text-xs font-bold ${isDark ? 'text-white bg-black border-white/20' : 'text-[#03045E] bg-white border-[#03045E]/20'} px-2 sm:px-3 py-0.5 sm:py-1 rounded-full border whitespace-nowrap`}>Overall</span>
           </div>
           <p className={`text-[10px] sm:text-sm font-semibold ${isDark ? 'text-gray-300' : 'text-[#03045E]/80'} mb-6`}>Percentage of applications received per job posting.</p>
-
+          
           {(() => {
             const positionData = stats?.jobPositionData || mockJobPositionData;
             return (
@@ -426,9 +424,8 @@ export default function EmployerOverview({ profile, stats, setActiveTab }) {
                         <span className={`text-sm font-black ${isDark ? 'text-white' : 'text-[#03045E]'}`}>{item.value}%</span>
                       </div>
                     </div>
-                    {/* Progress track — #f4f4f4 */}
-                    <div className={`w-full h-2.5 rounded-full overflow-hidden ${isDark ? 'bg-zinc-800' : 'bg-[#f4f4f4] border border-[#03045E]/10'}`}>
-                      <div
+                    <div className={`w-full h-2.5 rounded-full overflow-hidden ${isDark ? 'bg-zinc-800' : 'bg-white border border-[#03045E]/10'}`}>
+                      <div 
                         className="h-full rounded-full transition-all duration-1000 ease-out"
                         style={{ width: `${item.value}%`, backgroundColor: item.color }}
                       ></div>
@@ -440,7 +437,7 @@ export default function EmployerOverview({ profile, stats, setActiveTab }) {
           })()}
         </div>
 
-        {/* 2. Top Applied Skills — #03045E tint */}
+        {/* 2. Top Applied Skills (Light Dark Blue Bubble) */}
         <div className={`p-4 sm:p-8 rounded-xl sm:rounded-2xl border shadow-sm flex flex-col h-auto ${isDark ? 'bg-black border-white/20' : 'bg-[#03045E]/5 border-[#03045E]/10'}`}>
           <div className="flex items-center justify-between gap-2 sm:gap-2.5 mb-1 w-full">
             <div className="flex items-center gap-2 sm:gap-2.5">
@@ -454,14 +451,13 @@ export default function EmployerOverview({ profile, stats, setActiveTab }) {
             <span className={`text-[10px] sm:text-xs font-bold ${isDark ? 'text-white bg-black border-white/20' : 'text-[#03045E] bg-white border-[#03045E]/20'} px-2 sm:px-3 py-0.5 sm:py-1 rounded-full border whitespace-nowrap`}>Most Common</span>
           </div>
           <p className={`text-[10px] sm:text-sm font-semibold ${isDark ? 'text-gray-300' : 'text-[#03045E]/80'} mb-6`}>The most common skills found across all job applications.</p>
-
+          
           {(() => {
             const skillsData = stats?.topSkillsData || mockTopSkillsData;
             return (
               <div className="flex flex-col gap-4 w-full justify-center flex-1">
                 {skillsData.map((skill, index) => (
-                  /* Skill item — #03045E tint */
-                  <div key={index} className={`flex items-center justify-between p-3 rounded-xl border ${isDark ? 'bg-zinc-900 border-white/20' : 'bg-[#03045E]/5 border-[#03045E]/10'}`}>
+                  <div key={index} className={`flex items-center justify-between p-3 rounded-xl border ${isDark ? 'bg-zinc-900 border-white/20' : 'bg-white border-[#03045E]/10'}`}>
                     <div className="flex items-center gap-3">
                       <div className={`w-8 h-8 rounded-full flex items-center justify-center font-black text-sm ${isDark ? 'bg-[#2C7FFF]/20 text-[#2C7FFF]' : 'bg-[#03045E]/10 text-[#03045E]'}`}>
                         #{index + 1}
@@ -475,9 +471,8 @@ export default function EmployerOverview({ profile, stats, setActiveTab }) {
                     </div>
                   </div>
                 ))}
-
-                {/* Talent Insight box — #10B981 tint */}
-                <div className={`mt-2 p-4 rounded-xl border flex items-start gap-3 ${isDark ? 'bg-zinc-900 border-white/20' : 'bg-[#10B981]/5 border-[#03045E]/10'}`}>
+                
+                <div className={`mt-2 p-4 rounded-xl border flex items-start gap-3 ${isDark ? 'bg-zinc-900 border-white/20' : 'bg-white border-[#03045E]/10'}`}>
                   <div className={`p-2 rounded-lg shrink-0 ${isDark ? 'bg-[#2C7FFF]' : 'bg-[#10B981]'}`}>
                     <svg className="w-5 h-5" fill="none" stroke="#FFFFFF" strokeWidth="2.5" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -537,15 +532,14 @@ export function AccessibilityToolbar() {
   return (
     <div className="fixed bottom-6 left-4 sm:left-6 z-[9999] flex flex-col items-start">
       {isOpen && (
-        /* Accessibility panel — #f4f4f4 */
-        <div
-          className="mb-3 w-[calc(100vw-2rem)] max-w-72 sm:w-72 bg-[#f4f4f4] border border-[#03045E]/20 rounded-2xl shadow-2xl p-4 flex flex-col gap-4 text-[#03045E]"
+        <div 
+        className="mb-3 w-[calc(100vw-2rem)] max-w-72 sm:w-72 bg-white border border-[#03045E]/20 rounded-2xl shadow-2xl p-4 flex flex-col gap-4 text-[#03045E]"
           role="region"
           aria-label="Accessibility Control Panel"
         >
           <div className="flex justify-between items-center border-b pb-2">
             <h3 className="font-bold text-sm tracking-wide uppercase text-[#2C7FFF]">Accessibility Controls</h3>
-            <button
+            <button 
               onClick={() => setIsOpen(false)}
               className="text-[#03045E] hover:text-[#2C7FFF] font-bold text-lg px-2 cursor-pointer"
               aria-label="Close accessibility menu"
@@ -602,7 +596,7 @@ export function AccessibilityToolbar() {
               <button
                 onClick={() => handleFontSizeChange('xlarge')}
                 className={`py-1.5 px-1 text-sm font-bold rounded-lg border cursor-pointer flex items-center justify-center whitespace-nowrap ${
-                  fontSize === 'xlarge' ? 'bg-[#2C7FFF] text-white border-transparent' : 'bg-[#f4f4f4] text-[#03045E] border-[#03045E]/20'
+                  fontSize === 'xlarge' ? 'bg-[#2C7FFF] text-white border-transparent' : 'bg-[#f4f4f4] text-[#03045E] border-[#03045E]/10'
                 }`}
                 aria-label="Extra Large Font Size"
               >
