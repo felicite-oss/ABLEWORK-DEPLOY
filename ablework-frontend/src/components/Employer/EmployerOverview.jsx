@@ -530,10 +530,11 @@ export default function EmployerOverview({ profile, stats, setActiveTab }) {
                   <td className={`py-3.5 px-4 text-sm font-semibold ${isDark ? 'text-gray-300' : 'text-[#03045E]/80'}`}>{applicant.date}</td>
                   <td className={`py-3.5 px-4 text-sm font-semibold ${isDark ? 'text-gray-300' : 'text-[#03045E]/80'}`}>{applicant.position}</td>
                   <td className="py-3.5 px-4">
-                    <span className={`inline-block px-3 py-1 rounded-full text-xs font-bold ${
-                      applicant.status === 'Pending' ? (isDark ? 'bg-orange-500/20 text-orange-400' : 'bg-orange-100 text-orange-600') :
-                      applicant.status === 'Rejected' ? (isDark ? 'bg-red-500/20 text-red-400' : 'bg-red-100 text-red-600') :
-                      (isDark ? 'bg-green-500/20 text-green-400' : 'bg-green-100 text-green-600')
+                    {/* FIXED STATUS COLORS HERE */}
+                    <span className={`inline-block px-4 py-1.5 rounded-full text-xs font-bold ${
+                      applicant.status === 'Pending' ? (isDark ? 'bg-orange-500/20 text-orange-400' : 'bg-[#FFF3E0] text-[#E65100]') :
+                      applicant.status === 'Rejected' ? (isDark ? 'bg-red-500/20 text-red-400' : 'bg-[#EF4444] text-white') :
+                      (isDark ? 'bg-green-500/20 text-green-400' : 'bg-[#10B981] text-white')
                     }`}>
                       {applicant.status}
                     </span>
