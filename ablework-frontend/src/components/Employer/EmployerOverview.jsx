@@ -76,23 +76,23 @@ export default function EmployerOverview({ profile, stats, setActiveTab }) {
     <>
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 sm:gap-0 mb-1">
         <div className="flex items-center gap-2 sm:gap-2.5">
-          <div className="w-7 h-7 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl flex items-center justify-center shadow-sm bg-[#2C7FFF]/15 text-[#2C7FFF]">
+          <div className="w-7 h-7 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl flex items-center justify-center shadow-sm bg-white/20 text-white">
             <svg className="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
             </svg>
           </div>
-          <h3 className="text-base sm:text-lg font-extrabold text-[#03045E]">Application Trends</h3>
+          <h3 className="text-base sm:text-lg font-extrabold text-white">Application Trends</h3>
         </div>
         <div className="flex items-center gap-2">
-          <span className="text-[10px] sm:text-xs font-bold text-[#03045E] bg-[#2C7FFF]/10 px-2 sm:px-3 py-0.5 sm:py-1 rounded-full border border-[#03045E]/20">Weekly Report</span>
+          <span className="text-[10px] sm:text-xs font-bold text-white bg-white/10 px-2 sm:px-3 py-0.5 sm:py-1 rounded-full border border-white/20">Weekly Report</span>
           <button
             type="button"
             onClick={() => setAnalyticsExpanded(prev => !prev)}
             aria-label={analyticsExpanded ? 'Exit fullscreen analytics' : 'Expand analytics to fullscreen'}
             title={analyticsExpanded ? 'Exit fullscreen' : 'Expand analytics'}
-            className="relative flex items-center gap-2 pl-2.5 pr-3.5 py-2 rounded-full backdrop-blur-md shadow-sm border cursor-pointer transition-colors bg-[#2C7FFF]/10 border-[#03045E]/20 hover:bg-[#2C7FFF]/20"
+            className="relative flex items-center gap-2 pl-2.5 pr-3.5 py-2 rounded-full backdrop-blur-md shadow-sm border cursor-pointer transition-colors bg-white/10 border-white/20 hover:bg-white/20"
           >
-            <span className="w-6 h-6 sm:w-7 sm:h-7 rounded-md sm:rounded-lg flex items-center justify-center shrink-0 bg-[#2C7FFF]/15 text-[#2C7FFF]">
+            <span className="w-6 h-6 sm:w-7 sm:h-7 rounded-md sm:rounded-lg flex items-center justify-center shrink-0 bg-white/20 text-white">
               {analyticsExpanded ? (
                 <svg className="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -103,37 +103,37 @@ export default function EmployerOverview({ profile, stats, setActiveTab }) {
                 </svg>
               )}
             </span>
-            <span className="text-[10px] sm:text-[11px] font-black uppercase tracking-widest whitespace-nowrap text-[#03045E]">
+            <span className="text-[10px] sm:text-[11px] font-black uppercase tracking-widest whitespace-nowrap text-white">
               {analyticsExpanded ? 'Exit' : 'Expand'}
             </span>
           </button>
         </div>
       </div>
-      <p className="text-[10px] sm:text-sm font-semibold text-[#03045E]/80 mb-4 sm:mb-6">Volume of candidate applications received over the last 7 days.</p>
+      <p className="text-[10px] sm:text-sm font-semibold text-white/80 mb-4 sm:mb-6">Volume of candidate applications received over the last 7 days.</p>
       
       <div className={`flex-1 w-full ${expanded ? 'h-[calc(100vh-200px)]' : 'h-full'} min-h-[180px] sm:min-h-[200px]`} role="img" aria-label="Bar chart showing application trends for the last 7 days.">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={stats.chartData || mockChartData} margin={{ top: 10, right: 10, left: -25, bottom: 0 }}>
-            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#03045E" strokeOpacity={0.15} />
+            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#ffffff" strokeOpacity={0.2} />
             <XAxis 
               dataKey="name" 
-              tick={{ fontSize: expanded ? 14 : 10, fill: '#03045E', fontWeight: 'bold' }} 
+              tick={{ fontSize: expanded ? 14 : 10, fill: '#ffffff', fontWeight: 'bold' }} 
               axisLine={false} 
               tickLine={false} 
               dy={10} 
             />
             <YAxis 
-              tick={{ fontSize: expanded ? 14 : 10, fill: '#03045E', fontWeight: 'bold' }} 
+              tick={{ fontSize: expanded ? 14 : 10, fill: '#ffffff', fontWeight: 'bold' }} 
               axisLine={false} 
               tickLine={false} 
             />
             <Tooltip 
-              cursor={{ fill: '#2C7FFF', opacity: 0.1 }}
+              cursor={{ fill: '#ffffff', opacity: 0.1 }}
               contentStyle={{ borderRadius: '16px', border: '1px solid #03045E10', boxShadow: '0 10px 30px rgba(3,4,94,0.1)', backgroundColor: '#EEF3FF', color: '#03045E', fontWeight: 'bold', fontSize: expanded ? '16px' : '12px' }}
             />
             <Bar 
               dataKey="applications" 
-              fill="#2C7FFF" 
+              fill="#ffffff" 
               radius={[8, 8, 0, 0]} 
               barSize={expanded ? 60 : 28} 
               animationDuration={1500} 
@@ -259,9 +259,9 @@ export default function EmployerOverview({ profile, stats, setActiveTab }) {
 
         </div>
 
-        {/* BAR CHART CONTAINER */}
+        {/* BAR CHART CONTAINER (Now Blue Background with White Text) */}
         <div className="lg:col-span-2">
-          <div className="p-4 sm:p-8 rounded-xl sm:rounded-2xl border shadow-sm flex flex-col h-[380px] sm:h-full min-h-[380px] relative bg-[#2C7FFF]/5 border-[#03045E]/10">
+          <div className="p-4 sm:p-8 rounded-xl sm:rounded-2xl border shadow-sm flex flex-col h-[380px] sm:h-full min-h-[380px] relative bg-[#2C7FFF] border-[#2C7FFF]">
             {renderChart(false)}
           </div>
         </div>
@@ -489,8 +489,8 @@ export default function EmployerOverview({ profile, stats, setActiveTab }) {
       </div>
 
       {analyticsExpanded && (
-        <div className="fixed inset-0 z-[9999] bg-[#2C7FFF]/10">
-          <div className="w-full h-full p-4 sm:p-8 bg-[#2C7FFF]/10 flex flex-col">
+        <div className="fixed inset-0 z-[9999] bg-[#2C7FFF]">
+          <div className="w-full h-full p-4 sm:p-8 bg-[#2C7FFF] flex flex-col">
             {renderChart(true)}
           </div>
         </div>
