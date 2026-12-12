@@ -15,27 +15,27 @@ const mockChartData = [
 ];
 
 const mockDisabilityData = [
-  { name: 'Motor & Neuromuscular', value: 30, color: '#8B5CF6' }, // Purple
-  { name: 'Vision Impairments', value: 25, color: '#10B981' },     // Green
-  { name: 'Hearing & Speech', value: 20, color: '#F59E0B' },       // Yellow/Orange
-  { name: 'Amputation', value: 10, color: '#2C7FFF' },             // Blue
-  { name: 'Polio', value: 10, color: '#EC4899' },                  // Pink
-  { name: 'Deafblindness', value: 5, color: '#6B7280' }, 
+  { name: 'Motor & Neuromuscular', value: 30, color: '#2C7FFF' },
+  { name: 'Vision Impairments', value: 25, color: '#10B981' },
+  { name: 'Hearing & Speech', value: 20, color: '#F59E0B' },
+  { name: 'Amputation', value: 10, color: '#8B5CF6' },
+  { name: 'Polio', value: 10, color: '#EC4899' },
+  { name: 'Deafblindness', value: 5, color: '#6B7280' },
 ];
 
 const mockJobPositionData = [
   { name: 'Software Engineer', value: 45, count: 18, color: '#2C7FFF' },
   { name: 'Data Analyst', value: 30, count: 12, color: '#10B981' },
-  { name: 'Customer Support', value: 15, count: 6, color: '#F59E0B' },
-  { name: 'Graphic Designer', value: 10, count: 4, color: '#8B5CF6' },
+  { name: 'Customer Support', value: 15, count: 6, color: '#03045E' },
+  { name: 'Graphic Designer', value: 10, count: 4, color: '#EF4444' },
 ];
 
 const mockTopSkillsData = [
   { name: 'React / Frontend', count: 25, color: '#2C7FFF' },
   { name: 'Customer Service', count: 18, color: '#10B981' },
-  { name: 'Data Entry', count: 14, color: '#F59E0B' },
-  { name: 'Python / Backend', count: 10, color: '#8B5CF6' },
-  { name: 'Communication', count: 8, color: '#EC4899' },
+  { name: 'Data Entry', count: 14, color: '#03045E' },
+  { name: 'Python / Backend', count: 10, color: '#EF4444' },
+  { name: 'Communication', count: 8, color: '#2C7FFF' },
 ];
 
 const getLogoUrl = (logoPath) => {
@@ -51,10 +51,6 @@ const getLogoUrl = (logoPath) => {
 export default function EmployerOverview({ profile, stats, setActiveTab }) {
   const { mode } = useContext(AccessibilityContext);
   const { paletteKey } = useColorPalette();
-  const isContrast = mode && typeof mode === 'string' && mode.toLowerCase().includes('contrast');
-  const isDarkMode = mode && typeof mode === 'string' && (mode.toLowerCase().includes('dark') || mode.toLowerCase().includes('comfort'));
-  const isDark = isContrast || isDarkMode;
-  const isHighContrastOrDarkComfort = paletteKey === 'highContrast' || paletteKey === 'darkComfort';
 
   const [analyticsExpanded, setAnalyticsExpanded] = useState(false);
   const [imageError, setImageError] = useState(false);
@@ -80,23 +76,23 @@ export default function EmployerOverview({ profile, stats, setActiveTab }) {
     <>
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 sm:gap-0 mb-1">
         <div className="flex items-center gap-2 sm:gap-2.5">
-          <div className={`w-7 h-7 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl flex items-center justify-center shadow-sm ${isDark ? 'bg-white/10 text-white' : 'bg-[#2C7FFF]/10 text-[#2C7FFF]'}`}>
+          <div className="w-7 h-7 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl flex items-center justify-center shadow-sm bg-[#2C7FFF]/15 text-[#2C7FFF]">
             <svg className="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
             </svg>
           </div>
-          <h3 className={`text-base sm:text-lg font-extrabold ${isDark ? 'text-white' : 'text-[#03045E]'}`}>Application Trends</h3>
+          <h3 className="text-base sm:text-lg font-extrabold text-[#03045E]">Application Trends</h3>
         </div>
         <div className="flex items-center gap-2">
-          <span className={`text-[10px] sm:text-xs font-bold ${isDark ? 'text-white bg-black border-white/20' : 'text-[#03045E] bg-[#f4f4f4] border-transparent'} px-2 sm:px-3 py-0.5 sm:py-1 rounded-full border`}>Weekly Report</span>
+          <span className="text-[10px] sm:text-xs font-bold text-[#03045E] bg-[#2C7FFF]/10 px-2 sm:px-3 py-0.5 sm:py-1 rounded-full border border-[#03045E]/20">Weekly Report</span>
           <button
             type="button"
             onClick={() => setAnalyticsExpanded(prev => !prev)}
             aria-label={analyticsExpanded ? 'Exit fullscreen analytics' : 'Expand analytics to fullscreen'}
             title={analyticsExpanded ? 'Exit fullscreen' : 'Expand analytics'}
-            className={`relative flex items-center gap-2 pl-2.5 pr-3.5 py-2 rounded-full backdrop-blur-md shadow-sm border cursor-pointer transition-colors ${isDark ? 'bg-black border-white/20 text-white' : 'bg-[#f4f4f4] border-[#03045E]/10 hover:bg-[#e5e7eb]'}`}
+            className="relative flex items-center gap-2 pl-2.5 pr-3.5 py-2 rounded-full backdrop-blur-md shadow-sm border cursor-pointer transition-colors bg-[#2C7FFF]/10 border-[#03045E]/20 hover:bg-[#2C7FFF]/20"
           >
-            <span className={`w-6 h-6 sm:w-7 sm:h-7 rounded-md sm:rounded-lg flex items-center justify-center shrink-0 ${isDark ? 'bg-white/20 text-white' : 'bg-[#2C7FFF]/10 text-[#2C7FFF]'}`}>
+            <span className="w-6 h-6 sm:w-7 sm:h-7 rounded-md sm:rounded-lg flex items-center justify-center shrink-0 bg-[#2C7FFF]/15 text-[#2C7FFF]">
               {analyticsExpanded ? (
                 <svg className="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -107,37 +103,37 @@ export default function EmployerOverview({ profile, stats, setActiveTab }) {
                 </svg>
               )}
             </span>
-            <span className={`text-[10px] sm:text-[11px] font-black uppercase tracking-widest whitespace-nowrap ${isDark ? 'text-white' : 'text-[#03045E]'}`}>
+            <span className="text-[10px] sm:text-[11px] font-black uppercase tracking-widest whitespace-nowrap text-[#03045E]">
               {analyticsExpanded ? 'Exit' : 'Expand'}
             </span>
           </button>
         </div>
       </div>
-      <p className={`text-[10px] sm:text-sm font-semibold ${isDark ? 'text-gray-300' : 'text-[#03045E]/70'} mb-4 sm:mb-6`}>Volume of candidate applications received over the last 7 days.</p>
+      <p className="text-[10px] sm:text-sm font-semibold text-[#03045E]/80 mb-4 sm:mb-6">Volume of candidate applications received over the last 7 days.</p>
       
       <div className={`flex-1 w-full ${expanded ? 'h-[calc(100vh-200px)]' : 'h-full'} min-h-[180px] sm:min-h-[200px]`} role="img" aria-label="Bar chart showing application trends for the last 7 days.">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={stats.chartData || mockChartData} margin={{ top: 10, right: 10, left: -25, bottom: 0 }}>
-            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={isDark ? '#ffffff' : '#03045E'} strokeOpacity={0.1} />
+            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#03045E" strokeOpacity={0.15} />
             <XAxis 
               dataKey="name" 
-              tick={{ fontSize: expanded ? 14 : 10, fill: (isDark || isHighContrastOrDarkComfort) ? '#ffffff' : '#03045E', fontWeight: 'bold' }} 
+              tick={{ fontSize: expanded ? 14 : 10, fill: '#03045E', fontWeight: 'bold' }} 
               axisLine={false} 
               tickLine={false} 
               dy={10} 
             />
             <YAxis 
-              tick={{ fontSize: expanded ? 14 : 10, fill: (isDark || isHighContrastOrDarkComfort) ? '#ffffff' : '#03045E', fontWeight: 'bold' }} 
+              tick={{ fontSize: expanded ? 14 : 10, fill: '#03045E', fontWeight: 'bold' }} 
               axisLine={false} 
               tickLine={false} 
             />
             <Tooltip 
-              cursor={{ fill: '#2C7FFF', opacity: 0.05 }}
-              contentStyle={{ borderRadius: '16px', border: isDark ? '2px solid #ffffff' : '1px solid #03045E10', boxShadow: '0 10px 30px rgba(3,4,94,0.1)', backgroundColor: isDark ? '#000000' : '#f9f9fb', color: isDark ? '#ffffff' : '#03045E', fontWeight: 'bold', fontSize: expanded ? '16px' : '12px' }}
+              cursor={{ fill: '#2C7FFF', opacity: 0.1 }}
+              contentStyle={{ borderRadius: '16px', border: '1px solid #03045E10', boxShadow: '0 10px 30px rgba(3,4,94,0.1)', backgroundColor: '#EEF3FF', color: '#03045E', fontWeight: 'bold', fontSize: expanded ? '16px' : '12px' }}
             />
             <Bar 
               dataKey="applications" 
-              fill={isDark ? '#ffffff' : '#2C7FFF'} 
+              fill="#2C7FFF" 
               radius={[8, 8, 0, 0]} 
               barSize={expanded ? 60 : 28} 
               animationDuration={1500} 
@@ -149,15 +145,15 @@ export default function EmployerOverview({ profile, stats, setActiveTab }) {
   );
 
   return (
-    <div className={`animate-fadeIn max-w-9xl mx-auto pb-6 sm:pb-10 px-1 sm:px-0 ${isDark ? 'bg-black' : 'bg-[#f4f4f4]'}`}>
+    <div className="animate-fadeIn max-w-9xl mx-auto pb-6 sm:pb-10 px-1 sm:px-0">
       
-      {/* HEADER BANNER - Removed gradient and white background */}
-      <div className={`flex flex-col md:flex-row justify-between items-start md:items-center gap-3 sm:gap-4 mb-6 sm:mb-8 p-4 sm:p-6 rounded-2xl shadow-sm border ${isDark ? 'bg-black border-white/20' : 'bg-[#f9f9fb] border-transparent'}`}>
+      {/* HEADER BANNER */}
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 sm:gap-4 mb-6 sm:mb-8 p-4 sm:p-6 rounded-2xl shadow-sm border bg-gradient-to-r from-[#2C7FFF]/5 to-[#2C7FFF]/10 border-[#03045E]/10">
         <div>
           <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 mb-1 sm:mb-1.5">
-            <span className={`text-[10px] sm:text-xs font-extrabold px-2 sm:px-3 py-0.5 sm:py-1 rounded-full uppercase tracking-wider border ${isDark ? 'bg-white/10 text-white border-white/40' : 'bg-[#2C7FFF] text-white border-transparent'}`}>Employer Hub</span>
-            <span className={`text-[10px] sm:text-xs font-bold ${isDark ? 'text-white bg-black border-white/20' : 'text-[#03045E] bg-[#f4f4f4] border-transparent'} px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full flex items-center gap-1 sm:gap-1.5 border`}>
-              <span className={`w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full animate-pulse ${isDark ? 'bg-[#2C7FFF]' : 'bg-[#10B981]'}`}></span> Live System
+            <span className="text-[10px] sm:text-xs font-extrabold px-2 sm:px-3 py-0.5 sm:py-1 rounded-full uppercase tracking-wider border bg-[#2C7FFF]/20 text-[#2C7FFF] border-[#2C7FFF]/30">Employer Hub</span>
+            <span className="text-[10px] sm:text-xs font-bold text-[#03045E] bg-[#10B981]/10 border-[#10B981]/30 px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full flex items-center gap-1 sm:gap-1.5 border">
+              <span className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full animate-pulse bg-[#10B981]"></span> Live System
             </span>
           </div>
            <div className="flex items-center gap-3 mb-1">
@@ -165,129 +161,129 @@ export default function EmployerOverview({ profile, stats, setActiveTab }) {
               <img
                 src={getLogoUrl(profile.company_logo)}
                 alt={`${profile.company_name} logo`}
-                className="w-10 h-10 sm:w-12 sm:h-12 rounded-lg object-cover border-2 border-[#f4f4f4] shadow-sm bg-[#f9f9fb]"
+                className="w-10 h-10 sm:w-12 sm:h-12 rounded-lg object-cover border-2 border-[#2C7FFF]/20 shadow-sm bg-[#2C7FFF]/5"
                 onError={() => setImageError(true)}
               />
             ) : (
               <div 
-                className={`w-10 h-10 sm:w-12 sm:h-12 rounded-lg bg-[#2C7FFF] text-white flex items-center justify-center font-black text-lg shadow-sm border-2 border-[#f4f4f4]`}
+                className="w-10 h-10 sm:w-12 sm:h-12 rounded-lg bg-[#2C7FFF]/15 text-[#2C7FFF] flex items-center justify-center font-black text-lg shadow-sm border-2 border-[#2C7FFF]/20"
               >
                 {profile?.company_name?.[0]?.toUpperCase() || 'E'}
               </div>
             )}
 
-            <h1 className={`text-xl sm:text-2xl md:text-3xl font-extrabold tracking-tight ${isDark ? 'text-white' : 'text-[#03045E]'}`}>
+            <h1 className="text-xl sm:text-2xl md:text-3xl font-extrabold tracking-tight text-[#03045E]">
               Dashboard Overview
             </h1>
           </div>
-          <p className={`text-xs sm:text-sm font-semibold ${isDark ? 'text-gray-300' : 'text-[#03045E]/70'} mt-0.5`}>Real-time statistics, geofenced recruitment zone, and candidate pipelines for <span className={`font-bold ${isDark ? 'text-white' : 'text-[#03045E]'}`}>{profile.company_name}</span>.</p>
+          <p className="text-xs sm:text-sm font-semibold text-[#03045E]/80 mt-0.5">Real-time statistics, geofenced recruitment zone, and candidate pipelines for <span className="font-bold text-[#03045E]">{profile.company_name}</span>.</p>
         </div>
       </div>
       
-      {/* MAIN GRID (STAT CARDS) - Exact pastel matching the image */}
+      {/* MAIN GRID (STAT CARDS) */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
         
         <div className="lg:col-span-1 grid grid-cols-3 gap-2 sm:gap-4 lg:flex lg:flex-col lg:gap-6">
           
-          {/* ACTIVE POSTINGS CARD (Light Pink) */}
+          {/* ACTIVE POSTINGS CARD (Light Blue Bubble) */}
           <button
             type="button"
             onClick={() => setActiveTab && setActiveTab('jobs')}
             aria-label={`Active Postings, ${stats.activeJobs}. Click to view your job listings.`}
-            className={`text-left relative overflow-hidden p-2 sm:p-6 rounded-xl sm:rounded-2xl border shadow-sm flex flex-col lg:flex-row items-center justify-between group transition-all duration-300 cursor-pointer ${isDark ? 'bg-black border-white/20' : 'bg-[#FDE2E4] border-transparent hover:border-[#03045E]/10'}`}
+            className="text-left relative overflow-hidden p-2 sm:p-6 rounded-xl sm:rounded-2xl border shadow-sm flex flex-col lg:flex-row items-center justify-between group transition-all duration-300 cursor-pointer bg-[#2C7FFF]/10 border-[#03045E]/10 hover:border-[#03045E]/30"
           >
-            <div className="absolute top-0 right-0 w-16 sm:w-32 h-16 sm:h-32 rounded-bl-full pointer-events-none group-hover:scale-110 transition-transform bg-[#F87171]/10"></div>
+            <div className="absolute top-0 right-0 w-16 sm:w-32 h-16 sm:h-32 rounded-bl-full pointer-events-none group-hover:scale-110 transition-transform bg-[#2C7FFF]/10"></div>
             <div className="flex flex-col lg:flex-row items-center gap-1.5 sm:gap-4 relative z-10 w-full">
-              <div className="w-7 h-7 sm:w-16 sm:h-16 rounded-md sm:rounded-lg flex items-center justify-center shadow-sm group-hover:rotate-6 transition-transform shrink-0 bg-[#F87171] text-white">
+              <div className="w-7 h-7 sm:w-16 sm:h-16 rounded-md sm:rounded-lg flex items-center justify-center shadow-sm group-hover:rotate-6 transition-transform shrink-0 bg-[#2C7FFF]/15 text-[#2C7FFF]">
                 <svg className="w-3.5 h-3.5 sm:w-8 sm:h-8" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
                 </svg>
               </div>
               <div className="text-center lg:text-left flex-1 min-w-0">
                 <div className="flex items-center justify-center lg:justify-start gap-1 sm:gap-1.5 mb-0.5 sm:mb-1">
-                  <span className="w-1 h-1 sm:w-2 sm:h-2 rounded-full bg-[#F87171]"></span>
-                  <p className={`text-[7px] sm:text-xs font-bold tracking-wider ${isDark ? 'text-gray-300' : 'text-[#03045E]'} uppercase leading-tight truncate`}>Active Postings</p>
+                  <span className="w-1 h-1 sm:w-2 sm:h-2 rounded-full bg-[#2C7FFF]"></span>
+                  <p className="text-[7px] sm:text-xs font-bold tracking-wider text-[#03045E] uppercase leading-tight truncate">Active Postings</p>
                 </div>
-                <p className={`text-base sm:text-4xl font-black ${isDark ? 'text-white' : 'text-[#03045E]'} tracking-tight`}>{stats.activeJobs}</p>
+                <p className="text-base sm:text-4xl font-black text-[#03045E] tracking-tight">{stats.activeJobs}</p>
               </div>
             </div>
           </button>
 
-          {/* PENDING REVIEW CARD (Light Yellow) */}
+          {/* PENDING REVIEW CARD (Light Green Bubble) */}
           <button
             type="button"
             onClick={() => setActiveTab && setActiveTab('applications')}
             aria-label={`Pending Review, ${stats.pendingApps}. Click to view applications.`}
-            className={`text-left relative overflow-hidden p-2 sm:p-6 rounded-xl sm:rounded-2xl border shadow-sm flex flex-col lg:flex-row items-center justify-between group transition-all duration-300 cursor-pointer ${isDark ? 'bg-black border-white/20' : 'bg-[#FFF4D2] border-transparent hover:border-[#03045E]/10'}`}
+            className="text-left relative overflow-hidden p-2 sm:p-6 rounded-xl sm:rounded-2xl border shadow-sm flex flex-col lg:flex-row items-center justify-between group transition-all duration-300 cursor-pointer bg-[#10B981]/10 border-[#03045E]/10 hover:border-[#03045E]/30"
           >
-            <div className="absolute top-0 right-0 w-16 sm:w-32 h-16 sm:h-32 rounded-bl-full pointer-events-none group-hover:scale-110 transition-transform bg-[#FBBF24]/10"></div>
+            <div className="absolute top-0 right-0 w-16 sm:w-32 h-16 sm:h-32 rounded-bl-full pointer-events-none group-hover:scale-110 transition-transform bg-[#10B981]/10"></div>
             <div className="flex flex-col lg:flex-row items-center gap-1.5 sm:gap-4 relative z-10 w-full">
-              <div className="w-7 h-7 sm:w-16 sm:h-16 rounded-md sm:rounded-lg flex items-center justify-center shadow-sm group-hover:rotate-6 transition-transform shrink-0 bg-[#FBBF24] text-white">
+              <div className="w-7 h-7 sm:w-16 sm:h-16 rounded-md sm:rounded-lg flex items-center justify-center shadow-sm group-hover:rotate-6 transition-transform shrink-0 bg-[#10B981]/15 text-[#10B981]">
                 <svg className="w-3.5 h-3.5 sm:w-8 sm:h-8" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
               </div>
               <div className="text-center lg:text-left flex-1 min-w-0">
                 <div className="flex items-center justify-center lg:justify-start gap-1 sm:gap-1.5 mb-0.5 sm:mb-1">
-                  <span className="w-1 h-1 sm:w-2 sm:h-2 rounded-full bg-[#FBBF24]"></span>
-                  <p className={`text-[7px] sm:text-xs font-bold tracking-wider ${isDark ? 'text-gray-300' : 'text-[#03045E]'} uppercase leading-tight truncate`}>Pending Review</p>
+                  <span className="w-1 h-1 sm:w-2 sm:h-2 rounded-full bg-[#10B981]"></span>
+                  <p className="text-[7px] sm:text-xs font-bold tracking-wider text-[#03045E] uppercase leading-tight truncate">Pending Review</p>
                 </div>
-                <p className={`text-base sm:text-4xl font-black ${isDark ? 'text-white' : 'text-[#03045E]'} tracking-tight`}>{stats.pendingApps}</p>
+                <p className="text-base sm:text-4xl font-black text-[#03045E] tracking-tight">{stats.pendingApps}</p>
               </div>
             </div>
           </button>
 
-          {/* SHORTLISTED CARD (Light Green) */}
+          {/* SHORTLISTED CARD (Light Dark Blue Bubble) */}
           <button
             type="button"
             onClick={() => setActiveTab && setActiveTab('applications')}
             aria-label={`Shortlisted, ${stats.shortlistedApps}. Click to view applications.`}
-            className={`text-left relative overflow-hidden p-2 sm:p-6 rounded-xl sm:rounded-2xl border shadow-sm flex flex-col lg:flex-row items-center justify-between group transition-all duration-300 cursor-pointer ${isDark ? 'bg-black border-white/20' : 'bg-[#D1FAE5] border-transparent hover:border-[#03045E]/10'}`}
+            className="text-left relative overflow-hidden p-2 sm:p-6 rounded-xl sm:rounded-2xl border shadow-sm flex flex-col lg:flex-row items-center justify-between group transition-all duration-300 cursor-pointer bg-[#03045E]/5 border-[#03045E]/10 hover:border-[#03045E]/30"
           >
-            <div className="absolute top-0 right-0 w-16 sm:w-32 h-16 sm:h-32 rounded-bl-full pointer-events-none group-hover:scale-110 transition-transform bg-[#34D399]/10"></div>
+            <div className="absolute top-0 right-0 w-16 sm:w-32 h-16 sm:h-32 rounded-bl-full pointer-events-none group-hover:scale-110 transition-transform bg-[#03045E]/5"></div>
             <div className="flex flex-col lg:flex-row items-center gap-1.5 sm:gap-4 relative z-10 w-full">
-              <div className="w-7 h-7 sm:w-16 sm:h-16 rounded-md sm:rounded-lg flex items-center justify-center shadow-sm group-hover:rotate-6 transition-transform shrink-0 bg-[#34D399] text-white">
+              <div className="w-7 h-7 sm:w-16 sm:h-16 rounded-md sm:rounded-lg flex items-center justify-center shadow-sm group-hover:rotate-6 transition-transform shrink-0 bg-[#03045E]/15 text-[#03045E]">
                 <svg className="w-3.5 h-3.5 sm:w-8 sm:h-8" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
                 </svg>
               </div>
               <div className="text-center lg:text-left flex-1 min-w-0">
                 <div className="flex items-center justify-center lg:justify-start gap-1 sm:gap-1.5 mb-0.5 sm:mb-1">
-                  <span className="w-1 h-1 sm:w-2 sm:h-2 rounded-full bg-[#34D399]"></span>
-                  <p className={`text-[7px] sm:text-xs font-bold tracking-wider ${isDark ? 'text-gray-300' : 'text-[#03045E]'} uppercase leading-tight truncate`}>Shortlisted</p>
+                  <span className="w-1 h-1 sm:w-2 sm:h-2 rounded-full bg-[#03045E]"></span>
+                  <p className="text-[7px] sm:text-xs font-bold tracking-wider text-[#03045E] uppercase leading-tight truncate">Shortlisted</p>
                 </div>
-                <p className={`text-base sm:text-4xl font-black ${isDark ? 'text-white' : 'text-[#03045E]'} tracking-tight`}>{stats.shortlistedApps}</p>
+                <p className="text-base sm:text-4xl font-black text-[#03045E] tracking-tight">{stats.shortlistedApps}</p>
               </div>
             </div>
           </button>
 
         </div>
 
-        {/* BAR CHART CONTAINER - No white, using f9f9fb */}
+        {/* BAR CHART CONTAINER */}
         <div className="lg:col-span-2">
-          <div className={`p-4 sm:p-8 rounded-xl sm:rounded-2xl border shadow-sm flex flex-col h-[380px] sm:h-full min-h-[380px] relative ${isDark ? 'bg-black border-white/20' : 'bg-[#f9f9fb] border-transparent'}`}>
+          <div className="p-4 sm:p-8 rounded-xl sm:rounded-2xl border shadow-sm flex flex-col h-[380px] sm:h-full min-h-[380px] relative bg-[#2C7FFF]/5 border-[#03045E]/10">
             {renderChart(false)}
           </div>
         </div>
 
       </div>
 
-      {/* DISABILITY BREAKDOWN CHART SECTION - No white */}
-      <div className={`mt-4 sm:mt-6 p-4 sm:p-8 rounded-xl sm:rounded-2xl border shadow-sm flex flex-col h-auto ${isDark ? 'bg-black border-white/20' : 'bg-[#f9f9fb] border-transparent'}`}>
+      {/* DISABILITY BREAKDOWN CHART SECTION */}
+      <div className="mt-4 sm:mt-6 p-4 sm:p-8 rounded-xl sm:rounded-2xl border shadow-sm flex flex-col h-auto bg-[#2C7FFF]/5 border-[#03045E]/10">
         
         <div className="flex items-center justify-between gap-2 sm:gap-2.5 mb-1 w-full">
           <div className="flex items-center gap-2 sm:gap-2.5">
-            <div className={`w-7 h-7 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl flex items-center justify-center shadow-sm ${isDark ? 'bg-[#2C7FFF] text-white' : 'bg-[#2C7FFF]/10 text-[#2C7FFF]'}`}>
+            <div className="w-7 h-7 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl flex items-center justify-center shadow-sm bg-[#2C7FFF]/15 text-[#2C7FFF]">
               <svg className="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z" />
                 <path strokeLinecap="round" strokeLinejoin="round" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z" />
               </svg>
             </div>
-            <h3 className={`text-base sm:text-lg font-extrabold ${isDark ? 'text-white' : 'text-[#03045E]'}`}>Applicant Disability Breakdown</h3>
+            <h3 className="text-base sm:text-lg font-extrabold text-[#03045E]">Applicant Disability Breakdown</h3>
           </div>
-          <span className={`text-[10px] sm:text-xs font-bold ${isDark ? 'text-white bg-black border-white/20' : 'text-[#03045E] bg-[#f4f4f4] border-transparent'} px-2 sm:px-3 py-0.5 sm:py-1 rounded-full border whitespace-nowrap`}>Monthly</span>
+          <span className="text-[10px] sm:text-xs font-bold text-[#03045E] bg-[#2C7FFF]/10 px-2 sm:px-3 py-0.5 sm:py-1 rounded-full border border-[#03045E]/20 whitespace-nowrap">Monthly</span>
         </div>
-        <p className={`text-[10px] sm:text-sm font-semibold ${isDark ? 'text-gray-300' : 'text-[#03045E]/70'} mb-6`}>Percentage breakdown of applicant demographics for this month.</p>
+        <p className="text-[10px] sm:text-sm font-semibold text-[#03045E]/80 mb-6">Percentage breakdown of applicant demographics for this month.</p>
         
         {(() => {
           const liveDisabilityData = stats?.disabilityData || mockDisabilityData;
@@ -309,7 +305,7 @@ export default function EmployerOverview({ profile, stats, setActiveTab }) {
                         cy="50%" 
                         outerRadius={165}
                         dataKey="value"
-                        stroke={isDark ? '#000000' : '#f9f9fb'}
+                        stroke="#EEF3FF"
                         strokeWidth={3}
                       >
                         {activePieSlices.map((entry, index) => (
@@ -320,10 +316,10 @@ export default function EmployerOverview({ profile, stats, setActiveTab }) {
                         formatter={(value, name, props) => [`${value}% (${props.payload.count || 0} applicant${props.payload.count === 1 ? '' : 's'})`, name]}
                         contentStyle={{ 
                           borderRadius: '16px', 
-                          border: isDark ? '2px solid #ffffff' : '1px solid #03045E10', 
+                          border: '1px solid #03045E10', 
                           boxShadow: '0 10px 30px rgba(3,4,94,0.1)', 
-                          backgroundColor: isDark ? '#000000' : '#f9f9fb', 
-                          color: isDark ? '#ffffff' : '#03045E', 
+                          backgroundColor: '#EEF3FF', 
+                          color: '#03045E', 
                           fontWeight: 'bold',
                           fontSize: '14px'
                         }}
@@ -331,7 +327,7 @@ export default function EmployerOverview({ profile, stats, setActiveTab }) {
                     </PieChart>
                   </ResponsiveContainer>
                 ) : (
-                  <div className={`w-64 h-64 sm:w-80 sm:h-80 rounded-full border-4 border-dashed flex flex-col items-center justify-center p-6 text-center ${isDark ? 'border-white/20 text-white/60' : 'border-[#03045E]/20 text-[#03045E]/60'}`}>
+                  <div className="w-64 h-64 sm:w-80 sm:h-80 rounded-full border-4 border-dashed flex flex-col items-center justify-center p-6 text-center border-[#03045E]/20 text-[#03045E]/60">
                     <svg className="w-10 h-10 mb-2 opacity-50" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z" />
                       <path strokeLinecap="round" strokeLinejoin="round" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z" />
@@ -349,11 +345,11 @@ export default function EmployerOverview({ profile, stats, setActiveTab }) {
                       <div className="flex justify-between items-center mb-1.5">
                         <div className="flex items-center gap-2">
                           <span className="w-3 h-3 rounded-full shadow-sm" style={{ backgroundColor: item.color }}></span>
-                          <span className={`text-sm font-bold ${isDark ? 'text-white' : 'text-[#03045E]'}`}>{item.name}</span>
+                          <span className="text-sm font-bold text-[#03045E]">{item.name}</span>
                         </div>
-                        <span className={`text-sm font-black ${isDark ? 'text-white' : 'text-[#03045E]'}`}>{item.value}%</span>
+                        <span className="text-sm font-black text-[#03045E]">{item.value}%</span>
                       </div>
-                      <div className={`w-full h-2.5 rounded-full overflow-hidden ${isDark ? 'bg-zinc-800' : 'bg-[#f4f4f4]'}`}>
+                      <div className="w-full h-2.5 rounded-full overflow-hidden bg-[#03045E]/5 border border-[#03045E]/10">
                         <div 
                           className="h-full rounded-full transition-all duration-1000 ease-out"
                           style={{ width: `${item.value}%`, backgroundColor: item.color }}
@@ -363,20 +359,20 @@ export default function EmployerOverview({ profile, stats, setActiveTab }) {
                   ))}
                 </div>
 
-                <div className={`mt-2 p-4 rounded-xl border flex items-start gap-3 ${isDark ? 'bg-zinc-900 border-white/20' : 'bg-[#f4f4f4] border-transparent'}`}>
-                  <div className={`p-2 rounded-lg shrink-0 ${isDark ? 'bg-[#2C7FFF]' : 'bg-[#2C7FFF]'}`}>
-                    <svg className="w-5 h-5" fill="none" stroke="#FFFFFF" strokeWidth="2.5" viewBox="0 0 24 24">
+                <div className="mt-2 p-4 rounded-xl border flex items-start gap-3 bg-[#2C7FFF]/5 border-[#03045E]/20">
+                  <div className="p-2 rounded-lg shrink-0 bg-[#2C7FFF]/15 text-[#2C7FFF]">
+                    <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
                   </div>
                   <div>
-                    <h4 className={`text-sm font-black ${isDark ? 'text-white' : 'text-[#03045E]'}`}>Key Insight</h4>
+                    <h4 className="text-sm font-black text-[#03045E]">Key Insight</h4>
                     {hasData ? (
-                      <p className={`text-xs font-semibold mt-1 leading-relaxed ${isDark ? 'text-white' : 'text-[#03045E]'}`}>
-                        The majority of your applicants identify with <span className={`font-bold underline decoration-2 underline-offset-2 ${isDark ? 'text-white decoration-[#2C7FFF]' : 'text-[#2C7FFF] decoration-[#2C7FFF]'}`}>{topCategory?.name}</span> disabilities ({topCategory?.value}%).
+                      <p className="text-xs font-semibold mt-1 leading-relaxed text-[#03045E]">
+                        The majority of your applicants identify with <span className="font-bold underline decoration-2 underline-offset-2 text-[#2C7FFF] decoration-[#2C7FFF]">{topCategory?.name}</span> disabilities ({topCategory?.value}%).
                       </p>
                     ) : (
-                      <p className={`text-xs font-semibold mt-1 leading-relaxed ${isDark ? 'text-white/80' : 'text-[#03045E]/80'}`}>
+                      <p className="text-xs font-semibold mt-1 leading-relaxed text-[#03045E]/80">
                         No applications received yet. Post an inclusive job opening to start gathering candidate demographic insights!
                       </p>
                     )}
@@ -390,23 +386,23 @@ export default function EmployerOverview({ profile, stats, setActiveTab }) {
         })()}
       </div>
       
-      {/* JOB POSITION & SKILLS BREAKDOWN SECTION - No white */}
+      {/* JOB POSITION & SKILLS BREAKDOWN SECTION */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6 mt-4 sm:mt-6">
         
-        {/* 1. Percentage of Applicants by Position */}
-        <div className={`p-4 sm:p-8 rounded-xl sm:rounded-2xl border shadow-sm flex flex-col h-auto ${isDark ? 'bg-black border-white/20' : 'bg-[#f9f9fb] border-transparent'}`}>
+        {/* 1. Percentage of Applicants by Position (Light Green Bubble) */}
+        <div className="p-4 sm:p-8 rounded-xl sm:rounded-2xl border shadow-sm flex flex-col h-auto bg-[#10B981]/5 border-[#03045E]/10">
           <div className="flex items-center justify-between gap-2 sm:gap-2.5 mb-1 w-full">
             <div className="flex items-center gap-2 sm:gap-2.5">
-              <div className={`w-7 h-7 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl flex items-center justify-center shadow-sm ${isDark ? 'bg-[#10B981] text-white' : 'bg-[#10B981]/10 text-[#10B981]'}`}>
+              <div className="w-7 h-7 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl flex items-center justify-center shadow-sm bg-[#10B981]/15 text-[#10B981]">
                 <svg className="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
                 </svg>
               </div>
-              <h3 className={`text-base sm:text-lg font-extrabold ${isDark ? 'text-white' : 'text-[#03045E]'}`}>Applicants by Position</h3>
+              <h3 className="text-base sm:text-lg font-extrabold text-[#03045E]">Applicants by Position</h3>
             </div>
-            <span className={`text-[10px] sm:text-xs font-bold ${isDark ? 'text-white bg-black border-white/20' : 'text-[#03045E] bg-[#f4f4f4] border-transparent'} px-2 sm:px-3 py-0.5 sm:py-1 rounded-full border whitespace-nowrap`}>Overall</span>
+            <span className="text-[10px] sm:text-xs font-bold text-[#03045E] bg-[#2C7FFF]/10 px-2 sm:px-3 py-0.5 sm:py-1 rounded-full border border-[#03045E]/20 whitespace-nowrap">Overall</span>
           </div>
-          <p className={`text-[10px] sm:text-sm font-semibold ${isDark ? 'text-gray-300' : 'text-[#03045E]/70'} mb-6`}>Percentage of applications received per job posting.</p>
+          <p className="text-[10px] sm:text-sm font-semibold text-[#03045E]/80 mb-6">Percentage of applications received per job posting.</p>
           
           {(() => {
             const positionData = stats?.jobPositionData || mockJobPositionData;
@@ -417,14 +413,14 @@ export default function EmployerOverview({ profile, stats, setActiveTab }) {
                     <div className="flex justify-between items-center mb-1.5">
                       <div className="flex items-center gap-2">
                         <span className="w-3 h-3 rounded-full shadow-sm" style={{ backgroundColor: item.color }}></span>
-                        <span className={`text-sm font-bold ${isDark ? 'text-white' : 'text-[#03045E]'}`}>{item.name}</span>
+                        <span className="text-sm font-bold text-[#03045E]">{item.name}</span>
                       </div>
                       <div className="flex items-center gap-2">
-                        <span className={`text-xs font-bold ${isDark ? 'text-gray-300' : 'text-[#03045E]/60'}`}>({item.count} apps)</span>
-                        <span className={`text-sm font-black ${isDark ? 'text-white' : 'text-[#03045E]'}`}>{item.value}%</span>
+                        <span className="text-xs font-bold text-[#03045E]/70">({item.count} apps)</span>
+                        <span className="text-sm font-black text-[#03045E]">{item.value}%</span>
                       </div>
                     </div>
-                    <div className={`w-full h-2.5 rounded-full overflow-hidden ${isDark ? 'bg-zinc-800' : 'bg-[#f4f4f4]'}`}>
+                    <div className="w-full h-2.5 rounded-full overflow-hidden bg-[#03045E]/5 border border-[#03045E]/10">
                       <div 
                         className="h-full rounded-full transition-all duration-1000 ease-out"
                         style={{ width: `${item.value}%`, backgroundColor: item.color }}
@@ -437,51 +433,51 @@ export default function EmployerOverview({ profile, stats, setActiveTab }) {
           })()}
         </div>
 
-        {/* 2. Top Applied Skills */}
-        <div className={`p-4 sm:p-8 rounded-xl sm:rounded-2xl border shadow-sm flex flex-col h-auto ${isDark ? 'bg-black border-white/20' : 'bg-[#f9f9fb] border-transparent'}`}>
+        {/* 2. Top Applied Skills (Light Dark Blue Bubble) */}
+        <div className="p-4 sm:p-8 rounded-xl sm:rounded-2xl border shadow-sm flex flex-col h-auto bg-[#03045E]/5 border-[#03045E]/10">
           <div className="flex items-center justify-between gap-2 sm:gap-2.5 mb-1 w-full">
             <div className="flex items-center gap-2 sm:gap-2.5">
-              <div className={`w-7 h-7 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl flex items-center justify-center shadow-sm ${isDark ? 'bg-[#03045E] text-white' : 'bg-[#03045E]/10 text-[#03045E]'}`}>
+              <div className="w-7 h-7 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl flex items-center justify-center shadow-sm bg-[#03045E]/15 text-[#03045E]">
                 <svg className="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
                 </svg>
               </div>
-              <h3 className={`text-base sm:text-lg font-extrabold ${isDark ? 'text-white' : 'text-[#03045E]'}`}>Top Applied Skills</h3>
+              <h3 className="text-base sm:text-lg font-extrabold text-[#03045E]">Top Applied Skills</h3>
             </div>
-            <span className={`text-[10px] sm:text-xs font-bold ${isDark ? 'text-white bg-black border-white/20' : 'text-[#03045E] bg-[#f4f4f4] border-transparent'} px-2 sm:px-3 py-0.5 sm:py-1 rounded-full border whitespace-nowrap`}>Most Common</span>
+            <span className="text-[10px] sm:text-xs font-bold text-[#03045E] bg-[#2C7FFF]/10 px-2 sm:px-3 py-0.5 sm:py-1 rounded-full border border-[#03045E]/20 whitespace-nowrap">Most Common</span>
           </div>
-          <p className={`text-[10px] sm:text-sm font-semibold ${isDark ? 'text-gray-300' : 'text-[#03045E]/70'} mb-6`}>The most common skills found across all job applications.</p>
+          <p className="text-[10px] sm:text-sm font-semibold text-[#03045E]/80 mb-6">The most common skills found across all job applications.</p>
           
           {(() => {
             const skillsData = stats?.topSkillsData || mockTopSkillsData;
             return (
               <div className="flex flex-col gap-4 w-full justify-center flex-1">
                 {skillsData.map((skill, index) => (
-                  <div key={index} className={`flex items-center justify-between p-3 rounded-xl border ${isDark ? 'bg-zinc-900 border-white/20' : 'bg-[#f4f4f4] border-transparent'}`}>
+                  <div key={index} className="flex items-center justify-between p-3 rounded-xl border bg-[#2C7FFF]/5 border-[#03045E]/10">
                     <div className="flex items-center gap-3">
-                      <div className={`w-8 h-8 rounded-full flex items-center justify-center font-black text-sm ${isDark ? 'bg-[#2C7FFF]/20 text-[#2C7FFF]' : 'bg-[#03045E]/10 text-[#03045E]'}`}>
+                      <div className="w-8 h-8 rounded-full flex items-center justify-center font-black text-sm bg-[#03045E]/10 text-[#03045E]">
                         #{index + 1}
                       </div>
-                      <span className={`text-sm font-bold ${isDark ? 'text-white' : 'text-[#03045E]'}`}>{skill.name}</span>
+                      <span className="text-sm font-bold text-[#03045E]">{skill.name}</span>
                     </div>
                     <div className="flex items-center gap-2">
-                      <span className={`text-xs font-black px-2.5 py-1 rounded-md ${isDark ? 'bg-black text-white border border-white/20' : 'bg-[#f9f9fb] text-[#03045E] border-[#03045E]/10 shadow-sm'}`}>
+                      <span className="text-xs font-black px-2.5 py-1 rounded-md bg-[#03045E]/5 text-[#03045E] border border-[#03045E]/20">
                         {skill.count} applicants
                       </span>
                     </div>
                   </div>
                 ))}
                 
-                <div className={`mt-2 p-4 rounded-xl border flex items-start gap-3 ${isDark ? 'bg-zinc-900 border-white/20' : 'bg-[#f4f4f4] border-transparent'}`}>
-                  <div className={`p-2 rounded-lg shrink-0 ${isDark ? 'bg-[#2C7FFF]' : 'bg-[#10B981]'}`}>
-                    <svg className="w-5 h-5" fill="none" stroke="#FFFFFF" strokeWidth="2.5" viewBox="0 0 24 24">
+                <div className="mt-2 p-4 rounded-xl border flex items-start gap-3 bg-[#2C7FFF]/5 border-[#03045E]/10">
+                  <div className="p-2 rounded-lg shrink-0 bg-[#10B981]/15 text-[#10B981]">
+                    <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
                   </div>
                   <div>
-                    <h4 className={`text-sm font-black ${isDark ? 'text-white' : 'text-[#03045E]'}`}>Talent Insight</h4>
-                    <p className={`text-xs font-semibold mt-1 leading-relaxed ${isDark ? 'text-white/90' : 'text-[#03045E]'}`}>
-                      The most in-demand skill among your applicants is <span className={`font-bold underline decoration-2 underline-offset-2 ${isDark ? 'text-white decoration-[#2C7FFF]' : 'text-[#2C7FFF] decoration-[#2C7FFF]'}`}>{skillsData[0]?.name}</span>. Consider highlighting this in your next job post!
+                    <h4 className="text-sm font-black text-[#03045E]">Talent Insight</h4>
+                    <p className="text-xs font-semibold mt-1 leading-relaxed text-[#03045E]">
+                      The most in-demand skill among your applicants is <span className="font-bold underline decoration-2 underline-offset-2 text-[#2C7FFF] decoration-[#2C7FFF]">{skillsData[0]?.name}</span>. Consider highlighting this in your next job post!
                     </p>
                   </div>
                 </div>
@@ -493,8 +489,8 @@ export default function EmployerOverview({ profile, stats, setActiveTab }) {
       </div>
 
       {analyticsExpanded && (
-        <div className="fixed inset-0 z-[9999] bg-[#f4f4f4]">
-          <div className={`w-full h-full p-4 sm:p-8 ${isDark ? 'bg-black' : 'bg-[#f4f4f4]'} flex flex-col`}>
+        <div className="fixed inset-0 z-[9999] bg-[#2C7FFF]/10">
+          <div className="w-full h-full p-4 sm:p-8 bg-[#2C7FFF]/10 flex flex-col">
             {renderChart(true)}
           </div>
         </div>
@@ -533,11 +529,11 @@ export function AccessibilityToolbar() {
     <div className="fixed bottom-6 left-4 sm:left-6 z-[9999] flex flex-col items-start">
       {isOpen && (
         <div 
-        className="mb-3 w-[calc(100vw-2rem)] max-w-72 sm:w-72 bg-[#f9f9fb] border border-[#03045E]/20 rounded-2xl shadow-2xl p-4 flex flex-col gap-4 text-[#03045E]"
+          className="mb-3 w-[calc(100vw-2rem)] max-w-72 sm:w-72 bg-[#2C7FFF]/10 border border-[#03045E]/20 rounded-2xl shadow-2xl p-4 flex flex-col gap-4 text-[#03045E]"
           role="region"
           aria-label="Accessibility Control Panel"
         >
-          <div className="flex justify-between items-center border-b pb-2">
+          <div className="flex justify-between items-center border-b border-[#03045E]/20 pb-2">
             <h3 className="font-bold text-sm tracking-wide uppercase text-[#2C7FFF]">Accessibility Controls</h3>
             <button 
               onClick={() => setIsOpen(false)}
@@ -554,7 +550,7 @@ export function AccessibilityToolbar() {
               <button
                 onClick={() => handleThemeChange('Standard')}
                 className={`py-2 text-xs font-bold rounded-lg border cursor-pointer ${
-                  mode === 'Standard' ? 'bg-[#2C7FFF] text-white border-transparent' : 'bg-[#f4f4f4] text-[#03045E] border-[#03045E]/20'
+                  mode === 'Standard' ? 'bg-[#2C7FFF]/20 text-[#2C7FFF] border-[#2C7FFF]/30' : 'bg-[#03045E]/5 text-[#03045E] border-[#03045E]/20'
                 }`}
                 aria-label="Standard Mode"
               >
@@ -563,7 +559,7 @@ export function AccessibilityToolbar() {
               <button
                 onClick={() => handleThemeChange('High Contrast')}
                 className={`py-2 text-xs font-bold rounded-lg border cursor-pointer ${
-                  mode === 'High Contrast' ? 'bg-[#2C7FFF] text-white border-transparent' : 'bg-[#f4f4f4] text-[#03045E] border-[#03045E]/20'
+                  mode === 'High Contrast' ? 'bg-[#2C7FFF]/20 text-[#2C7FFF] border-[#2C7FFF]/30' : 'bg-[#03045E]/5 text-[#03045E] border-[#03045E]/20'
                 }`}
                 aria-label="High Contrast Mode"
               >
@@ -578,7 +574,7 @@ export function AccessibilityToolbar() {
               <button
                 onClick={() => handleFontSizeChange('normal')}
                 className={`py-1.5 text-xs font-bold rounded-lg border cursor-pointer ${
-                  fontSize === 'normal' ? 'bg-[#2C7FFF] text-white border-transparent' : 'bg-[#f4f4f4] text-[#03045E] border-[#03045E]/20'
+                  fontSize === 'normal' ? 'bg-[#2C7FFF]/20 text-[#2C7FFF] border-[#2C7FFF]/30' : 'bg-[#03045E]/5 text-[#03045E] border-[#03045E]/20'
                 }`}
                 aria-label="Normal Font Size"
               >
@@ -587,7 +583,7 @@ export function AccessibilityToolbar() {
               <button
                 onClick={() => handleFontSizeChange('large')}
                 className={`py-1.5 text-sm font-bold rounded-lg border cursor-pointer ${
-                  fontSize === 'large' ? 'bg-[#2C7FFF] text-white border-transparent' : 'bg-[#f4f4f4] text-[#03045E] border-[#03045E]/20'
+                  fontSize === 'large' ? 'bg-[#2C7FFF]/20 text-[#2C7FFF] border-[#2C7FFF]/30' : 'bg-[#03045E]/5 text-[#03045E] border-[#03045E]/20'
                 }`}
                 aria-label="Large Font Size"
               >
@@ -596,7 +592,7 @@ export function AccessibilityToolbar() {
               <button
                 onClick={() => handleFontSizeChange('xlarge')}
                 className={`py-1.5 px-1 text-sm font-bold rounded-lg border cursor-pointer flex items-center justify-center whitespace-nowrap ${
-                  fontSize === 'xlarge' ? 'bg-[#2C7FFF] text-white border-transparent' : 'bg-[#f4f4f4] text-[#03045E] border-[#03045E]/20'
+                  fontSize === 'xlarge' ? 'bg-[#2C7FFF]/20 text-[#2C7FFF] border-[#2C7FFF]/30' : 'bg-[#03045E]/5 text-[#03045E] border-[#03045E]/20'
                 }`}
                 aria-label="Extra Large Font Size"
               >
@@ -610,7 +606,7 @@ export function AccessibilityToolbar() {
 
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="bg-[#2C7FFF] hover:bg-[#03045E] text-white p-4 rounded-full shadow-2xl flex items-center justify-center transition-transform hover:scale-110 border border-[#f4f4f4] cursor-pointer"
+        className="bg-[#2C7FFF]/20 hover:bg-[#2C7FFF]/30 text-[#2C7FFF] p-4 rounded-full shadow-2xl flex items-center justify-center transition-transform hover:scale-110 border border-[#2C7FFF]/30 cursor-pointer"
         aria-label="Open Accessibility Menu"
         aria-expanded={isOpen}
       >
