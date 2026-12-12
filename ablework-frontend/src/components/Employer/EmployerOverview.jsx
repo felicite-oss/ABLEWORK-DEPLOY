@@ -1,7 +1,7 @@
 import React, { useContext, useState, useEffect } from 'react';
 import { AccessibilityContext } from '../../context/AccessibilityContext';
 import { useColorPalette } from '../../context/ColorPaletteContext';
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, Legend } from 'recharts';
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, Legend, AreaChart, Area } from 'recharts';
 import API_BASE_URL from '../../../config';
 
 const mockChartData = [
@@ -24,10 +24,22 @@ const mockDisabilityData = [
 ];
 
 const mockJobPositionData = [
-  { name: 'Software Engineer', value: 45, count: 18, color: '#2C7FFF' },
-  { name: 'Data Analyst', value: 30, count: 12, color: '#10B981' },
-  { name: 'Customer Support', value: 15, count: 6, color: '#03045E' },
-  { name: 'Graphic Designer', value: 10, count: 4, color: '#8B5CF6' },
+  { name: 'Software Engineer', value: 45, count: 18, color: '#2C7FFF', key: 'se' },
+  { name: 'Data Analyst', value: 30, count: 12, color: '#10B981', key: 'da' },
+  { name: 'Customer Support', value: 15, count: 6, color: '#03045E', key: 'cs' },
+  { name: 'Graphic Designer', value: 10, count: 4, color: '#8B5CF6', key: 'gd' },
+];
+
+const staticPositionChartData = [
+  { name: '1', se: 20, da: 15, cs: 10, gd: 5 },
+  { name: '5', se: 40, da: 35, cs: 25, gd: 20 },
+  { name: '9', se: 30, da: 50, cs: 35, gd: 15 },
+  { name: '13', se: 55, da: 40, cs: 20, gd: 35 },
+  { name: '17', se: 45, da: 65, cs: 40, gd: 10 },
+  { name: '21', se: 70, da: 45, cs: 50, gd: 30 },
+  { name: '25', se: 60, da: 30, cs: 45, gd: 25 },
+  { name: '29', se: 85, da: 60, cs: 25, gd: 45 },
+  { name: '31', se: 70, da: 75, cs: 40, gd: 30 },
 ];
 
 const mockTopSkillsData = [
@@ -393,9 +405,10 @@ export default function EmployerOverview({ profile, stats, setActiveTab }) {
       {/* JOB POSITION & SKILLS BREAKDOWN SECTION */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6 mt-4 sm:mt-6">
         
-        {/* 1. Percentage of Applicants by Position (Light Green Bubble) */}
+        {/* 1. Percentage of Applicants by Position (Static Chart Style) */}
         <div className={`p-4 sm:p-8 rounded-xl sm:rounded-2xl border shadow-sm flex flex-col h-auto ${isDark ? 'bg-black border-white/20' : 'bg-[#10B981]/5 border-[#03045E]/10'}`}>
-          <div className="flex items-center justify-between gap-2 sm:gap-2.5 mb-1 w-full">
+          
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 w-full">
             <div className="flex items-center gap-2 sm:gap-2.5">
               <div className={`w-7 h-7 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl flex items-center justify-center shadow-sm ${isDark ? 'bg-[#10B981] text-white' : 'bg-[#10B981] text-white'}`}>
                 <svg className="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
@@ -404,48 +417,75 @@ export default function EmployerOverview({ profile, stats, setActiveTab }) {
               </div>
               <h3 className={`text-base sm:text-lg font-extrabold ${isDark ? 'text-white' : 'text-[#03045E]'}`}>Applicants by Position</h3>
             </div>
-            <span className={`text-[10px] sm:text-xs font-bold ${isDark ? 'text-white bg-black border-white/20' : 'text-[#03045E] bg-white border-[#03045E]/20'} px-2 sm:px-3 py-0.5 sm:py-1 rounded-full border whitespace-nowrap`}>Overall</span>
-          </div>
-          <p className={`text-[10px] sm:text-sm font-semibold ${isDark ? 'text-gray-300' : 'text-[#03045E]/80'} mb-6`}>Percentage of applications received per job posting.</p>
-          
-          {(() => {
-            const positionData = stats?.jobPositionData || mockJobPositionData;
-            return (
-              <div className="flex flex-col gap-3 w-full justify-center flex-1">
-                {positionData.map((item, index) => (
-                  <div 
-                    key={index} 
-                    className={`flex items-center justify-between p-3 sm:p-4 rounded-xl border transition-all hover:scale-[1.01] ${isDark ? 'bg-zinc-900 border-white/20' : 'bg-white border-[#03045E]/10 shadow-sm'}`}
-                  >
-                    <div className="flex items-center gap-3">
-                      {/* Static Initial Avatar */}
-                      <div 
-                        className="w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center text-white font-black text-sm sm:text-lg shadow-sm shrink-0"
-                        style={{ backgroundColor: item.color || '#2C7FFF' }}
-                      >
-                        {item.name.charAt(0)}
-                      </div>
-                      <div>
-                        <h4 className={`text-sm sm:text-base font-bold ${isDark ? 'text-white' : 'text-[#03045E]'}`}>{item.name}</h4>
-                        <p className={`text-[10px] sm:text-xs font-semibold ${isDark ? 'text-gray-300' : 'text-[#03045E]/70'}`}>
-                          {item.count} applications
-                        </p>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <span 
-                        className={`text-xs sm:text-sm font-black px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-lg border ${
-                          isDark ? 'bg-black text-white border-white/20' : 'bg-[#f4f4f4] text-[#03045E] border-[#03045E]/20'
-                        }`}
-                      >
-                        {item.value}%
-                      </span>
-                    </div>
+            
+            <div className="flex flex-wrap items-center gap-4">
+              {/* Legend mapped from position data */}
+              <div className="flex flex-wrap gap-3">
+                {(stats?.jobPositionData || mockJobPositionData).map((item, idx) => (
+                  <div key={idx} className="flex items-center gap-1.5">
+                    <span className="w-2.5 h-2.5 rounded-sm" style={{ backgroundColor: item.color }}></span>
+                    <span className={`text-[10px] sm:text-xs font-semibold ${isDark ? 'text-gray-300' : 'text-[#03045E]/80'}`}>{item.name}</span>
                   </div>
                 ))}
               </div>
-            );
-          })()}
+              
+              {/* Static style dropdown button */}
+              <button className={`flex items-center gap-2 px-3 py-1.5 rounded-lg border text-xs font-bold transition-colors ${isDark ? 'bg-black border-white/20 text-white hover:bg-white/10' : 'bg-white border-[#03045E]/20 text-[#03045E] hover:bg-[#f4f4f4]'}`}>
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+                This Month
+                <svg className="w-3 h-3 ml-1" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <p className={`text-[10px] sm:text-sm font-semibold ${isDark ? 'text-gray-300' : 'text-[#03045E]/80'} mb-2`}>Trend of applications received per job posting.</p>
+          
+          <div className="flex-1 w-full min-h-[320px] mt-4">
+            <ResponsiveContainer width="100%" height="100%">
+              <AreaChart data={staticPositionChartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+                <defs>
+                  {(stats?.jobPositionData || mockJobPositionData).map((item, idx) => (
+                    <linearGradient key={idx} id={`color-${item.key}`} x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor={item.color} stopOpacity={0.3}/>
+                      <stop offset="95%" stopColor={item.color} stopOpacity={0}/>
+                    </linearGradient>
+                  ))}
+                </defs>
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={isDark ? '#ffffff' : '#03045E'} strokeOpacity={0.15} />
+                <XAxis 
+                  dataKey="name" 
+                  tick={{ fontSize: 10, fill: (isDark || isHighContrastOrDarkComfort) ? '#ffffff' : '#03045E', fontWeight: 'bold' }} 
+                  axisLine={false} 
+                  tickLine={false} 
+                  dy={10} 
+                />
+                <YAxis 
+                  tick={{ fontSize: 10, fill: (isDark || isHighContrastOrDarkComfort) ? '#ffffff' : '#03045E', fontWeight: 'bold' }} 
+                  axisLine={false} 
+                  tickLine={false} 
+                />
+                <Tooltip 
+                  contentStyle={{ borderRadius: '16px', border: isDark ? '2px solid #ffffff' : '1px solid #03045E10', boxShadow: '0 10px 30px rgba(3,4,94,0.1)', backgroundColor: isDark ? '#000000' : '#ffffff', color: isDark ? '#ffffff' : '#03045E', fontWeight: 'bold' }}
+                />
+                {(stats?.jobPositionData || mockJobPositionData).map((item, idx) => (
+                  <Area 
+                    key={idx}
+                    type="monotone" 
+                    dataKey={item.key} 
+                    stroke={item.color} 
+                    fillOpacity={1} 
+                    fill={`url(#color-${item.key})`} 
+                    strokeWidth={2.5} 
+                    activeDot={{ r: 6, fill: item.color, stroke: isDark ? '#000000' : '#ffffff', strokeWidth: 2 }}
+                  />
+                ))}
+              </AreaChart>
+            </ResponsiveContainer>
+          </div>
         </div>
 
         {/* 2. Top Applied Skills (Light Dark Blue Bubble) */}
