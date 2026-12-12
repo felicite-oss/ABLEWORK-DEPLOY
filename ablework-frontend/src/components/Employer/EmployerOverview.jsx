@@ -32,14 +32,15 @@ const mockJobPositionData = [
 
 const staticPositionChartData = [
   { name: '1', se: 20, da: 15, cs: 10, gd: 5 },
-  { name: '5', se: 40, da: 35, cs: 25, gd: 20 },
-  { name: '9', se: 30, da: 50, cs: 35, gd: 15 },
-  { name: '13', se: 55, da: 40, cs: 20, gd: 35 },
-  { name: '17', se: 45, da: 65, cs: 40, gd: 10 },
-  { name: '21', se: 70, da: 45, cs: 50, gd: 30 },
-  { name: '25', se: 60, da: 30, cs: 45, gd: 25 },
-  { name: '29', se: 85, da: 60, cs: 25, gd: 45 },
-  { name: '31', se: 70, da: 75, cs: 40, gd: 30 },
+  { name: '3', se: 40, da: 35, cs: 25, gd: 20 },
+  { name: '7', se: 30, da: 50, cs: 35, gd: 15 },
+  { name: '11', se: 55, da: 40, cs: 20, gd: 35 },
+  { name: '13', se: 45, da: 65, cs: 40, gd: 10 },
+  { name: '17', se: 70, da: 45, cs: 50, gd: 30 },
+  { name: '21', se: 60, da: 30, cs: 45, gd: 25 },
+  { name: '25', se: 85, da: 60, cs: 25, gd: 45 },
+  { name: '29', se: 70, da: 75, cs: 40, gd: 30 },
+  { name: '31', se: 90, da: 50, cs: 60, gd: 40 },
 ];
 
 const mockTopSkillsData = [
