@@ -551,7 +551,7 @@ export default function ApplicantDashboard() {
               </div>
             )}
             
-            <form onSubmit={handleSettingsAuth} className="flex flex-col gap-4">
+                      <form onSubmit={handleSettingsAuth} className="flex flex-col gap-4">
               <div className="relative">
                 <input
                   type={showAuthPassword ? "text" : "password"}
@@ -559,12 +559,14 @@ export default function ApplicantDashboard() {
                   onChange={(e) => setAuthPassword(e.target.value)}
                   placeholder="Enter your password"
                   required
-                  className={`w-full p-3 border-2 rounded-xl font-bold outline-none text-sm ${isContrast || isDarkMode ? 'bg-black border-white/30 text-white focus:border-white' : 'bg-[#f4f4f4] border-[#03045E]/20 text-[#03045E] focus:border-[#2C7FFF]'}`}
+                  /* Added native browser icon hiding classes below */
+                  className={`w-full p-3 border-2 rounded-xl font-bold outline-none text-sm [&::-ms-reveal]:hidden [&::-ms-clear]:hidden [&::-webkit-credentials-auto-fill-button]:hidden ${isContrast || isDarkMode ? 'bg-black border-white/30 text-white focus:border-white' : 'bg-[#f4f4f4] border-[#03045E]/20 text-[#03045E] focus:border-[#2C7FFF]'}`}
                 />
                 <button
                   type="button"
                   onClick={() => setShowAuthPassword(!showAuthPassword)}
-                  className={`absolute right-3 top-1/2 -translate-y-1/2 ${isContrast || isDarkMode ? 'text-white/50 hover:text-white' : 'text-[#03045E]/50 hover:text-[#2C7FFF]'}`}
+                  /* Changed text color to always be #2C7FFF */
+                  className={`absolute right-3 top-1/2 -translate-y-1/2 font-bold text-xs uppercase tracking-wider cursor-pointer transition-colors ${isContrast || isDarkMode ? 'text-[#2C7FFF] hover:text-white' : 'text-[#2C7FFF] hover:text-[#03045E]'}`}
                 >
                   {showAuthPassword ? 'Hide' : 'Show'}
                 </button>
@@ -767,7 +769,7 @@ export default function ApplicantDashboard() {
     {authError}
   </div>
 )}
-                      <form onSubmit={handleSettingsAuth} className="flex flex-col gap-4">
+                                           <form onSubmit={handleSettingsAuth} className="flex flex-col gap-4">
                         <div className="relative">
                           <input
                             type={showAuthPassword ? "text" : "password"}
@@ -775,12 +777,14 @@ export default function ApplicantDashboard() {
                             onChange={(e) => setAuthPassword(e.target.value)}
                             placeholder="Enter your password"
                             required
-                            className={`w-full p-3 border-2 rounded-xl font-bold outline-none transition text-sm ${isContrast || isDarkMode ? 'bg-black border-white/30 text-white focus:border-white' : 'bg-[#f4f4f4] border-[#03045E]/20 text-[#03045E] focus:border-[#2C7FFF]'}`}
+                            /* Added native browser icon hiding classes below */
+                            className={`w-full p-3 border-2 rounded-xl font-bold outline-none transition text-sm [&::-ms-reveal]:hidden [&::-ms-clear]:hidden [&::-webkit-credentials-auto-fill-button]:hidden ${isContrast || isDarkMode ? 'bg-black border-white/30 text-white focus:border-white' : 'bg-[#f4f4f4] border-[#03045E]/20 text-[#03045E] focus:border-[#2C7FFF]'}`}
                           />
                           <button
                             type="button"
                             onClick={() => setShowAuthPassword(!showAuthPassword)}
-                            className={`absolute right-3 top-1/2 -translate-y-1/2 ${isContrast || isDarkMode ? 'text-white/50 hover:text-white' : 'text-[#03045E]/50 hover:text-[#2C7FFF]'}`}
+                            /* Changed text color to always be #2C7FFF */
+                            className={`absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer transition-colors ${isContrast || isDarkMode ? 'text-[#2C7FFF] hover:text-white' : 'text-[#2C7FFF] hover:text-[#03045E]'}`}
                           >
                             {showAuthPassword ? (
                               <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path strokeLinecap="round" strokeLinejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
