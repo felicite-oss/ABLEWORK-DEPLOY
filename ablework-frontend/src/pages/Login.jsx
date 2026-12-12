@@ -477,7 +477,7 @@ const handleLogin = async (e) => {
             />
           </div>
 
-          <div className="flex flex-col gap-1.5 sm:gap-2">
+                   <div className="flex flex-col gap-1.5 sm:gap-2">
             <label
               id="password-label"
               tabIndex="0"
@@ -500,7 +500,8 @@ const handleLogin = async (e) => {
                 onFocus={(e) => e.target.removeAttribute('readOnly')}
                 aria-label="Enter your password"
                 title="Enter your password"
-                className={`${inputSize} w-full pr-10 sm:pr-12 ${isContrast ? 'border-2 border-blue-400 bg-black text-white focus:border-blue-300' : 'border-2 border-[#03045E]/30 bg-white text-[#03045E] focus:border-[#2C7FFF]'} rounded-lg sm:rounded-xl focus:outline-none shadow-sm transition`}
+                /* Added [&::-ms-reveal]:hidden and [&::-ms-clear]:hidden to remove the native black eye */
+                className={`${inputSize} w-full pr-10 sm:pr-12 [&::-ms-reveal]:hidden [&::-ms-clear]:hidden [&::-webkit-credentials-auto-fill-button]:hidden ${isContrast ? 'border-2 border-blue-400 bg-black text-white focus:border-blue-300' : 'border-2 border-[#03045E]/30 bg-white text-[#03045E] focus:border-[#2C7FFF]'} rounded-lg sm:rounded-xl focus:outline-none shadow-sm transition`}
                 placeholder="Enter your password"
                 required
               />
@@ -509,7 +510,14 @@ const handleLogin = async (e) => {
                 aria-label="Show password"
                 title="Show password"
                 onClick={() => setShowPassword(!showPassword)}
-                className={`absolute right-3 sm:right-4 top-1/2 -translate-y-1/2 transition cursor-pointer ${isAccessibilityMode ? '!text-white hover:!text-white' : (isContrast ? 'text-white/60 hover:text-white' : 'text-[#03045E]/50 hover:text-[#2C7FFF]')}`}
+                /* Changed text color to always be #2C7FFF as requested */
+                className={`absolute right-3 sm:right-4 top-1/2 -translate-y-1/2 transition cursor-pointer ${
+                  isAccessibilityMode 
+                    ? '!text-white hover:!text-white' 
+                    : isContrast 
+                      ? 'text-[#2C7FFF] hover:text-white' 
+                      : 'text-[#2C7FFF] hover:text-[#03045E]'
+                }`}
               >
                 {showPassword ? (
                   <svg aria-hidden="true" className={`w-4 h-4 sm:w-5 sm:h-5 ${isAccessibilityMode ? '!text-white !stroke-white' : ''}`} fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
