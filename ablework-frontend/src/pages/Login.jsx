@@ -496,7 +496,7 @@ const handleLogin = async (e) => {
             />
           </div>
 
-          <div className="flex flex-col gap-1.5 sm:gap-2">
+                   <div className="flex flex-col gap-1.5 sm:gap-2">
             <label
               id="password-label"
               tabIndex="0"

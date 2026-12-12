@@ -493,7 +493,7 @@ className={`w-full ${inputSize} text-center tracking-[0.4em] sm:tracking-[0.6em]
 />
               </div>
 
-              <div className="flex flex-col gap-1.5 sm:gap-2">
+                         <div className="flex flex-col gap-1.5 sm:gap-2">
               <label 
   htmlFor="fpNewPass" 
   title="New Password" 
@@ -524,13 +524,15 @@ className={`w-full ${inputSize} text-center tracking-[0.4em] sm:tracking-[0.6em]
     color: (isContrast || isDarkMode) ? '#ffffff' : 'var(--color-text)',
     caretColor: (isContrast || isDarkMode) ? '#ffffff' : 'var(--color-text)'
   }}
- className={`w-full ${inputSize} pl-10 sm:pl-12 pr-10 sm:pr-12 ${(isContrast || isDarkMode) ? 'border-2 border-blue-400 bg-zinc-800 focus:border-blue-300' : 'border-2 border-[#03045E]/20 bg-white focus:border-[#2C7FFF]'} rounded-lg sm:rounded-xl focus:outline-none shadow-sm transition`}
+ /* Added native browser icon hiding classes below */
+ className={`w-full ${inputSize} pl-10 sm:pl-12 pr-10 sm:pr-12 [&::-ms-reveal]:hidden [&::-ms-clear]:hidden [&::-webkit-credentials-auto-fill-button]:hidden ${(isContrast || isDarkMode) ? 'border-2 border-blue-400 bg-zinc-800 focus:border-blue-300' : 'border-2 border-[#03045E]/20 bg-white focus:border-[#2C7FFF]'} rounded-lg sm:rounded-xl focus:outline-none shadow-sm transition`}
 />
                   <button
                     type="button"
                     title="Show password"
                     onClick={() => setShowPassword(!showPassword)}
-                    className={`absolute right-3 sm:right-4 top-1/2 -translate-y-1/2 transition cursor-pointer ${isAccessibilityMode ? 'text-white hover:text-white' : (isContrast || isDarkMode) ? 'text-white/60 hover:text-white' : 'text-[#03045E]/50 hover:text-[#2C7FFF]'}`}
+                    /* Changed the last text color to always be #2C7FFF */
+                    className={`absolute right-3 sm:right-4 top-1/2 -translate-y-1/2 transition cursor-pointer ${isAccessibilityMode ? 'text-white hover:text-white' : (isContrast || isDarkMode) ? 'text-white/60 hover:text-white' : 'text-[#2C7FFF] hover:text-[#03045E]'}`}
                   >
                     {showPassword ? (
                       <svg className={`w-4 h-4 sm:w-5 sm:h-5 ${isAccessibilityMode ? '!text-white !stroke-white' : ''}`} fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
@@ -577,13 +579,15 @@ className={`w-full ${inputSize} text-center tracking-[0.4em] sm:tracking-[0.6em]
     color: (isContrast || isDarkMode) ? '#ffffff' : 'var(--color-text)',
     caretColor: (isContrast || isDarkMode) ? '#ffffff' : 'var(--color-text)'
   }}
-  className={`w-full ${inputSize} pl-10 sm:pl-12 pr-10 sm:pr-12 ${(isContrast || isDarkMode) ? 'border-2 border-blue-400 bg-zinc-800 placeholder:text-gray-400 focus:border-blue-300' : 'border-2 border-[#03045E]/20 bg-white placeholder:text-gray-400 focus:border-[#2C7FFF]'} rounded-lg sm:rounded-xl focus:outline-none shadow-sm transition`}
+  /* Added native browser icon hiding classes below */
+  className={`w-full ${inputSize} pl-10 sm:pl-12 pr-10 sm:pr-12 [&::-ms-reveal]:hidden [&::-ms-clear]:hidden [&::-webkit-credentials-auto-fill-button]:hidden ${(isContrast || isDarkMode) ? 'border-2 border-blue-400 bg-zinc-800 placeholder:text-gray-400 focus:border-blue-300' : 'border-2 border-[#03045E]/20 bg-white placeholder:text-gray-400 focus:border-[#2C7FFF]'} rounded-lg sm:rounded-xl focus:outline-none shadow-sm transition`}
 />
                   <button
                     type="button"
                     title="Show confirm password"
                     onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                    className={`absolute right-3 sm:right-4 top-1/2 -translate-y-1/2 transition cursor-pointer ${isAccessibilityMode ? 'text-white hover:text-white' : (isContrast || isDarkMode) ? 'text-white/60 hover:text-white' : 'text-[#03045E]/50 hover:text-[#2C7FFF]'}`}
+                    /* Changed the last text color to always be #2C7FFF */
+                    className={`absolute right-3 sm:right-4 top-1/2 -translate-y-1/2 transition cursor-pointer ${isAccessibilityMode ? 'text-white hover:text-white' : (isContrast || isDarkMode) ? 'text-white/60 hover:text-white' : 'text-[#2C7FFF] hover:text-[#03045E]'}`}
                   >
                     {showConfirmPassword ? (
                       <svg className={`w-4 h-4 sm:w-5 sm:h-5 ${isAccessibilityMode ? '!text-white !stroke-white' : ''}`} fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
