@@ -38,6 +38,15 @@ const mockTopSkillsData = [
   { name: 'Communication', count: 8, color: '#EC4899' },
 ];
 
+// Added mock data for the new table
+const mockApplicantData = [
+  { id: 1, name: 'Jane Doe', date: '27 Mar 2024', status: 'Pending', position: 'Software Engineer' },
+  { id: 2, name: 'John Smith', date: '26 Mar 2024', status: 'Rejected', position: 'Data Analyst' },
+  { id: 3, name: 'Alice Johnson', date: '25 Mar 2024', status: 'Shortlisted', position: 'Customer Support' },
+  { id: 4, name: 'Bob Williams', date: '24 Mar 2024', status: 'Shortlisted', position: 'Graphic Designer' },
+  { id: 5, name: 'Charlie Brown', date: '23 Mar 2024', status: 'Pending', position: 'Software Engineer' },
+];
+
 const getLogoUrl = (logoPath) => {
   if (!logoPath) return '';
   const cleanPath = String(logoPath).trim();
@@ -492,6 +501,50 @@ export default function EmployerOverview({ profile, stats, setActiveTab }) {
 
       </div>
 
+      {/* RECENT APPLICANTS TABLE SECTION - ADDED AT THE BOTTOM */}
+      <div className={`mt-4 sm:mt-6 p-4 sm:p-8 rounded-xl sm:rounded-2xl border shadow-sm flex flex-col h-auto ${isDark ? 'bg-black border-white/20' : 'bg-white border-[#03045E]/10'}`}>
+        <div className="flex items-center justify-between mb-4">
+          <h3 className={`text-base sm:text-lg font-extrabold ${isDark ? 'text-white' : 'text-[#03045E]'}`}>Recent Applications</h3>
+          <button 
+            onClick={() => setActiveTab && setActiveTab('applications')}
+            className={`text-xs sm:text-sm font-bold flex items-center gap-1 hover:underline cursor-pointer ${isDark ? 'text-[#2C7FFF]' : 'text-[#2C7FFF]'}`}
+          >
+            View All <span aria-hidden="true">&rsaquo;</span>
+          </button>
+        </div>
+        
+        <div className="overflow-x-auto w-full">
+          <table className="w-full text-left border-collapse min-w-[600px]">
+            <thead>
+              <tr className={`border-b ${isDark ? 'border-white/20 bg-zinc-900/50' : 'border-[#03045E]/10 bg-[#f4f4f4]/50'}`}>
+                <th className={`py-3 px-4 text-xs font-bold uppercase tracking-wider rounded-tl-lg ${isDark ? 'text-gray-300' : 'text-[#03045E]/70'}`}>Applicant Name</th>
+                <th className={`py-3 px-4 text-xs font-bold uppercase tracking-wider ${isDark ? 'text-gray-300' : 'text-[#03045E]/70'}`}>Date Applied</th>
+                <th className={`py-3 px-4 text-xs font-bold uppercase tracking-wider ${isDark ? 'text-gray-300' : 'text-[#03045E]/70'}`}>Position</th>
+                <th className={`py-3 px-4 text-xs font-bold uppercase tracking-wider rounded-tr-lg ${isDark ? 'text-gray-300' : 'text-[#03045E]/70'}`}>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {mockApplicantData.map((applicant, index) => (
+                <tr key={index} className={`border-b last:border-0 ${isDark ? 'border-white/10 hover:bg-white/5' : 'border-[#03045E]/5 hover:bg-[#f4f4f4]'} transition-colors`}>
+                  <td className={`py-3.5 px-4 text-sm font-bold ${isDark ? 'text-white' : 'text-[#03045E]'}`}>{applicant.name}</td>
+                  <td className={`py-3.5 px-4 text-sm font-semibold ${isDark ? 'text-gray-300' : 'text-[#03045E]/80'}`}>{applicant.date}</td>
+                  <td className={`py-3.5 px-4 text-sm font-semibold ${isDark ? 'text-gray-300' : 'text-[#03045E]/80'}`}>{applicant.position}</td>
+                  <td className="py-3.5 px-4">
+                    <span className={`inline-block px-3 py-1 rounded-full text-xs font-bold ${
+                      applicant.status === 'Pending' ? (isDark ? 'bg-orange-500/20 text-orange-400' : 'bg-orange-100 text-orange-600') :
+                      applicant.status === 'Rejected' ? (isDark ? 'bg-red-500/20 text-red-400' : 'bg-red-100 text-red-600') :
+                      (isDark ? 'bg-green-500/20 text-green-400' : 'bg-green-100 text-green-600')
+                    }`}>
+                      {applicant.status}
+                    </span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
       {analyticsExpanded && (
         <div className="fixed inset-0 z-[9999] bg-[#f4f4f4]">
           <div className={`w-full h-full p-4 sm:p-8 ${isDark ? 'bg-black' : 'bg-[#f4f4f4]'} flex flex-col`}>
@@ -596,7 +649,7 @@ export function AccessibilityToolbar() {
               <button
                 onClick={() => handleFontSizeChange('xlarge')}
                 className={`py-1.5 px-1 text-sm font-bold rounded-lg border cursor-pointer flex items-center justify-center whitespace-nowrap ${
-                  fontSize === 'xlarge' ? 'bg-[#2C7FFF] text-white border-transparent' : 'bg-[#f4f4f4] text-[#03045E] border-[#03045E]/10'
+                  fontSize === 'xlarge' ? 'bg-[#2C7FFF] text-white border-transparent' : 'bg-[#f4f4f4] text-[#03045E] border-[#03045E]/20'
                 }`}
                 aria-label="Extra Large Font Size"
               >
