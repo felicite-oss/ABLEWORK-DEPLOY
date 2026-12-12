@@ -15,7 +15,7 @@ const mockChartData = [
 ];
 
 const mockDisabilityData = [
-  { name: 'Motor & Neuromuscular', value: 30, color: '#8B5CF6' }, // Purple (like image map)
+  { name: 'Motor & Neuromuscular', value: 30, color: '#8B5CF6' }, // Purple
   { name: 'Vision Impairments', value: 25, color: '#10B981' },     // Green
   { name: 'Hearing & Speech', value: 20, color: '#F59E0B' },       // Yellow/Orange
   { name: 'Amputation', value: 10, color: '#2C7FFF' },             // Blue
