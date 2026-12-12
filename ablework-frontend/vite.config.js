@@ -10,6 +10,10 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       includeAssets: ['logo192.png', 'logo512.png'],
+      // Added workbox configuration below to fix the build error
+      workbox: {
+        maximumFileSizeToCacheInBytes: 5 * 1024 * 1024 // 5 MB limit
+      },
       manifest: {
         name: 'AbleWork: PWD Employment',
         short_name: 'AbleWork',
