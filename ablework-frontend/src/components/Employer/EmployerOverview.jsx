@@ -23,6 +23,23 @@ const mockDisabilityData = [
   { name: 'Deafblindness', value: 5, color: '#6B7280' }, 
 ];
 
+// 👇 ADD THESE TWO NEW ARRAYS 👇
+const mockJobPositionData = [
+  { name: 'Software Engineer', value: 45, count: 18, color: '#2C7FFF' },
+  { name: 'Data Analyst', value: 30, count: 12, color: '#10B981' },
+  { name: 'Customer Support', value: 15, count: 6, color: '#F59E0B' },
+  { name: 'Graphic Designer', value: 10, count: 4, color: '#8B5CF6' },
+];
+
+const mockTopSkillsData = [
+  { name: 'React / Frontend', count: 25, color: '#2C7FFF' },
+  { name: 'Customer Service', count: 18, color: '#10B981' },
+  { name: 'Data Entry', count: 14, color: '#F59E0B' },
+  { name: 'Python / Backend', count: 10, color: '#8B5CF6' },
+  { name: 'Communication', count: 8, color: '#EC4899' },
+];
+// 👆 -------------------------- 👆
+
 const getLogoUrl = (logoPath) => {
   if (!logoPath) return '';
   
@@ -382,7 +399,7 @@ export default function EmployerOverview({ profile, stats, setActiveTab }) {
                   </div>
                 </div>
 
-                            </div>
+                                  </div>
 
             </div>
             </>
@@ -391,6 +408,110 @@ export default function EmployerOverview({ profile, stats, setActiveTab }) {
 
      
       </div>
+      
+      {/* 👇 PASTE THE NEW CODE HERE 👇 */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6 mt-4 sm:mt-6">
+        
+        {/* 1. Percentage of Applicants by Position */}
+        <div className={`p-4 sm:p-8 rounded-xl sm:rounded-2xl ${isDark ? 'bg-black border-white' : 'bg-[#f4f4f4] border-[#03045E]/20'} shadow-[0_10px_30px_rgba(3,4,94,0.06)] border flex flex-col h-auto`}>
+          <div className="flex items-center justify-between gap-2 sm:gap-2.5 mb-1 w-full">
+            <div className="flex items-center gap-2 sm:gap-2.5">
+              <div className="w-7 h-7 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl flex items-center justify-center shadow-sm" style={{ backgroundColor: 'color-mix(in srgb, var(--color-primary, #2C7FFF) 15%, transparent)', border: '1px solid color-mix(in srgb, var(--color-primary, #2C7FFF) 30%, transparent)', color: 'var(--color-primary, #2C7FFF)' }}>
+                <svg className="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                </svg>
+              </div>
+              <h3 className={`text-base sm:text-lg font-extrabold ${isDark ? 'text-white' : 'text-[#03045E]'}`}>Applicants by Position</h3>
+            </div>
+            <span className={`text-[10px] sm:text-xs font-bold ${isDark ? 'text-white bg-black border-white' : 'text-[#03045E] bg-[#f4f4f4] border-[#03045E]/20'} px-2 sm:px-3 py-0.5 sm:py-1 rounded-full border whitespace-nowrap`}>Overall</span>
+          </div>
+          <p className={`text-[10px] sm:text-sm font-semibold ${isDark ? 'text-gray-300' : 'text-[#03045E]/80'} mb-6`}>Percentage of applications received per job posting.</p>
+          
+          {(() => {
+            const positionData = stats?.jobPositionData || mockJobPositionData;
+            return (
+              <div className="flex flex-col gap-5 w-full justify-center flex-1">
+                {positionData.map((item, index) => (
+                  <div key={index} className="w-full">
+                    <div className="flex justify-between items-center mb-1.5">
+                      <div className="flex items-center gap-2">
+                        <span className="w-3 h-3 rounded-full shadow-sm" style={{ backgroundColor: item.color }}></span>
+                        <span className={`text-sm font-bold ${isDark ? 'text-white' : 'text-[#03045E]'}`}>{item.name}</span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <span className={`text-xs font-bold ${isDark ? 'text-gray-300' : 'text-[#03045E]/70'}`}>({item.count} apps)</span>
+                        <span className={`text-sm font-black ${isDark ? 'text-white' : 'text-[#03045E]'}`}>{item.value}%</span>
+                      </div>
+                    </div>
+                    <div className={`w-full h-2.5 rounded-full overflow-hidden ${isDark ? 'bg-zinc-800' : 'bg-gray-200'}`}>
+                      <div 
+                        className="h-full rounded-full transition-all duration-1000 ease-out"
+                        style={{ width: `${item.value}%`, backgroundColor: item.color }}
+                      ></div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            );
+          })()}
+        </div>
+
+        {/* 2. Top Applied Skills */}
+        <div className={`p-4 sm:p-8 rounded-xl sm:rounded-2xl ${isDark ? 'bg-black border-white' : 'bg-[#f4f4f4] border-[#03045E]/20'} shadow-[0_10px_30px_rgba(3,4,94,0.06)] border flex flex-col h-auto`}>
+          <div className="flex items-center justify-between gap-2 sm:gap-2.5 mb-1 w-full">
+            <div className="flex items-center gap-2 sm:gap-2.5">
+              <div className="w-7 h-7 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl flex items-center justify-center shadow-sm" style={{ backgroundColor: 'color-mix(in srgb, var(--color-primary, #2C7FFF) 15%, transparent)', border: '1px solid color-mix(in srgb, var(--color-primary, #2C7FFF) 30%, transparent)', color: 'var(--color-primary, #2C7FFF)' }}>
+                <svg className="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+                </svg>
+              </div>
+              <h3 className={`text-base sm:text-lg font-extrabold ${isDark ? 'text-white' : 'text-[#03045E]'}`}>Top Applied Skills</h3>
+            </div>
+            <span className={`text-[10px] sm:text-xs font-bold ${isDark ? 'text-white bg-black border-white' : 'text-[#03045E] bg-[#f4f4f4] border-[#03045E]/20'} px-2 sm:px-3 py-0.5 sm:py-1 rounded-full border whitespace-nowrap`}>Most Common</span>
+          </div>
+          <p className={`text-[10px] sm:text-sm font-semibold ${isDark ? 'text-gray-300' : 'text-[#03045E]/80'} mb-6`}>The most common skills found across all job applications.</p>
+          
+          {(() => {
+            const skillsData = stats?.topSkillsData || mockTopSkillsData;
+            return (
+              <div className="flex flex-col gap-4 w-full justify-center flex-1">
+                {skillsData.map((skill, index) => (
+                  <div key={index} className={`flex items-center justify-between p-3 rounded-xl border-2 ${isDark ? 'bg-zinc-900 border-[#2C7FFF]/30' : 'bg-white border-[#03045E]/10'}`}>
+                    <div className="flex items-center gap-3">
+                      <div className={`w-8 h-8 rounded-full flex items-center justify-center font-black text-sm ${isDark ? 'bg-[#2C7FFF]/20 text-[#2C7FFF]' : 'bg-[#03045E]/10 text-[#03045E]'}`}>
+                        #{index + 1}
+                      </div>
+                      <span className={`text-sm font-bold ${isDark ? 'text-white' : 'text-[#03045E]'}`}>{skill.name}</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className={`text-xs font-black px-2.5 py-1 rounded-md ${isDark ? 'bg-black text-white border border-white/20' : 'bg-[#f4f4f4] text-[#03045E] border border-[#03045E]/20'}`}>
+                        {skill.count} applicants
+                      </span>
+                    </div>
+                  </div>
+                ))}
+                
+                {/* Insight Box for Skills */}
+                <div className={`mt-2 p-4 rounded-xl border-2 flex items-start gap-3 ${isDark ? 'bg-zinc-900 border-[#2C7FFF]/40' : 'bg-[#f4f4f4] border-[#03045E]'}`}>
+                  <div className={`p-2 rounded-lg shrink-0 ${isDark ? 'bg-[#2C7FFF]' : 'bg-[#03045E]'}`}>
+                    <svg className="w-5 h-5" fill="none" stroke={isDark ? '#000000' : '#FFFFFF'} strokeWidth="2.5" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                  </div>
+                  <div>
+                    <h4 className={`text-sm font-black ${isDark ? 'text-white' : 'text-[#03045E]'}`}>Talent Insight</h4>
+                    <p className={`text-xs font-semibold mt-1 leading-relaxed ${isDark ? 'text-white/90' : 'text-[#03045E]'}`}>
+                      The most in-demand skill among your applicants is <span className={`font-bold underline decoration-2 underline-offset-2 ${isDark ? 'text-white decoration-[#2C7FFF]' : 'text-[#03045E] decoration-[#03045E]'}`}>{skillsData[0]?.name}</span>. Consider highlighting this in your next job post!
+                    </p>
+                  </div>
+                </div>
+              </div>
+            );
+          })()}
+        </div>
+
+      </div>
+      {/* 👆 END OF NEW CODE 👆 */}
 
       {analyticsExpanded && (
         <div className="fixed inset-0 z-[9999] bg-white">
