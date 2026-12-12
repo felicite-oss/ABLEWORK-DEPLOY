@@ -115,18 +115,31 @@ const handleLogin = async (e) => {
 
         const data = await response.json();
 
+      const isSuperadminHost = () => {
+        if (typeof window === 'undefined') return false;
+        const host = (window.location.hostname || '').toLowerCase();
+        const prefix = (import.meta.env?.VITE_SUPERADMIN_SUBDOMAIN || 'superadmin.').toLowerCase();
+        return host.startsWith(prefix);
+      };
+
       if (response.ok) {
-          localStorage.setItem('user', JSON.stringify(data.user));
+        if (data.user?.role === 'superadmin' && !isSuperadminHost()) {
+          localStorage.removeItem('user');
+          setErrorMessage('Superadmin is subdomain-only. Please open the superadmin subdomain.');
+          setIsLoading(false);
+          return;
+        }
 
-          if (data.user.role === 'admin') setLoginRole('Admin');
-          else if (data.user.role === 'employer') setLoginRole('Employer');
-          else setLoginRole('Applicant');
+        localStorage.setItem('user', JSON.stringify(data.user));
+        if (data.user.role === 'admin') setLoginRole('Admin');
+        else if (data.user.role === 'employer') setLoginRole('Employer');
+        else setLoginRole('Applicant');
 
-          setTimeout(() => {
-            if (data.user.role === 'admin') navigate('/admin/dashboard');
-            else if (data.user.role === 'employer') navigate('/employer-dashboard');
-            else navigate('/applicant-dashboard');
-          }, 2000);
+        setTimeout(() => {
+          if (data.user.role === 'admin') navigate('/admin/dashboard');
+          else if (data.user.role === 'employer') navigate('/employer-dashboard');
+          else navigate('/applicant-dashboard');
+        }, 2000);
         } else {
           setErrorMessage(data.error || 'Invalid verification code.');
           setIsLoading(false);
@@ -152,18 +165,24 @@ const handleLogin = async (e) => {
           setErrorMessage('');
           setIsLoading(false);
         } else if (data.user) {
+          if (data.user.role === 'superadmin' && !isSuperadminHost()) {
+            localStorage.removeItem('user');
+            setErrorMessage('Superadmin is subdomain-only. Please open the superadmin subdomain.');
+            setIsLoading(false);
+            return;
+          }
+
           // Success for Admin! Bypass OTP and login directly.
           localStorage.setItem('user', JSON.stringify(data.user));
-          
-          if (data.user.role === 'admin') setLoginRole('Admin');
-          else if (data.user.role === 'employer') setLoginRole('Employer');
-          else setLoginRole('Applicant');
-          
-          setTimeout(() => {
-            if (data.user.role === 'admin') navigate('/admin/dashboard');
-            else if (data.user.role === 'employer') navigate('/employer-dashboard');
-            else navigate('/applicant-dashboard');
-          }, 2000);
+        if (data.user.role === 'admin') setLoginRole('Admin');
+        else if (data.user.role === 'employer') setLoginRole('Employer');
+        else setLoginRole('Applicant');
+
+        setTimeout(() => {
+          if (data.user.role === 'admin') navigate('/admin/dashboard');
+          else if (data.user.role === 'employer') navigate('/employer-dashboard');
+          else navigate('/applicant-dashboard');
+        }, 2000);
         }
       } else {
         setErrorMessage(data.error || 'Login failed. Please try again.');
@@ -477,7 +496,7 @@ const handleLogin = async (e) => {
             />
           </div>
 
-                   <div className="flex flex-col gap-1.5 sm:gap-2">
+          <div className="flex flex-col gap-1.5 sm:gap-2">
             <label
               id="password-label"
               tabIndex="0"
