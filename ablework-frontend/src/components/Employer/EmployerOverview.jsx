@@ -80,7 +80,7 @@ export default function EmployerOverview({ profile, stats, setActiveTab }) {
     <>
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 sm:gap-0 mb-1">
         <div className="flex items-center gap-2 sm:gap-2.5">
-          <div className="w-7 h-7 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl flex items-center justify-center shadow-sm bg-[#2C7FFF]/15 border border-[#2C7FFF]/30 text-[#2C7FFF]">
+          <div className={`w-7 h-7 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl flex items-center justify-center shadow-sm ${isDark ? 'bg-white/10 text-white' : 'bg-[#2C7FFF]/15 text-[#2C7FFF]'}`}>
             <svg className="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
             </svg>
@@ -88,15 +88,15 @@ export default function EmployerOverview({ profile, stats, setActiveTab }) {
           <h3 className={`text-base sm:text-lg font-extrabold ${isDark ? 'text-white' : 'text-[#03045E]'}`}>Application Trends</h3>
         </div>
         <div className="flex items-center gap-2">
-          <span className={`text-[10px] sm:text-xs font-bold ${isDark ? 'text-white bg-black border-white' : 'text-[#03045E] bg-[#f4f4f4] border-[#2C7FFF]'} px-2 sm:px-3 py-0.5 sm:py-1 rounded-full border`}>Weekly Report</span>
+          <span className={`text-[10px] sm:text-xs font-bold ${isDark ? 'text-white bg-black border-white' : 'text-[#03045E] bg-white border-[#2C7FFF]/30'} px-2 sm:px-3 py-0.5 sm:py-1 rounded-full border`}>Weekly Report</span>
           <button
             type="button"
             onClick={() => setAnalyticsExpanded(prev => !prev)}
             aria-label={analyticsExpanded ? 'Exit fullscreen analytics' : 'Expand analytics to fullscreen'}
             title={analyticsExpanded ? 'Exit fullscreen' : 'Expand analytics'}
-            className="relative flex items-center gap-2 pl-2.5 pr-3.5 py-2 rounded-full bg-white/95 backdrop-blur-md shadow-[0_4px_20px_rgba(3,4,94,0.15)] border-2 border-[#2C7FFF]/30 cursor-pointer"
+            className={`relative flex items-center gap-2 pl-2.5 pr-3.5 py-2 rounded-full backdrop-blur-md shadow-sm border cursor-pointer transition-colors ${isDark ? 'bg-black border-white text-white' : 'bg-white border-[#2C7FFF]/30 hover:bg-[#f4f4f4]'}`}
           >
-            <span className="w-6 h-6 sm:w-7 sm:h-7 rounded-md sm:rounded-lg bg-[#2C7FFF]/10 border border-[#2C7FFF]/30 flex items-center justify-center text-[#2C7FFF] shrink-0">
+            <span className={`w-6 h-6 sm:w-7 sm:h-7 rounded-md sm:rounded-lg flex items-center justify-center shrink-0 ${isDark ? 'bg-white/20 text-white' : 'bg-[#2C7FFF]/10 text-[#2C7FFF]'}`}>
               {analyticsExpanded ? (
                 <svg className="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -107,7 +107,7 @@ export default function EmployerOverview({ profile, stats, setActiveTab }) {
                 </svg>
               )}
             </span>
-            <span className="text-[10px] sm:text-[11px] font-black uppercase tracking-widest text-[#03045E] whitespace-nowrap">
+            <span className={`text-[10px] sm:text-[11px] font-black uppercase tracking-widest whitespace-nowrap ${isDark ? 'text-white' : 'text-[#03045E]'}`}>
               {analyticsExpanded ? 'Exit' : 'Expand'}
             </span>
           </button>
@@ -149,10 +149,10 @@ export default function EmployerOverview({ profile, stats, setActiveTab }) {
   );
 
   return (
-    <div className="animate-fadeIn max-w-9xl mx-auto pb-6 sm:pb-10 px-1 sm:px-0">
+    <div className={`animate-fadeIn max-w-9xl mx-auto pb-6 sm:pb-10 px-1 sm:px-0 ${isDark ? 'bg-black' : 'bg-[#f4f4f4]'}`}>
       
       {/* HEADER BANNER */}
-      <div className={`flex flex-col md:flex-row justify-between items-start md:items-center gap-3 sm:gap-4 mb-6 sm:mb-8 ${isDark ? 'bg-black border-white' : 'bg-[#f4f4f4] border-[#2C7FFF]'} backdrop-blur-md p-4 sm:p-6 rounded-2xl shadow-[0_10px_30px_rgba(3,4,94,0.06)] border-2`}>
+      <div className={`flex flex-col md:flex-row justify-between items-start md:items-center gap-3 sm:gap-4 mb-6 sm:mb-8 p-4 sm:p-6 rounded-2xl shadow-sm border-2 ${isDark ? 'bg-black border-[#2C7FFF]' : 'bg-gradient-to-r from-[#f4f4f4] to-[#2C7FFF]/10 border-[#2C7FFF]/30'}`}>
         <div>
           <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 mb-1 sm:mb-1.5">
             <span className={`text-[10px] sm:text-xs font-extrabold px-2 sm:px-3 py-0.5 sm:py-1 rounded-full uppercase tracking-wider border ${isDark ? 'bg-white/10 text-white border-white/40' : 'bg-[#2C7FFF] text-white border-[#2C7FFF]'}`}>Employer Hub</span>
@@ -189,12 +189,12 @@ export default function EmployerOverview({ profile, stats, setActiveTab }) {
         
         <div className="lg:col-span-1 grid grid-cols-3 gap-2 sm:gap-4 lg:flex lg:flex-col lg:gap-6">
           
-          {/* ACTIVE POSTINGS CARD */}
+          {/* ACTIVE POSTINGS CARD (Light Blue Bubble) */}
           <button
             type="button"
             onClick={() => setActiveTab && setActiveTab('jobs')}
             aria-label={`Active Postings, ${stats.activeJobs}. Click to view your job listings.`}
-            className={`text-left relative overflow-hidden p-2 sm:p-6 rounded-xl sm:rounded-2xl ${isDark ? 'bg-black border-white' : 'bg-[#f4f4f4] border-[#2C7FFF]'} shadow-[0_10px_30px_rgba(3,4,94,0.06)] border-2 flex flex-col lg:flex-row items-center justify-between group transition-all duration-300 cursor-pointer`}
+            className={`text-left relative overflow-hidden p-2 sm:p-6 rounded-xl sm:rounded-2xl border-2 shadow-sm flex flex-col lg:flex-row items-center justify-between group transition-all duration-300 cursor-pointer ${isDark ? 'bg-black border-[#2C7FFF]' : 'bg-[#2C7FFF]/10 border-[#2C7FFF]/30 hover:border-[#2C7FFF]'}`}
           >
             <div className="absolute top-0 right-0 w-16 sm:w-32 h-16 sm:h-32 rounded-bl-full pointer-events-none group-hover:scale-110 transition-transform bg-[#2C7FFF]/10"></div>
             <div className="flex flex-col lg:flex-row items-center gap-1.5 sm:gap-4 relative z-10 w-full">
@@ -206,19 +206,19 @@ export default function EmployerOverview({ profile, stats, setActiveTab }) {
               <div className="text-center lg:text-left flex-1 min-w-0">
                 <div className="flex items-center justify-center lg:justify-start gap-1 sm:gap-1.5 mb-0.5 sm:mb-1">
                   <span className="w-1 h-1 sm:w-2 sm:h-2 rounded-full bg-[#2C7FFF]"></span>
-                  <p className={`text-[7px] sm:text-xs font-bold tracking-wider ${isDark ? 'text-gray-300' : 'text-[#03045E]/80'} uppercase leading-tight truncate`}>Active Postings</p>
+                  <p className={`text-[7px] sm:text-xs font-bold tracking-wider ${isDark ? 'text-gray-300' : 'text-[#03045E]'} uppercase leading-tight truncate`}>Active Postings</p>
                 </div>
                 <p className={`text-base sm:text-4xl font-black ${isDark ? 'text-white' : 'text-[#03045E]'} tracking-tight`}>{stats.activeJobs}</p>
               </div>
             </div>
           </button>
 
-          {/* PENDING REVIEW CARD */}
+          {/* PENDING REVIEW CARD (Light Green Bubble) */}
           <button
             type="button"
             onClick={() => setActiveTab && setActiveTab('applications')}
             aria-label={`Pending Review, ${stats.pendingApps}. Click to view applications.`}
-            className={`text-left relative overflow-hidden p-2 sm:p-6 rounded-xl sm:rounded-2xl ${isDark ? 'bg-black border-white' : 'bg-[#f4f4f4] border-[#10B981]'} shadow-[0_10px_30px_rgba(3,4,94,0.06)] border-2 flex flex-col lg:flex-row items-center justify-between group transition-all duration-300 cursor-pointer`}
+            className={`text-left relative overflow-hidden p-2 sm:p-6 rounded-xl sm:rounded-2xl border-2 shadow-sm flex flex-col lg:flex-row items-center justify-between group transition-all duration-300 cursor-pointer ${isDark ? 'bg-black border-[#10B981]' : 'bg-[#10B981]/10 border-[#10B981]/30 hover:border-[#10B981]'}`}
           >
             <div className="absolute top-0 right-0 w-16 sm:w-32 h-16 sm:h-32 rounded-bl-full pointer-events-none group-hover:scale-110 transition-transform bg-[#10B981]/10"></div>
             <div className="flex flex-col lg:flex-row items-center gap-1.5 sm:gap-4 relative z-10 w-full">
@@ -230,19 +230,19 @@ export default function EmployerOverview({ profile, stats, setActiveTab }) {
               <div className="text-center lg:text-left flex-1 min-w-0">
                 <div className="flex items-center justify-center lg:justify-start gap-1 sm:gap-1.5 mb-0.5 sm:mb-1">
                   <span className="w-1 h-1 sm:w-2 sm:h-2 rounded-full bg-[#10B981]"></span>
-                  <p className={`text-[7px] sm:text-xs font-bold tracking-wider ${isDark ? 'text-gray-300' : 'text-[#03045E]/80'} uppercase leading-tight truncate`}>Pending Review</p>
+                  <p className={`text-[7px] sm:text-xs font-bold tracking-wider ${isDark ? 'text-gray-300' : 'text-[#03045E]'} uppercase leading-tight truncate`}>Pending Review</p>
                 </div>
                 <p className={`text-base sm:text-4xl font-black ${isDark ? 'text-white' : 'text-[#03045E]'} tracking-tight`}>{stats.pendingApps}</p>
               </div>
             </div>
           </button>
 
-          {/* SHORTLISTED CARD */}
+          {/* SHORTLISTED CARD (Light Dark Blue Bubble) */}
           <button
             type="button"
             onClick={() => setActiveTab && setActiveTab('applications')}
             aria-label={`Shortlisted, ${stats.shortlistedApps}. Click to view applications.`}
-            className={`text-left relative overflow-hidden p-2 sm:p-6 rounded-xl sm:rounded-2xl ${isDark ? 'bg-black border-white' : 'bg-[#f4f4f4] border-[#03045E]'} shadow-[0_10px_30px_rgba(3,4,94,0.06)] border-2 flex flex-col lg:flex-row items-center justify-between group transition-all duration-300 cursor-pointer`}
+            className={`text-left relative overflow-hidden p-2 sm:p-6 rounded-xl sm:rounded-2xl border-2 shadow-sm flex flex-col lg:flex-row items-center justify-between group transition-all duration-300 cursor-pointer ${isDark ? 'bg-black border-[#03045E]' : 'bg-[#03045E]/5 border-[#03045E]/20 hover:border-[#03045E]'}`}
           >
             <div className="absolute top-0 right-0 w-16 sm:w-32 h-16 sm:h-32 rounded-bl-full pointer-events-none group-hover:scale-110 transition-transform bg-[#03045E]/5"></div>
             <div className="flex flex-col lg:flex-row items-center gap-1.5 sm:gap-4 relative z-10 w-full">
@@ -254,7 +254,7 @@ export default function EmployerOverview({ profile, stats, setActiveTab }) {
               <div className="text-center lg:text-left flex-1 min-w-0">
                 <div className="flex items-center justify-center lg:justify-start gap-1 sm:gap-1.5 mb-0.5 sm:mb-1">
                   <span className="w-1 h-1 sm:w-2 sm:h-2 rounded-full bg-[#03045E]"></span>
-                  <p className={`text-[7px] sm:text-xs font-bold tracking-wider ${isDark ? 'text-gray-300' : 'text-[#03045E]/80'} uppercase leading-tight truncate`}>Shortlisted</p>
+                  <p className={`text-[7px] sm:text-xs font-bold tracking-wider ${isDark ? 'text-gray-300' : 'text-[#03045E]'} uppercase leading-tight truncate`}>Shortlisted</p>
                 </div>
                 <p className={`text-base sm:text-4xl font-black ${isDark ? 'text-white' : 'text-[#03045E]'} tracking-tight`}>{stats.shortlistedApps}</p>
               </div>
@@ -265,7 +265,7 @@ export default function EmployerOverview({ profile, stats, setActiveTab }) {
 
         {/* BAR CHART CONTAINER */}
         <div className="lg:col-span-2">
-          <div className={`p-4 sm:p-8 rounded-xl sm:rounded-2xl ${isDark ? 'bg-black border-white' : 'bg-[#f4f4f4] border-[#2C7FFF]'} shadow-[0_10px_30px_rgba(3,4,94,0.06)] border-2 flex flex-col h-[380px] sm:h-full min-h-[380px] relative`}>
+          <div className={`p-4 sm:p-8 rounded-xl sm:rounded-2xl border-2 shadow-sm flex flex-col h-[380px] sm:h-full min-h-[380px] relative ${isDark ? 'bg-black border-[#2C7FFF]' : 'bg-white border-[#2C7FFF]/30'}`}>
             {renderChart(false)}
           </div>
         </div>
@@ -273,11 +273,11 @@ export default function EmployerOverview({ profile, stats, setActiveTab }) {
       </div>
 
       {/* DISABILITY BREAKDOWN CHART SECTION */}
-      <div className={`mt-4 sm:mt-6 p-4 sm:p-8 rounded-xl sm:rounded-2xl ${isDark ? 'bg-black border-white' : 'bg-[#f4f4f4] border-[#2C7FFF]'} shadow-[0_10px_30px_rgba(3,4,94,0.06)] border-2 flex flex-col h-auto`}>
+      <div className={`mt-4 sm:mt-6 p-4 sm:p-8 rounded-xl sm:rounded-2xl border-2 shadow-sm flex flex-col h-auto ${isDark ? 'bg-black border-[#2C7FFF]' : 'bg-[#f4f4f4] border-[#2C7FFF]/30'}`}>
         
         <div className="flex items-center justify-between gap-2 sm:gap-2.5 mb-1 w-full">
           <div className="flex items-center gap-2 sm:gap-2.5">
-            <div className="w-7 h-7 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl flex items-center justify-center shadow-sm bg-[#2C7FFF] text-white">
+            <div className={`w-7 h-7 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl flex items-center justify-center shadow-sm ${isDark ? 'bg-[#2C7FFF] text-white' : 'bg-[#2C7FFF] text-white'}`}>
               <svg className="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z" />
                 <path strokeLinecap="round" strokeLinejoin="round" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z" />
@@ -322,7 +322,7 @@ export default function EmployerOverview({ profile, stats, setActiveTab }) {
                           borderRadius: '16px', 
                           border: isDark ? '2px solid #ffffff' : '2px solid #2C7FFF', 
                           boxShadow: '0 10px 30px rgba(3,4,94,0.1)', 
-                          backgroundColor: isDark ? '#000000' : '#f4f4f4', 
+                          backgroundColor: isDark ? '#000000' : '#ffffff', 
                           color: isDark ? '#ffffff' : '#03045E', 
                           fontWeight: 'bold',
                           fontSize: '14px'
@@ -393,11 +393,11 @@ export default function EmployerOverview({ profile, stats, setActiveTab }) {
       {/* JOB POSITION & SKILLS BREAKDOWN SECTION */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6 mt-4 sm:mt-6">
         
-        {/* 1. Percentage of Applicants by Position */}
-        <div className={`p-4 sm:p-8 rounded-xl sm:rounded-2xl ${isDark ? 'bg-black border-white' : 'bg-[#f4f4f4] border-[#10B981]'} shadow-[0_10px_30px_rgba(3,4,94,0.06)] border-2 flex flex-col h-auto`}>
+        {/* 1. Percentage of Applicants by Position (Light Green Bubble) */}
+        <div className={`p-4 sm:p-8 rounded-xl sm:rounded-2xl border-2 shadow-sm flex flex-col h-auto ${isDark ? 'bg-black border-[#10B981]' : 'bg-[#10B981]/5 border-[#10B981]/30'}`}>
           <div className="flex items-center justify-between gap-2 sm:gap-2.5 mb-1 w-full">
             <div className="flex items-center gap-2 sm:gap-2.5">
-              <div className="w-7 h-7 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl flex items-center justify-center shadow-sm bg-[#10B981] text-white">
+              <div className={`w-7 h-7 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl flex items-center justify-center shadow-sm ${isDark ? 'bg-[#10B981] text-white' : 'bg-[#10B981] text-white'}`}>
                 <svg className="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
                 </svg>
@@ -437,11 +437,11 @@ export default function EmployerOverview({ profile, stats, setActiveTab }) {
           })()}
         </div>
 
-        {/* 2. Top Applied Skills */}
-        <div className={`p-4 sm:p-8 rounded-xl sm:rounded-2xl ${isDark ? 'bg-black border-white' : 'bg-[#f4f4f4] border-[#03045E]'} shadow-[0_10px_30px_rgba(3,4,94,0.06)] border-2 flex flex-col h-auto`}>
+        {/* 2. Top Applied Skills (Light Dark Blue Bubble) */}
+        <div className={`p-4 sm:p-8 rounded-xl sm:rounded-2xl border-2 shadow-sm flex flex-col h-auto ${isDark ? 'bg-black border-[#03045E]' : 'bg-[#03045E]/5 border-[#03045E]/20'}`}>
           <div className="flex items-center justify-between gap-2 sm:gap-2.5 mb-1 w-full">
             <div className="flex items-center gap-2 sm:gap-2.5">
-              <div className="w-7 h-7 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl flex items-center justify-center shadow-sm bg-[#03045E] text-white">
+              <div className={`w-7 h-7 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl flex items-center justify-center shadow-sm ${isDark ? 'bg-[#03045E] text-white' : 'bg-[#03045E] text-white'}`}>
                 <svg className="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
                 </svg>
@@ -457,15 +457,15 @@ export default function EmployerOverview({ profile, stats, setActiveTab }) {
             return (
               <div className="flex flex-col gap-4 w-full justify-center flex-1">
                 {skillsData.map((skill, index) => (
-                  <div key={index} className={`flex items-center justify-between p-3 rounded-xl border-2 ${isDark ? 'bg-zinc-900 border-[#2C7FFF]/30' : 'bg-white border-[#2C7FFF]'}`}>
+                  <div key={index} className={`flex items-center justify-between p-3 rounded-xl border-2 ${isDark ? 'bg-zinc-900 border-[#2C7FFF]/30' : 'bg-white border-[#03045E]/10'}`}>
                     <div className="flex items-center gap-3">
-                      <div className={`w-8 h-8 rounded-full flex items-center justify-center font-black text-sm ${isDark ? 'bg-[#2C7FFF]/20 text-[#2C7FFF]' : 'bg-[#2C7FFF] text-white'}`}>
+                      <div className={`w-8 h-8 rounded-full flex items-center justify-center font-black text-sm ${isDark ? 'bg-[#2C7FFF]/20 text-[#2C7FFF]' : 'bg-[#03045E]/10 text-[#03045E]'}`}>
                         #{index + 1}
                       </div>
                       <span className={`text-sm font-bold ${isDark ? 'text-white' : 'text-[#03045E]'}`}>{skill.name}</span>
                     </div>
                     <div className="flex items-center gap-2">
-                      <span className={`text-xs font-black px-2.5 py-1 rounded-md ${isDark ? 'bg-black text-white border border-white/20' : 'bg-[#03045E] text-white border border-[#03045E]'}`}>
+                      <span className={`text-xs font-black px-2.5 py-1 rounded-md ${isDark ? 'bg-black text-white border border-white/20' : 'bg-[#f4f4f4] text-[#03045E] border border-[#03045E]/20'}`}>
                         {skill.count} applicants
                       </span>
                     </div>
