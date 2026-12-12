@@ -135,13 +135,22 @@ export default function EmployerOverview({ profile, stats, setActiveTab }) {
               cursor={{ fill: '#2C7FFF', opacity: 0.1 }}
               contentStyle={{ borderRadius: '16px', border: isDark ? '2px solid #ffffff' : '1px solid #03045E10', boxShadow: '0 10px 30px rgba(3,4,94,0.1)', backgroundColor: isDark ? '#000000' : '#f4f4f4', color: isDark ? '#ffffff' : '#03045E', fontWeight: 'bold', fontSize: expanded ? '16px' : '12px' }}
             />
+            
+            {/* Updated Bar Chart with 2 alternating colors */}
             <Bar 
               dataKey="applications" 
-              fill={isDark ? '#ffffff' : '#2C7FFF'} 
               radius={[8, 8, 0, 0]} 
               barSize={expanded ? 60 : 28} 
               animationDuration={1500} 
-            />
+            >
+              {(stats.chartData || mockChartData).map((entry, index) => (
+                <Cell 
+                  key={`cell-${index}`} 
+                  fill={isDark ? '#ffffff' : (index % 2 === 0 ? '#2C7FFF' : '#03045E')} 
+                />
+              ))}
+            </Bar>
+            
           </BarChart>
         </ResponsiveContainer>
       </div>
