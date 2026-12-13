@@ -113,7 +113,7 @@ const JobCardDescription = ({ description, isExpanded, onToggle, isDarkScreen })
 
   return (
     <div className="flex-1 flex flex-col min-h-[80px] sm:min-h-[100px] mt-1">
-      <p 
+       <p 
         ref={textRef}
         tabIndex="0"
         aria-label={`Role Overview: ${overviewText}`}
@@ -123,7 +123,7 @@ const JobCardDescription = ({ description, isExpanded, onToggle, isDarkScreen })
             onToggle();
           }
         }}
-        className={`text-xs sm:text-sm font-semibold leading-relaxed focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2C7FFF] rounded p-1 -m-1 ${
+        className={`text-xs sm:text-sm font-semibold leading-relaxed focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2C7FFF] rounded p-1 -m-1 break-words ${ /* Added break-words here */
           isDarkScreen ? 'text-white' : 'text-[#03045E]'
         } ${(isOverflowing || isExpanded) ? 'cursor-pointer' : ''} ${isExpanded ? '' : 'line-clamp-2'}`}
       >
@@ -170,6 +170,7 @@ export default function ApplicantExploreJobs({ profile, jobs, applications = [],
   const [selectedIndustry, setSelectedIndustry] = useState('Any');
   const [selectedSkills, setSelectedSkills] = useState([]);
   const [selectedAccs, setSelectedAccs] = useState([]);
+  const [radiusFilter, setRadiusFilter] = useState(100); // <-- ADD THIS LINE
   const [showFilters, setShowFilters] = useState(false);
   const [distanceOpen, setDistanceOpen] = useState(false);
 const [currentPage, setCurrentPage] = useState(1);
@@ -366,11 +367,14 @@ const [currentPage, setCurrentPage] = useState(1);
         if (!selectedSkills.some(s => jobSkills.includes(s))) return false;
       }
 
-      // 5. Accommodations Filter
+       // 5. Accommodations Filter
       if (selectedAccs.length > 0) {
         const jobAccs = safeParse(job.provided_accommodations);
         if (!selectedAccs.some(a => jobAccs.includes(a))) return false;
       }
+
+      // 6. Radius Filter (ADD THIS)
+      if (job.distance_km && Number(job.distance_km) > radiusFilter) return false;
 
       const isApplied = checkHasApplied(job.id);
       
@@ -680,7 +684,7 @@ const handleNextPage = () => {
                   )}
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                   
                   <div className="flex flex-col gap-1 sm:gap-1.5">
                     <label htmlFor="salary-filter" className={`text-[10px] sm:text-xs font-extrabold uppercase tracking-widest ${isDarkScreen ? 'text-white' : 'text-[#03045E]'}`}>
@@ -717,6 +721,27 @@ const handleNextPage = () => {
                       ))}
                     </select>
                   </div>
+
+                  {/* --- ADDED RADIUS SLIDER --- */}
+                  <div className="flex flex-col gap-1 sm:gap-1.5 sm:col-span-2 mt-1">
+                    <div className="flex justify-between items-center">
+                      <label htmlFor="radius-filter" className={`text-[10px] sm:text-xs font-extrabold uppercase tracking-widest ${isDarkScreen ? 'text-white' : 'text-[#03045E]'}`}>
+                        Maximum Distance
+                      </label>
+                      <span className="text-[10px] sm:text-xs font-black text-[#2C7FFF]">{radiusFilter} km</span>
+                    </div>
+                    <input
+                      id="radius-filter"
+                      type="range"
+                      min="1"
+                      max="100"
+                      value={radiusFilter}
+                      onChange={(e) => setRadiusFilter(Number(e.target.value))}
+                      aria-label={`Adjust maximum distance to ${radiusFilter} kilometers`}
+                      className="w-full h-2 bg-[#03045E]/10 rounded-lg appearance-none cursor-pointer accent-[#2C7FFF] mt-1"
+                    />
+                  </div>
+                  {/* ------------------------- */}
                   
                 </div>
               </div>
@@ -771,13 +796,14 @@ const handleNextPage = () => {
 
               {(searchQuery || selectedSalary !== 'Any' || selectedIndustry !== 'Any' || selectedSkills.length > 0 || selectedAccs.length > 0) && (
                 <div className="flex justify-end pt-1.5 sm:pt-2 border-t border-[#03045E]/15">
-                  <button
+                               <button
                     onClick={() => {
                       setSearchQuery('');
                       setSelectedSalary('Any');
                       setSelectedIndustry('Any');
                       setSelectedSkills([]);
                       setSelectedAccs([]);
+                      setRadiusFilter(100); // <-- ADD THIS LINE
                     }}
                     aria-label="Clear All Filters"
                     className={`text-[11px] sm:text-sm font-extrabold hover:underline cursor-pointer transition ${isDarkScreen ? '!text-black hover:!text-black' : 'text-[#2C7FFF] hover:text-[#03045E]'}`}
