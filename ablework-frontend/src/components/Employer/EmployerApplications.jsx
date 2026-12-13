@@ -491,130 +491,42 @@ export default function EmployerApplications({ profile, refreshStats }) {
 
       {selectedApp && (
         <div
-          className="print-modal-overlay fixed inset-0 z-[9999999] flex items-center justify-center p-4 backdrop-blur-[1px] animate-in fade-in transition-all duration-300"
+          className="fixed inset-0 z-[9999999] flex items-center justify-center p-4 backdrop-blur-[1px] animate-in fade-in transition-all duration-300"
           style={{ backgroundColor: (isContrast || isDarkMode) ? 'rgba(0, 0, 0, 0.75)' : 'rgba(72, 71, 71, 0.6)', filter: 'none' }}
         >
-          
-          {/* INJECT PRINT STYLES */}
-          <style type="text/css" media="print">
-            {`
-              @media print {
-                @page { margin: 1cm; size: auto; }
-                body, html { margin: 0 !important; padding: 0 !important; background: white !important; }
-                body * { visibility: hidden; }
-                
-                .print-modal-overlay { 
-                  position: absolute !important; left: 0 !important; top: 0 !important;
-                  display: block !important; width: 100% !important; height: auto !important; min-height: 0 !important;
-                  background: transparent !important; padding: 0 !important; margin: 0 !important;
-                  backdrop-filter: none !important;
-                }
-                
-                #print-section, #print-section * { visibility: visible; }
-                
-                #print-section {
-                  position: static !important; width: 100% !important; height: auto !important;
-                  max-height: none !important; min-height: 0 !important; background: white !important;
-                  border: none !important; box-shadow: none !important; overflow: visible !important;
-                  padding: 0 !important; margin: 0 !important; display: block !important;
-                }
-                
-                /* Force all text and borders to be print-friendly */
-                #print-section, #print-section div, #print-section span, #print-section p, 
-                #print-section a, #print-section h2, #print-section h3, #print-section h4, 
-                #print-section h5, #print-section li { 
-                  background-color: transparent !important; background: transparent !important;
-                  color: black !important; border-color: #e5e7eb !important;
-                }
-                
-                              .no-print { display: none !important; }
-                .print-only { display: block !important; }
-                .print-avoid-break { page-break-inside: avoid; }
-                
-                /* Force embedded documents to show and size properly */
-                iframe, object, embed { 
-                  width: 100% !important;
-                  height: 900px !important; 
-                  border: 1px solid #e5e7eb !important; 
-                  page-break-inside: avoid; 
-                }
-
-                /* Reveal the off-screen documents for printing */
-                .print-docs-wrapper {
-                  position: static !important;
-                  opacity: 1 !important;
-                  pointer-events: auto !important;
-                  top: auto !important;
-                  left: auto !important;
-                  display: block !important;
-                  margin-top: 1rem !important;
-                }
-              }
-              
-              /* Hide the documents off-screen on the regular screen */
-              .print-docs-wrapper {
-                position: absolute;
-                opacity: 0;
-                pointer-events: none;
-                top: -9999px;
-                left: -9999px;
-                width: 100%;
-                height: 1000px; /* Give it height so it loads */
-              }
-            `}
-          </style>
-
-          <div 
-            id="print-section"
-            className={`p-4 sm:p-8 rounded-xl sm:rounded-2xl max-w-5xl w-full max-h-[90vh] overflow-y-auto flex flex-col border-2 print:bg-white print:text-black ${
-              isDark ? 'bg-black border-white text-white' : 'bg-white border-gray-200 text-[#03045E]'
-            }`}
-          >
+          <div className={`p-4 sm:p-8 rounded-xl sm:rounded-2xl max-w-5xl w-full max-h-[90vh] overflow-y-auto flex flex-col border-2 ${
+            isDark ? 'bg-black border-white text-white' : 'bg-white border-gray-200 text-[#03045E]'
+          }`}>
             
-            <div className={`flex justify-between items-start gap-2 sm:gap-0 mb-4 sm:mb-6 pb-4 sm:pb-6 border-b-2 print-border-gray ${dividerColor}`}>
-              <div className="pr-4">
-                <h2 className={`text-xl sm:text-3xl font-extrabold print-text-black ${pageText}`}>{selectedApp.firstname} {selectedApp.lastname}</h2>
-                <p className={`text-xs sm:text-base font-semibold mt-1 print-text-black ${muted}`}>
+            <div className={`flex justify-between items-start gap-2 sm:gap-0 mb-4 sm:mb-6 pb-4 sm:pb-6 border-b-2 ${dividerColor}`}>
+                          <div className="pr-4">
+                <h2 className={`text-xl sm:text-3xl font-extrabold ${pageText}`}>{selectedApp.firstname} {selectedApp.lastname}</h2>
+                <p className={`text-xs sm:text-base font-semibold mt-1 ${muted}`}>
                   {selectedApp.applicationsList.length > 1 
                     ? `Applied for ${selectedApp.applicationsList.length} different roles.` 
                     : `Applying for: ${selectedApp.job_title}`}
                 </p>
-                <p className={`text-[10px] sm:text-sm font-bold mt-1.5 print-text-black ${isDark ? 'text-white/60' : 'text-[#03045E]/60'}`}>
+                <p className={`text-[10px] sm:text-sm font-bold mt-1.5 ${isDark ? 'text-white/60' : 'text-[#03045E]/60'}`}>
                   Date Applied: {new Date(selectedApp.applied_at).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}
                 </p>
               </div>
-              
-              {/* Action Buttons (Hidden on Print) */}
-              <div className="flex items-center gap-2 no-print">
-                <button 
-                  onClick={() => window.print()}
-                  className={`px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg font-bold text-[10px] sm:text-sm transition-colors border-2 cursor-pointer flex items-center gap-2 ${
-                    isDark ? 'bg-white text-black border-white hover:bg-gray-200' : 'bg-[#2C7FFF] text-white border-[#2C7FFF] hover:bg-[#1a5ce6]'
-                  }`}
-                  title="Print or Save as PDF"
-                >
-                  <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
-                  </svg>
-                  <span className="hidden sm:inline">Print / PDF</span>
-                </button>
-
-                <button 
-                  onClick={() => { setSelectedApp(null); setIsAppDropdownOpen(false); }}
-                  className={`p-1.5 sm:p-2 rounded-lg transition-colors border-2 cursor-pointer shrink-0 ${
-                    isDark ? 'bg-black text-white border-white hover:bg-white hover:text-black' : 'bg-white text-[#03045E] border-gray-200 hover:bg-gray-100'
-                  }`}
-                  aria-label="Close modal"
-                >
-                  <svg className="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-                  </svg>
-                </button>
-              </div>
+              <button 
+                onClick={() => { setSelectedApp(null); setIsAppDropdownOpen(false); }}
+                className={`p-1.5 sm:p-2 rounded-lg transition-colors border-2 cursor-pointer shrink-0 ${
+                  isDark 
+                    ? 'bg-black text-white border-white hover:bg-white hover:text-black' 
+                    : 'bg-white text-[#03045E] border-gray-200 hover:bg-gray-100'
+                }`}
+                aria-label="Close modal"
+              >
+                <svg className="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
             </div>
 
             {selectedApp.applicationsList.length > 1 && (
-               <div className="mb-6 flex flex-col gap-2 relative no-print">
+               <div className="mb-6 flex flex-col gap-2 relative">
                   <label className={`text-[10px] sm:text-xs font-extrabold uppercase tracking-wider ${subtle}`}>Select Application to Review</label>
                   
                   <button
@@ -735,15 +647,15 @@ export default function EmployerApplications({ profile, refreshStats }) {
               </div>
             )}
 
-                  {/* We make the layout a single column in print so the documents span the whole page */}
-            <div className="grid grid-cols-1 md:grid-cols-2 print:flex print:flex-col gap-6 sm:gap-8 mb-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 mb-6">
               
               <div className="flex flex-col gap-4 sm:gap-6">
                 <div>
-                  <h4 className={`text-[10px] sm:text-xs font-extrabold uppercase tracking-wider mb-3 sm:mb-4 ${subtle}`}>Application Documents</h4>
                   
-                  {/* ✅ 1. THESE BUTTONS ONLY SHOW ON SCREEN (no-print) */}
-                  <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 no-print">
+                                  <h4 className={`text-[10px] sm:text-xs font-extrabold uppercase tracking-wider mb-3 sm:mb-4 ${subtle}`}>Application Documents</h4>
+                  
+                  {/* --- SCREEN VIEW ONLY (Hidden when printing) --- */}
+                  <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 print:hidden">
                     {selectedApp.resume_path ? (
                       (() => {
                         const rawPath = String(selectedApp.resume_path).trim();
@@ -757,15 +669,22 @@ export default function EmployerApplications({ profile, refreshStats }) {
                             target="_blank"
                             rel="noopener noreferrer"
                             className={`flex-1 inline-flex items-center justify-center gap-2 px-4 sm:px-6 py-2.5 sm:py-3 text-[10px] sm:text-sm font-bold rounded-lg sm:rounded-xl border-2 shadow-sm transition-all hover:shadow-md ${
-                              isDark ? 'bg-white text-black border-white' : 'bg-[#03045E] text-white border-[#03045E]'
+                              isDark 
+                                ? 'bg-white text-black border-white' 
+                                : 'bg-[#03045E] text-white border-[#03045E]'
                             }`}
                           >
+                            <svg className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24" aria-hidden="true">
+                              <path strokeLinecap="round" strokeLinejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                            </svg>
                             <span>View Attached Resume</span>
                           </a>
                         );
                       })()
                     ) : (
-                      <p className={`flex-1 text-xs sm:text-sm font-semibold p-2.5 sm:p-3 rounded-lg sm:rounded-xl border-2 text-center flex items-center justify-center ${isDark ? 'text-white bg-black border-white' : 'text-[#03045E] bg-white border-gray-200'}`}>
+                      <p className={`flex-1 text-xs sm:text-sm font-semibold p-2.5 sm:p-3 rounded-lg sm:rounded-xl border-2 text-center flex items-center justify-center ${
+                        isDark ? 'text-white bg-black border-white' : 'text-[#03045E] bg-white border-gray-200'
+                      }`}>
                         No resume attached.
                       </p>
                     )}
@@ -783,68 +702,64 @@ export default function EmployerApplications({ profile, refreshStats }) {
                             target="_blank"
                             rel="noopener noreferrer"
                             className={`flex-1 inline-flex items-center justify-center gap-2 px-4 sm:px-6 py-2.5 sm:py-3 text-[10px] sm:text-sm font-bold rounded-lg sm:rounded-xl border-2 shadow-sm transition-all hover:shadow-md ${
-                              isDark ? 'bg-white text-black border-white' : 'bg-[#03045E] text-white border-[#03045E]'
+                              isDark 
+                                ? 'bg-white text-black border-white' 
+                                : 'bg-[#03045E] text-white border-[#03045E]'
                             }`}
                           >
+                            <svg className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24" aria-hidden="true">
+                              <path strokeLinecap="round" strokeLinejoin="round" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" />
+                            </svg>
                             <span>View Certificate</span>
                           </a>
                         );
                       })()
                     ) : (
-                      <p className={`flex-1 text-xs sm:text-sm font-semibold p-2.5 sm:p-3 rounded-lg sm:rounded-xl border-2 text-center flex items-center justify-center opacity-60 ${isDark ? 'text-white bg-black border-white' : 'text-[#03045E] bg-white border-gray-200'}`}>
+                      <p className={`flex-1 text-xs sm:text-sm font-semibold p-2.5 sm:p-3 rounded-lg sm:rounded-xl border-2 text-center flex items-center justify-center opacity-60 ${
+                        isDark ? 'text-white bg-black border-white' : 'text-[#03045E] bg-white border-gray-200'
+                      }`}>
                         No certificate attached.
                       </p>
                     )}
                   </div>
 
-                  {/* ✅ 2. THESE ACTUAL DOCUMENTS ONLY SHOW IN PRINT */}
-                  <div className="print-docs-wrapper">
+                  {/* --- PRINT VIEW ONLY (Displays actual documents when printing) --- */}
+                  <div className="hidden print:flex flex-col gap-6 w-full mt-4">
                     {selectedApp.resume_path && (
-                      <div className="w-full mb-8 print-avoid-break">
-                        <h5 className="text-sm font-bold mb-2 text-black border-b pb-1">Actual Resume Document</h5>
-                        {(() => {
-                          const rawPath = String(selectedApp.resume_path).trim();
-                          const fileUrl = rawPath.startsWith('http://') || rawPath.startsWith('https://') ? rawPath : `${API_BASE_URL}/uploads/${rawPath.replace(/^uploads[\\/]/, '')}`;
-                          const isPdf = fileUrl.toLowerCase().endsWith('.pdf');
-                          const isImage = /\.(jpg|jpeg|png|webp|gif)$/i.test(fileUrl);
-                          
-                          if (isPdf) return (
-                            <object data={fileUrl} type="application/pdf" className="w-full h-[800px] border-2 border-gray-300">
-                              <p className="text-xs text-black">PDF cannot be displayed in print. <a href={fileUrl} target="_blank" rel="noopener noreferrer" className="text-blue-500 underline">Click here to open</a></p>
-                            </object>
-                          );
-                          if (isImage) return <img src={fileUrl} alt="Applicant Resume" className="max-w-full h-auto border-2 border-gray-300" />;
-                          return <p className="text-xs text-black">Format not supported. <a href={fileUrl} target="_blank" rel="noopener noreferrer" className="text-blue-500 underline">Click here to view</a></p>;
-                        })()}
+                      <div className="w-full">
+                        <h5 className="text-sm font-bold mb-2">Resume</h5>
+                        <iframe 
+                          src={(() => {
+                            const rawPath = String(selectedApp.resume_path).trim();
+                            return rawPath.startsWith('http://') || rawPath.startsWith('https://')
+                              ? rawPath
+                              : `${API_BASE_URL}/uploads/${rawPath.replace(/^uploads[\\/]/, '')}`;
+                          })()} 
+                          className="w-full h-[800px] border-2 border-gray-300 rounded-lg" 
+                          title="Resume Document"
+                        />
                       </div>
                     )}
-
                     {selectedApp.certificate_path && (
-                      <div className="w-full print-avoid-break">
-                        <h5 className="text-sm font-bold mb-2 text-black border-b pb-1">Actual Certificate Document</h5>
-                        {(() => {
-                          const rawCertPath = String(selectedApp.certificate_path).trim();
-                          const certUrl = rawCertPath.startsWith('http://') || rawCertPath.startsWith('https://') ? rawCertPath : `${API_BASE_URL}/uploads/${rawCertPath.replace(/^uploads[\\/]/, '')}`;
-                          const isPdf = certUrl.toLowerCase().endsWith('.pdf');
-                          const isImage = /\.(jpg|jpeg|png|webp|gif)$/i.test(certUrl);
-                          
-                          if (isPdf) return (
-                            <object data={certUrl} type="application/pdf" className="w-full h-[800px] border-2 border-gray-300">
-                              <p className="text-xs text-black">PDF cannot be displayed in print. <a href={certUrl} target="_blank" rel="noopener noreferrer" className="text-blue-500 underline">Click here to open</a></p>
-                            </object>
-                          );
-                          if (isImage) return <img src={certUrl} alt="Applicant Certificate" className="max-w-full h-auto border-2 border-gray-300" />;
-                          return <p className="text-xs text-black">Format not supported. <a href={certUrl} target="_blank" rel="noopener noreferrer" className="text-blue-500 underline">Click here to view</a></p>;
-                        })()}
+                      <div className="w-full page-break-inside-avoid">
+                        <h5 className="text-sm font-bold mb-2">Certificate</h5>
+                        <iframe 
+                          src={(() => {
+                            const rawCertPath = String(selectedApp.certificate_path).trim();
+                            return rawCertPath.startsWith('http://') || rawCertPath.startsWith('https://')
+                              ? rawCertPath
+                              : `${API_BASE_URL}/uploads/${rawCertPath.replace(/^uploads[\\/]/, '')}`;
+                          })()} 
+                          className="w-full h-[800px] border-2 border-gray-300 rounded-lg" 
+                          title="Certificate Document"
+                        />
                       </div>
                     )}
                   </div>
-
                 </div>
               </div>
 
               <div className="flex flex-col gap-4 sm:gap-6">
-                {/* ... Skills and Accommodations ... */}
                 <div>
                   <h4 className={`text-[10px] sm:text-xs font-extrabold uppercase tracking-wider mb-2 ${subtle}`}>Verified Skills</h4>
                   <div className="flex flex-wrap gap-1.5 sm:gap-2">
@@ -865,14 +780,14 @@ export default function EmployerApplications({ profile, refreshStats }) {
                 <div>
                   <h4 className={`text-[10px] sm:text-xs font-extrabold uppercase tracking-wider mb-2 ${subtle}`}>Requested Accommodations</h4>
                   <div className="flex flex-wrap gap-1.5 sm:gap-2">
-                                                   {selectedApp.accommodations_needed ? 
+                    {selectedApp.accommodations_needed ? 
                       (typeof selectedApp.accommodations_needed === 'string' ? JSON.parse(selectedApp.accommodations_needed) : selectedApp.accommodations_needed).map((acc, i) => (
                         <span key={i} className={`px-2 sm:px-3 py-0.5 sm:py-1 text-[10px] sm:text-xs font-bold rounded-full border-2 ${
                           isDark 
                             ? 'bg-black text-white border-white' 
                             : 'bg-white text-[#03045E] border-gray-200'
                         }`}>
-                          {acc} {/* ✅ FIXED */}
+                          {acc}
                         </span>
                       ))
                     : <span className={`text-xs sm:text-sm ${subtle}`}>None requested</span>}
@@ -890,7 +805,7 @@ export default function EmployerApplications({ profile, refreshStats }) {
               </div>
             </div>
 
-            <div className={`mt-auto pt-4 sm:pt-6 border-t-2 w-full no-print ${dividerColor}`}>
+            <div className={`mt-auto pt-4 sm:pt-6 border-t-2 w-full ${dividerColor}`}>
               {nextSteps.isOpen ? (
                 <div className="flex flex-col gap-3">
                   <label className={`text-xs sm:text-sm font-bold ${pageText}`}>
