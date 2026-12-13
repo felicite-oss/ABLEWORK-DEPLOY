@@ -104,6 +104,26 @@ export default function ApplicantProfile({ profile, refreshData, setProfile }) {
   // 1. Create a state to hold the combined skills
   const [recommendedSkills, setRecommendedSkills] = useState(SKILL_RECOMMENDATIONS);
 
+  // --- ADD THESE LINES ---
+  const [isSkillsDropdownOpen, setIsSkillsDropdownOpen] = useState(false);
+  const [isAccomDropdownOpen, setIsAccomDropdownOpen] = useState(false);
+  const skillsDropdownRef = useRef(null);
+  const accomDropdownRef = useRef(null);
+
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (skillsDropdownRef.current && !skillsDropdownRef.current.contains(event.target)) {
+        setIsSkillsDropdownOpen(false);
+      }
+      if (accomDropdownRef.current && !accomDropdownRef.current.contains(event.target)) {
+        setIsAccomDropdownOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+  // ------------------------
+
   useEffect(() => {
     const fetchPopularSkills = async () => {
       try {
@@ -824,104 +844,162 @@ export default function ApplicantProfile({ profile, refreshData, setProfile }) {
             <h2 role="heading" aria-level="2" aria-label="Professional Profile section" tabIndex="0" className="text-lg sm:text-xl font-bold text-[#03045E]">Professional Profile</h2>
           </div>
 
-          <div className="flex flex-col gap-1.5 sm:gap-2">
-            <label htmlFor="skills-input" tabIndex="0" className="text-xs sm:text-sm font-bold text-[#03045E] rounded focus:outline-none focus:ring-2 focus:ring-[#2C7FFF] focus:px-1 w-fit">Skills *</label>
-            <div className="p-2 sm:p-3 bg-white border border-[#03045E]/20 rounded-lg sm:rounded-xl flex flex-wrap gap-1.5 sm:gap-2 items-center focus-within:border-[#2C7FFF] focus-within:ring-4 focus-within:ring-[#2C7FFF]/20 transition-all">
-              {skills.map((skill, index) => (
-                <span key={index} className="inline-flex items-center gap-1 px-2.5 py-1 sm:px-3.5 sm:py-1.5 bg-[#03045E] text-white text-[10px] sm:text-xs font-bold rounded-md sm:rounded-lg shadow-sm">
-                  {skill}
-                  <button type="button" onClick={() => removeSkill(index)} className="hover:text-red-300 font-extrabold cursor-pointer ml-1">
-                    <span className="sr-only">Remove skill {skill}</span>
-                    <span aria-hidden="true">×</span>
-                  </button>
-                </span>
-              ))}
-<input 
-                id="skills-input"
-                type="text"
-                enterKeyHint="done"
-                value={skillInput} 
-                onChange={handleSkillChange} 
-                onKeyDown={handleSkillKeyDown}
-                onBlur={() => { if (skillInput.trim()) commitSkillInput(skillInput); }}
-                aria-label={skills.length === 0 ? "Add a skill" : "Add more..."}
-                placeholder={skills.length === 0 ? "Type a skill and press Enter..." : "Add more..."}
-                style={{
-                  color: isDarkScreen ? '#ffffff' : 'var(--color-text)',
-                  '--placeholder-color': isDarkScreen ? 'rgba(255, 255, 255, 0.6)' : 'var(--color-primary, #2C7FFF)'
-                }}
-                className="w-full sm:w-auto sm:flex-1 min-w-0 sm:min-w-[140px] outline-none bg-transparent text-xs sm:text-sm font-medium placeholder:text-[var(--placeholder-color)] p-1.5 sm:p-1"
-              />
-            </div>
+             <div className="flex flex-col gap-1.5 sm:gap-2">
+            <label htmlFor="skills-dropdown" tabIndex="0" className="text-xs sm:text-sm font-bold text-[#03045E] rounded focus:outline-none focus:ring-2 focus:ring-[#2C7FFF] focus:px-1 w-fit">Skills *</label>
             
-            {skillInput.trim().length > 0 && (
-              <div role="list" aria-label="Skill suggestions" className="flex flex-wrap gap-1.5 mt-1.5 sm:mt-2 animate-fadeIn">
-                {recommendedSkills
-                  .filter(s => s.toLowerCase().includes(skillInput.toLowerCase()) && !skills.includes(s))
-                  .map((rec, i) => (
-                    <button
-                      type="button"
-                      key={i}
-                      role="listitem"
-                      aria-label={`Add suggested skill ${rec}`}
-                      onClick={() => addSkillChip(rec)}
-                      className="px-2.5 py-1 bg-white border border-[#03045E]/30 text-[#03045E] text-[10px] sm:text-xs font-bold rounded-full cursor-pointer"
-                    >
-                      + {rec}
+            <div className="relative" ref={skillsDropdownRef}>
+              <button
+                id="skills-dropdown"
+                type="button"
+                onClick={() => setIsSkillsDropdownOpen(!isSkillsDropdownOpen)}
+                aria-haspopup="listbox"
+                aria-expanded={isSkillsDropdownOpen}
+                className="w-full flex items-center justify-between p-3 sm:p-3.5 bg-white border border-[#03045E]/20 rounded-lg sm:rounded-xl focus:border-[#2C7FFF] focus:ring-4 focus:ring-[#2C7FFF]/20 outline-none transition-all font-medium text-xs sm:text-sm cursor-pointer"
+              >
+                <span className={`truncate ${skills.length === 0 ? 'text-[#03045E]/50' : 'text-[#03045E]'}`}>
+                  {skills.length > 0 ? `${skills.length} skill(s) selected` : 'Select skills...'}
+                </span>
+                <svg className={`w-4 h-4 sm:w-5 sm:h-5 text-[#03045E] transition-transform ${isSkillsDropdownOpen ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+                </svg>
+              </button>
+
+              {isSkillsDropdownOpen && (
+                <div role="listbox" className="absolute z-[100] mt-1 w-full bg-white border border-[#03045E]/20 rounded-lg sm:rounded-xl shadow-[0_15px_40px_rgba(3,4,94,0.15)] max-h-64 overflow-y-auto animate-in fade-in slide-in-from-top-2 duration-150">
+                  <div className="p-2 border-b border-[#03045E]/10 sticky top-0 bg-white z-10 flex gap-2">
+                    <input
+                      type="text"
+                      value={skillInput}
+                      onChange={handleSkillChange}
+                      onKeyDown={handleSkillKeyDown}
+                      placeholder="Type to search or add custom skill..."
+                      className="w-full p-2 border border-[#03045E]/20 rounded-md text-xs sm:text-sm outline-none focus:border-[#2C7FFF]"
+                    />
+                    {skillInput.trim() && (
+                      <button type="button" onClick={() => commitSkillInput(skillInput)} className="px-3 bg-[#2C7FFF] text-white font-bold rounded-md text-xs">Add</button>
+                    )}
+                  </div>
+                  <div className="p-1">
+                    {recommendedSkills
+                      .filter(s => !skills.includes(s) && s.toLowerCase().includes(skillInput.toLowerCase()))
+                      .map((skill, idx) => (
+                        <button
+                          key={idx}
+                          type="button"
+                          onClick={() => { addSkillChip(skill); setSkillInput(''); }}
+                          className="w-full text-left px-3 py-2 text-xs sm:text-sm font-semibold text-[#03045E] hover:bg-[#f4f4f4] rounded-md transition-colors cursor-pointer"
+                        >
+                          + {skill}
+                        </button>
+                    ))}
+                    {recommendedSkills.filter(s => !skills.includes(s) && s.toLowerCase().includes(skillInput.toLowerCase())).length === 0 && (
+                      <div className="px-3 py-2 text-xs text-[#03045E]/50 italic">No matching skills found. Press "Add" to create one.</div>
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Selected Skills Chips */}
+            {skills.length > 0 && (
+              <div className="flex flex-wrap gap-1.5 sm:gap-2 mt-1.5">
+                {skills.map((skill, index) => (
+                  <span key={index} className="inline-flex items-center gap-1 px-2.5 py-1 sm:px-3.5 sm:py-1.5 bg-[#03045E] text-white text-[10px] sm:text-xs font-bold rounded-md sm:rounded-lg shadow-sm">
+                    {skill}
+                    <button type="button" onClick={() => removeSkill(index)} className="hover:text-red-300 font-extrabold cursor-pointer ml-1">
+                      <span className="sr-only">Remove skill {skill}</span>
+                      <span aria-hidden="true">×</span>
                     </button>
-                  ))}
+                  </span>
+                ))}
               </div>
             )}
+            
             <p tabIndex="0" className="text-[10px] sm:text-xs text-[#03045E] font-semibold mt-1 rounded focus:outline-none focus:ring-2 focus:ring-[#2C7FFF] focus:px-1">These must match employer requirements to trigger a Smart Match.</p>
           </div>
 
-          
+
+          {/* Required Accommodations Dropdown Section */}
           <div className="flex flex-col gap-1.5 sm:gap-2">
-            <label htmlFor="accom-input" tabIndex="0" className="text-xs sm:text-sm font-bold text-[#03045E] rounded focus:outline-none focus:ring-2 focus:ring-[#2C7FFF] focus:px-1 w-fit">Required Accommodations *</label>
-            <div className="p-2 sm:p-3 bg-white border border-[#03045E]/20 rounded-lg sm:rounded-xl flex flex-wrap gap-1.5 sm:gap-2 items-center focus-within:border-[#2C7FFF] focus-within:ring-4 focus-within:ring-[#2C7FFF]/20 transition-all">
-              {accommodations.map((acc, index) => (
-                <span key={index} className="inline-flex items-center gap-1 px-2.5 py-1 sm:px-3.5 sm:py-1.5 bg-[#03045E] text-white text-[10px] sm:text-xs font-bold rounded-md sm:rounded-lg shadow-sm">
-                  {acc}
-                  <button type="button" onClick={() => removeAccom(index)} className="hover:text-red-300 font-extrabold cursor-pointer ml-1">
-                    <span className="sr-only">Remove accommodation {acc}</span>
-                    <span aria-hidden="true">×</span>
-                  </button>
+            <label htmlFor="accom-dropdown" tabIndex="0" className="text-xs sm:text-sm font-bold text-[#03045E] rounded focus:outline-none focus:ring-2 focus:ring-[#2C7FFF] focus:px-1 w-fit">Required Accommodations *</label>
+            
+            <div className="relative" ref={accomDropdownRef}>
+              <button
+                id="accom-dropdown"
+                type="button"
+                onClick={() => setIsAccomDropdownOpen(!isAccomDropdownOpen)}
+                aria-haspopup="listbox"
+                aria-expanded={isAccomDropdownOpen}
+                className="w-full flex items-center justify-between p-3 sm:p-3.5 bg-white border border-[#03045E]/20 rounded-lg sm:rounded-xl focus:border-[#2C7FFF] focus:ring-4 focus:ring-[#2C7FFF]/20 outline-none transition-all font-medium text-xs sm:text-sm cursor-pointer"
+              >
+                <span className={`truncate ${accommodations.length === 0 ? 'text-[#03045E]/50' : 'text-[#03045E]'}`}>
+                  {accommodations.length > 0 ? `${accommodations.length} accommodation(s) selected` : 'Select accommodations...'}
                 </span>
-              ))}
-              <input 
-                id="accom-input"
-                type="text" 
-                value={accomInput} 
-                onChange={(e) => setAccomInput(e.target.value)} 
-                onKeyDown={handleAccomKeyDown}
-                aria-label={accommodations.length === 0 ? "Add an accommodation" : "Add more..."}
-                placeholder={accommodations.length === 0 ? "Type an accommodation and press Enter..." : "Add more..."}
-                style={{
-                  color: isDarkScreen ? '#ffffff' : 'var(--color-text)',
-                  '--placeholder-color': isDarkScreen ? 'rgba(255, 255, 255, 0.6)' : 'var(--color-primary, #2C7FFF)'
-                }}
-                className="flex-1 min-w-[120px] outline-none bg-transparent text-xs sm:text-sm font-medium placeholder:text-[var(--placeholder-color)] p-1"
-              />
+                <svg className={`w-4 h-4 sm:w-5 sm:h-5 text-[#03045E] transition-transform ${isAccomDropdownOpen ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+                </svg>
+              </button>
+
+              {isAccomDropdownOpen && (
+                <div role="listbox" className="absolute z-[100] mt-1 w-full bg-white border border-[#03045E]/20 rounded-lg sm:rounded-xl shadow-[0_15px_40px_rgba(3,4,94,0.15)] max-h-64 overflow-y-auto animate-in fade-in slide-in-from-top-2 duration-150">
+                  <div 
+                    className="p-2 border-b border-[#03045E]/10 sticky top-0 bg-white z-10 flex gap-2"
+                    onMouseDown={(e) => e.stopPropagation()}
+                  >
+                    <input
+                      type="text"
+                      value={accomInput}
+                      onChange={(e) => setAccomInput(e.target.value)}
+                      onKeyDown={handleAccomKeyDown}
+                      placeholder="Type to search or add custom accommodation..."
+                      className="w-full p-2 border border-[#03045E]/20 rounded-md text-xs sm:text-sm outline-none focus:border-[#2C7FFF]"
+                    />
+                    {accomInput.trim() && (
+                      <button type="button" onClick={() => {
+                        const val = accomInput.trim().replace(/,/g, '');
+                        if (val && !accommodations.includes(val)) {
+                          setAccommodations([...accommodations, val]);
+                          setAccomInput('');
+                        }
+                      }} className="px-3 bg-[#2C7FFF] text-white font-bold rounded-md text-xs">Add</button>
+                    )}
+                  </div>
+                  <div className="p-1">
+                    {ACCOMMODATION_RECOMMENDATIONS
+                      .filter(a => !accommodations.includes(a) && a.toLowerCase().includes(accomInput.toLowerCase()))
+                      .map((acc, idx) => (
+                        <button
+                          key={idx}
+                          type="button"
+                          onClick={() => { addAccomChip(acc); setAccomInput(''); }}
+                          className="w-full text-left px-3 py-2 text-xs sm:text-sm font-semibold text-[#03045E] hover:bg-[#f4f4f4] rounded-md transition-colors cursor-pointer"
+                        >
+                          + {acc}
+                        </button>
+                    ))}
+                    {ACCOMMODATION_RECOMMENDATIONS.filter(a => !accommodations.includes(a) && a.toLowerCase().includes(accomInput.toLowerCase())).length === 0 && (
+                      <div className="px-3 py-2 text-xs text-[#03045E]/50 italic">No matching accommodations found. Press "Add" to create one.</div>
+                    )}
+                  </div>
+                </div>
+              )}
             </div>
 
-            {accomInput.trim().length > 0 && (
-              <div role="list" aria-label="Accommodation suggestions" className="flex flex-wrap gap-1.5 mt-1.5 sm:mt-2 animate-fadeIn">
-                {ACCOMMODATION_RECOMMENDATIONS
-                  .filter(a => a.toLowerCase().includes(accomInput.toLowerCase()) && !accommodations.includes(a))
-                  .map((rec, i) => (
-                    <button
-                      type="button"
-                      key={i}
-                      role="listitem"
-                      aria-label={`Add suggested accommodation ${rec}`}
-                      onClick={() => addAccomChip(rec)}
-                      className="px-2.5 py-1 bg-white border border-[#03045E]/30 text-[#03045E] text-[10px] sm:text-xs font-bold rounded-full cursor-pointer"
-                    >
-                      + {rec}
+            {/* Selected Accommodations Chips */}
+            {accommodations.length > 0 && (
+              <div className="flex flex-wrap gap-1.5 sm:gap-2 mt-1.5">
+                {accommodations.map((acc, index) => (
+                  <span key={index} className="inline-flex items-center gap-1 px-2.5 py-1 sm:px-3.5 sm:py-1.5 bg-[#03045E] text-white text-[10px] sm:text-xs font-bold rounded-md sm:rounded-lg shadow-sm">
+                    {acc}
+                    <button type="button" onClick={() => removeAccom(index)} className="hover:text-red-300 font-extrabold cursor-pointer ml-1">
+                      <span className="sr-only">Remove accommodation {acc}</span>
+                      <span aria-hidden="true">×</span>
                     </button>
-                  ))}
+                  </span>
+                ))}
               </div>
             )}
+
             <p tabIndex="0" className="text-[10px] sm:text-xs text-[#03045E] font-semibold mt-1 rounded focus:outline-none focus:ring-2 focus:ring-[#2C7FFF] focus:px-1">The Smart Engine will only show you jobs that provide these exact accommodations.</p>
           </div>
 
