@@ -761,7 +761,7 @@ const handleAddressType = (e) => {
     <button
       type="button"
       onClick={handleGlobalVoiceToggle}
-      className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md transition-colors z-10 text-[10px] sm:text-xs font-bold uppercase tracking-wider ${isListening ? 'bg-red-500 text-white animate-pulse' : 'text-[#2C7FFF] hover:bg-[#2C7FFF]/10 border border-[#2C7FFF]/30'}`}
+      className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md transition-colors z-10 text-[10px] sm:text-xs font-bold uppercase tracking-wider ${isListening ? 'bg-red-500 text-white animate-pulse' : 'text-[#2C7FFF] border border-[#2C7FFF]/30'}`}
       title="Toggle voice input for all fields"
     >
       <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
