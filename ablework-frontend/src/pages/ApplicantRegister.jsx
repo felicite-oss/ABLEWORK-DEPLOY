@@ -757,53 +757,63 @@ const handleAddressType = (e) => {
             <form onSubmit={handleSubmit} className="flex flex-col gap-7" autoComplete="off">
 
               <div className="flex flex-col gap-4">
-                               <div className="flex flex-col gap-1.5">
-                  <label htmlFor="firstName" tabIndex="0" title="First Name" className="text-xs sm:text-sm font-semibold text-[#03045E] focus:outline-none">First Name <span className="text-[#03045E]">*</span></label>
-                  <div className="relative">
-                    <input 
-                      id="firstName" 
-                      type="text" 
-                      value={firstName} 
-                      onChange={(e) => setFirstName(e.target.value)} 
-                      placeholder="Enter your First Name" 
-                      required 
-                      className="w-full p-3 pr-12 border border-[#03045E]/20 rounded-lg bg-white text-[#03045E] focus:outline-none focus:border-[#2C7FFF] transition" 
-                      title="Please enter your legal first name."
-                      aria-label="First Name. Please enter your legal first name."
-                    />
-                    <button
-                      type="button"
-                      onClick={() => handleVoiceInput('firstName', setFirstName)}
-                      className={`absolute right-3 top-1/2 -translate-y-1/2 p-1.5 rounded-full transition-colors z-10 ${isListening && listeningField === 'firstName' ? 'bg-red-500 text-white animate-pulse' : 'text-[#2C7FFF] hover:bg-[#2C7FFF]/10'}`}
-                      title="Use voice input"
-                    >
-                      <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" /></svg>
-                    </button>
-                  </div>
-                </div>
-                              <div className="flex flex-col gap-1.5">
-                  <label htmlFor="middleName" tabIndex="0" title="Middle Name (Optional)" className="text-xs sm:text-sm font-semibold text-[#03045E] focus:outline-none">Middle Name (Optional)</label>
-                  <div className="relative">
-                    <input 
-                      id="middleName" 
-                      type="text" 
-                      value={middleName} 
-                      onChange={(e) => setMiddleName(e.target.value)} 
-                      placeholder="Enter your Middle Name" 
-                      className="w-full p-3 pr-12 border border-[#03045E]/20 rounded-lg bg-white text-[#03045E] focus:outline-none focus:border-[#2C7FFF] transition" 
-                      title="Please enter your middle name if you have one. This is optional."
-                      aria-label="Middle Name. Please enter your middle name if you have one. This is optional."
-                    />
-                    <button
-                      type="button"
-                      onClick={() => handleVoiceInput('middleName', setMiddleName)}
-                      className={`absolute right-3 top-1/2 -translate-y-1/2 p-1.5 rounded-full transition-colors z-10 ${isListening && listeningField === 'middleName' ? 'bg-red-500 text-white animate-pulse' : 'text-[#2C7FFF] hover:bg-[#2C7FFF]/10'}`}
-                      title="Use voice input"
-                    >
-                      <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" /></svg>
-                    </button>
-                  </div>
-                </div>
+                    <div className="flex flex-col gap-1.5">
+  <div className="flex justify-between items-center w-full">
+    <label htmlFor="firstName" tabIndex="0" title="First Name" className="text-xs sm:text-sm font-semibold text-[#03045E] focus:outline-none">First Name <span className="text-[#03045E]">*</span></label>
+    <button
+      type="button"
+      onClick={() => handleVoiceInput('firstName', setFirstName)}
+      className={`flex items-center gap-1.5 px-2 py-1 rounded-md transition-colors z-10 text-[10px] sm:text-xs font-bold uppercase tracking-wider ${isListening && listeningField === 'firstName' ? 'bg-red-500 text-white animate-pulse' : 'text-[#2C7FFF] hover:bg-[#2C7FFF]/10 border border-[#2C7FFF]/30'}`}
+      title={isListening && listeningField === 'firstName' ? "Stop listening" : "Use voice input"}
+    >
+      <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
+        <path strokeLinecap="round" strokeLinejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
+      </svg>
+      Voice Input: {isListening && listeningField === 'firstName' ? 'ON' : 'OFF'}
+    </button>
+  </div>
+  <div className="relative">
+    <input 
+      id="firstName" 
+      type="text" 
+      value={firstName} 
+      onChange={(e) => setFirstName(e.target.value)} 
+      placeholder="Enter your First Name" 
+      required 
+      className="w-full p-3 border border-[#03045E]/20 rounded-lg bg-white text-[#03045E] focus:outline-none focus:border-[#2C7FFF] transition" 
+      title="Please enter your legal first name."
+      aria-label="First Name. Please enter your legal first name."
+    />
+  </div>
+</div>
+                    <div className="flex flex-col gap-1.5">
+  <div className="flex justify-between items-center w-full">
+    <label htmlFor="middleName" tabIndex="0" title="Middle Name (Optional)" className="text-xs sm:text-sm font-semibold text-[#03045E] focus:outline-none">Middle Name (Optional)</label>
+    <button
+      type="button"
+      onClick={() => handleVoiceInput('middleName', setMiddleName)}
+      className={`flex items-center gap-1.5 px-2 py-1 rounded-md transition-colors z-10 text-[10px] sm:text-xs font-bold uppercase tracking-wider ${isListening && listeningField === 'middleName' ? 'bg-red-500 text-white animate-pulse' : 'text-[#2C7FFF] hover:bg-[#2C7FFF]/10 border border-[#2C7FFF]/30'}`}
+      title={isListening && listeningField === 'middleName' ? "Stop listening" : "Use voice input"}
+    >
+      <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
+        <path strokeLinecap="round" strokeLinejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
+      </svg>
+      Voice Input: {isListening && listeningField === 'middleName' ? 'ON' : 'OFF'}
+    </button>
+  </div>
+  <div className="relative">
+    <input 
+      id="middleName" 
+      type="text" 
+      value={middleName} 
+      onChange={(e) => setMiddleName(e.target.value)} 
+      placeholder="Enter your Middle Name" 
+      className="w-full p-3 border border-[#03045E]/20 rounded-lg bg-white text-[#03045E] focus:outline-none focus:border-[#2C7FFF] transition" 
+      title="Please enter your middle name if you have one. This is optional."
+      aria-label="Middle Name. Please enter your middle name if you have one. This is optional."
+    />
+  </div>
+</div>
                                <div className="flex flex-col gap-1.5">
                   <label htmlFor="lastName" tabIndex="0" title="Last Name" className="text-xs sm:text-sm font-semibold text-[#03045E] focus:outline-none">Last Name <span className="text-[#03045E]">*</span></label>
                   <div className="relative">
