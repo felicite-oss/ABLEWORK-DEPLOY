@@ -536,7 +536,7 @@ const handleLogin = async (e) => {
             >
               Password
             </label>
-            <div className="relative">
+                      <div className="relative">
                          <input
                 id="password"
                 type={showPassword ? "text" : "password"}
@@ -551,7 +551,8 @@ const handleLogin = async (e) => {
                 }}
                 aria-label="Enter your password"
                 title="Enter your password"
-                className={`${inputSize} w-full pr-10 sm:pr-12 ${isContrast ? 'border-2 border-blue-400 bg-black text-white focus:border-blue-300' : 'border-2 border-[#03045E]/30 bg-white text-[#03045E] focus:border-[#2C7FFF]'} rounded-lg sm:rounded-xl focus:outline-none shadow-sm transition`}
+                /* ADDED CLASSES TO HIDE NATIVE BROWSER EYES */
+                className={`${inputSize} w-full pr-10 sm:pr-12 ${isContrast ? 'border-2 border-blue-400 bg-black text-white focus:border-blue-300' : 'border-2 border-[#03045E]/30 bg-white text-[#03045E] focus:border-[#2C7FFF]'} rounded-lg sm:rounded-xl focus:outline-none shadow-sm transition [&::-ms-reveal]:hidden [&::-ms-clear]:hidden [&::-webkit-credentials-auto-fill-button]:hidden`}
                 placeholder="Enter your password"
                 required
               />
@@ -560,7 +561,8 @@ const handleLogin = async (e) => {
                 aria-label="Show password"
                 title="Show password"
                 onClick={() => setShowPassword(!showPassword)}
-                className={`absolute right-3 sm:right-4 top-1/2 -translate-y-1/2 transition cursor-pointer ${isAccessibilityMode ? '!text-white hover:!text-white' : (isContrast ? 'text-white/60 hover:text-white' : 'text-[#03045E]/50 hover:text-[#2C7FFF]')}`}
+                /* CHANGED COLOR TO ALWAYS BE #2C7FFF */
+                className={`absolute right-3 sm:right-4 top-1/2 -translate-y-1/2 transition cursor-pointer ${isAccessibilityMode ? '!text-white hover:!text-white' : (isContrast ? 'text-white/60 hover:text-white' : 'text-[#2C7FFF] hover:text-[#03045E]')}`}
               >
                 {showPassword ? (
                   <svg aria-hidden="true" className={`w-4 h-4 sm:w-5 sm:h-5 ${isAccessibilityMode ? '!text-white !stroke-white' : ''}`} fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
