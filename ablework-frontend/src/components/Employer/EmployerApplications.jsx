@@ -489,44 +489,96 @@ export default function EmployerApplications({ profile, refreshStats }) {
         </div>
       )}
 
-      {selectedApp && (
+           {selectedApp && (
         <div
           className="fixed inset-0 z-[9999999] flex items-center justify-center p-4 backdrop-blur-[1px] animate-in fade-in transition-all duration-300"
           style={{ backgroundColor: (isContrast || isDarkMode) ? 'rgba(0, 0, 0, 0.75)' : 'rgba(72, 71, 71, 0.6)', filter: 'none' }}
         >
-          <div className={`p-4 sm:p-8 rounded-xl sm:rounded-2xl max-w-5xl w-full max-h-[90vh] overflow-y-auto flex flex-col border-2 ${
-            isDark ? 'bg-black border-white text-white' : 'bg-white border-gray-200 text-[#03045E]'
-          }`}>
+          
+          {/* INJECT PRINT STYLES */}
+          <style type="text/css" media="print">
+            {`
+              @media print {
+                body * { visibility: hidden; }
+                #print-section, #print-section * { visibility: visible; }
+                #print-section {
+                  position: absolute;
+                  left: 0;
+                  top: 0;
+                  width: 100%;
+                  background: white !important;
+                  color: black !important;
+                  border: none !important;
+                  box-shadow: none !important;
+                  max-height: none !important;
+                  overflow: visible !important;
+                  padding: 0 !important;
+                  margin: 0 !important;
+                }
+                .no-print { display: none !important; }
+                .print-bg-white { background-color: white !important; }
+                .print-text-black { color: black !important; }
+                .print-border-gray { border-color: #e5e7eb !important; }
+                * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+              }
+            `}
+          </style>
+
+          <div 
+            id="print-section"
+            className={`p-4 sm:p-8 rounded-xl sm:rounded-2xl max-w-5xl w-full max-h-[90vh] overflow-y-auto flex flex-col border-2 print:bg-white print:text-black ${
+              isDark ? 'bg-black border-white text-white' : 'bg-white border-gray-200 text-[#03045E]'
+            }`}
+          >
             
-            <div className={`flex justify-between items-start gap-2 sm:gap-0 mb-4 sm:mb-6 pb-4 sm:pb-6 border-b-2 ${dividerColor}`}>
-                          <div className="pr-4">
-                <h2 className={`text-xl sm:text-3xl font-extrabold ${pageText}`}>{selectedApp.firstname} {selectedApp.lastname}</h2>
-                <p className={`text-xs sm:text-base font-semibold mt-1 ${muted}`}>
+            <div className={`flex justify-between items-start gap-2 sm:gap-0 mb-4 sm:mb-6 pb-4 sm:pb-6 border-b-2 print-border-gray ${dividerColor}`}>
+              <div className="pr-4">
+                <h2 className={`text-xl sm:text-3xl font-extrabold print-text-black ${pageText}`}>{selectedApp.firstname} {selectedApp.lastname}</h2>
+                <p className={`text-xs sm:text-base font-semibold mt-1 print-text-black ${muted}`}>
                   {selectedApp.applicationsList.length > 1 
                     ? `Applied for ${selectedApp.applicationsList.length} different roles.` 
                     : `Applying for: ${selectedApp.job_title}`}
                 </p>
-                <p className={`text-[10px] sm:text-sm font-bold mt-1.5 ${isDark ? 'text-white/60' : 'text-[#03045E]/60'}`}>
+                <p className={`text-[10px] sm:text-sm font-bold mt-1.5 print-text-black ${isDark ? 'text-white/60' : 'text-[#03045E]/60'}`}>
                   Date Applied: {new Date(selectedApp.applied_at).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}
                 </p>
               </div>
-              <button 
-                onClick={() => { setSelectedApp(null); setIsAppDropdownOpen(false); }}
-                className={`p-1.5 sm:p-2 rounded-lg transition-colors border-2 cursor-pointer shrink-0 ${
-                  isDark 
-                    ? 'bg-black text-white border-white hover:bg-white hover:text-black' 
-                    : 'bg-white text-[#03045E] border-gray-200 hover:bg-gray-100'
-                }`}
-                aria-label="Close modal"
-              >
-                <svg className="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-                </svg>
-              </button>
+              
+              {/* Action Buttons (Hidden on Print) */}
+              <div className="flex items-center gap-2 no-print">
+                <button 
+                  onClick={() => window.print()}
+                  className={`px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg font-bold text-[10px] sm:text-sm transition-colors border-2 cursor-pointer flex items-center gap-2 ${
+                    isDark 
+                      ? 'bg-white text-black border-white hover:bg-gray-200' 
+                      : 'bg-[#2C7FFF] text-white border-[#2C7FFF] hover:bg-[#1a5ce6]'
+                  }`}
+                  title="Print or Save as PDF"
+                >
+                  <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+                  </svg>
+                  <span className="hidden sm:inline">Print / PDF</span>
+                </button>
+
+                <button 
+                  onClick={() => { setSelectedApp(null); setIsAppDropdownOpen(false); }}
+                  className={`p-1.5 sm:p-2 rounded-lg transition-colors border-2 cursor-pointer shrink-0 ${
+                    isDark 
+                      ? 'bg-black text-white border-white hover:bg-white hover:text-black' 
+                      : 'bg-white text-[#03045E] border-gray-200 hover:bg-gray-100'
+                  }`}
+                  aria-label="Close modal"
+                >
+                  <svg className="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
+              </div>
             </div>
 
-            {selectedApp.applicationsList.length > 1 && (
-               <div className="mb-6 flex flex-col gap-2 relative">
+                       {selectedApp.applicationsList.length > 1 && (
+               <div className="mb-6 flex flex-col gap-2 relative no-print"> {/* ADD no-print HERE */}
                   <label className={`text-[10px] sm:text-xs font-extrabold uppercase tracking-wider ${subtle}`}>Select Application to Review</label>
                   
                   <button
@@ -666,7 +718,7 @@ export default function EmployerApplications({ profile, refreshStats }) {
                               href={fileUrl}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className={`flex-1 inline-flex items-center justify-center gap-2 px-4 sm:px-6 py-2.5 sm:py-3 text-[10px] sm:text-sm font-bold rounded-lg sm:rounded-xl border-2 shadow-sm transition-all hover:shadow-md ${
+                                                          className={`flex-1 inline-flex items-center justify-center gap-2 px-4 sm:px-6 py-2.5 sm:py-3 text-[10px] sm:text-sm font-bold rounded-lg sm:rounded-xl border-2 shadow-sm transition-all hover:shadow-md print-bg-white print-border-gray print-text-black ${
                                 isDark 
                                   ? 'bg-white text-black border-white' 
                                   : 'bg-[#03045E] text-white border-[#03045E]'
@@ -729,7 +781,7 @@ export default function EmployerApplications({ profile, refreshStats }) {
                   <div className="flex flex-wrap gap-1.5 sm:gap-2">
                     {selectedApp.skills ? 
                       (typeof selectedApp.skills === 'string' ? JSON.parse(selectedApp.skills) : selectedApp.skills).map((skill, i) => (
-                        <span key={i} className={`px-2 sm:px-3 py-0.5 sm:py-1 text-[10px] sm:text-xs font-bold rounded-full border-2 ${
+                                             <span key={i} className={`px-2 sm:px-3 py-0.5 sm:py-1 text-[10px] sm:text-xs font-bold rounded-full border-2 print-bg-white print-border-gray print-text-black ${
                           isDark 
                             ? 'bg-black text-white border-white' 
                             : 'bg-white text-[#03045E] border-gray-200'
@@ -759,7 +811,7 @@ export default function EmployerApplications({ profile, refreshStats }) {
                 </div>
 
                 {selectedApp.cover_letter && selectedApp.cover_letter.trim() !== '' && (
-                  <div className={`p-3 sm:p-5 rounded-lg sm:rounded-xl border-2 ${softPanel}`}>
+                                  <div className={`p-3 sm:p-5 rounded-lg sm:rounded-xl border-2 print-bg-white print-border-gray print-text-black ${softPanel}`}>
                     <h5 className={`text-[10px] sm:text-xs font-extrabold uppercase tracking-wider mb-2 ${subtle}`}>Cover Letter / Message</h5>
                     <p className={`text-xs sm:text-sm font-medium whitespace-pre-wrap leading-relaxed ${pageText}`}>
                       {selectedApp.cover_letter}
@@ -769,7 +821,7 @@ export default function EmployerApplications({ profile, refreshStats }) {
               </div>
             </div>
 
-            <div className={`mt-auto pt-4 sm:pt-6 border-t-2 w-full ${dividerColor}`}>
+            <div className={`mt-auto pt-4 sm:pt-6 border-t-2 w-full no-print ${dividerColor}`}> {/* ADD no-print HERE */}
               {nextSteps.isOpen ? (
                 <div className="flex flex-col gap-3">
                   <label className={`text-xs sm:text-sm font-bold ${pageText}`}>
