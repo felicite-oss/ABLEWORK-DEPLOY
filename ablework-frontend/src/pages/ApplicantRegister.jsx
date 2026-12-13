@@ -11,6 +11,7 @@ import backgroundImg from '../assets/BG.png';
 import icon from 'leaflet/dist/images/marker-icon.png';
 import iconShadow from 'leaflet/dist/images/marker-shadow.png';
 import API_BASE_URL, { MAX_UPLOAD_MB, MAX_UPLOAD_BYTES } from '../../config';
+import useSpeechRecognition from '../hooks/useSpeechRecognition'; // <-- ADD THIS LINE
 
 let DefaultIcon = L.icon({
   iconUrl: icon,
@@ -94,6 +95,9 @@ export default function ApplicantRegister() {
   const [satelliteView, setSatelliteView] = useState(false);
   const [legendOpen, setLegendOpen] = useState(true);
   const [mapExpanded, setMapExpanded] = useState(false);
+  
+  // --- ADD THIS LINE ---
+  const { isListening, startListening, stopListening } = useSpeechRecognition();
 
   useEffect(() => {
     const onKey = (e) => {
@@ -946,7 +950,7 @@ const handleAddressType = (e) => {
 
               
                 <div className="relative flex flex-col gap-1.5 w-full" ref={addressWrapRef}>
-                  <div className="relative w-full mt-2">
+                                   <div className="relative w-full mt-2">
                     <input
                       id="address"
                       type="text"
@@ -966,8 +970,31 @@ const handleAddressType = (e) => {
                       aria-controls="address-suggestions"
                       aria-expanded={showDropdown && suggestions.length > 0}
                       role="combobox"
-                      className="w-full p-3 border border-[#03045E]/20 rounded-lg bg-white text-[#03045E] focus:outline-none focus:border-[#2C7FFF] transition"
+                      /* CHANGED: Added pr-12 */
+                      className="w-full p-3 pr-12 border border-[#03045E]/20 rounded-lg bg-white text-[#03045E] focus:outline-none focus:border-[#2C7FFF] transition"
                     />
+
+                    {/* --- ADDED: VOICE INPUT BUTTON --- */}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (isListening) {
+                          stopListening();
+                        } else {
+                          startListening((text) => {
+                            setAddress((prev) => (prev ? `${prev} ${text}` : text));
+                          });
+                        }
+                      }}
+                      className={`absolute right-3 top-1/2 -translate-y-1/2 p-1.5 rounded-full transition-colors z-10 ${isListening ? 'bg-red-500 text-white animate-pulse' : 'text-[#2C7FFF] hover:bg-[#2C7FFF]/10'}`}
+                      title={isListening ? "Stop listening" : "Use voice input"}
+                      aria-label={isListening ? "Stop listening" : "Use voice input for address"}
+                    >
+                      <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
+                      </svg>
+                    </button>
+                    {/* ---------------------------------- */}
 
                     {showDropdown && suggestions.length > 0 && (
                       <ul
@@ -1479,7 +1506,7 @@ const handleAddressType = (e) => {
                 
                             {/* Primary Input for Semantic SBERT with detailed TalkBack instructions */}
                 <div className="flex flex-col gap-2 mt-1">
-                  <div className="relative w-full">
+                               <div className="relative w-full">
                     <input
                       type="text"
                       value={otherSkill}
@@ -1491,6 +1518,28 @@ const handleAddressType = (e) => {
                       aria-label="Your Skills text input. Describe your abilities in your own words, like a phrase or sentence, and press Enter to add it. Alternatively, you can browse and select from the popular recommendation chips listed below to add skills to your profile."
                     />
                     
+                    {/* --- ADDED: VOICE INPUT BUTTON FOR SKILLS --- */}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (isListening) {
+                          stopListening();
+                        } else {
+                          startListening((text) => {
+                            setOtherSkill((prev) => (prev ? `${prev} ${text}` : text));
+                          });
+                        }
+                      }}
+                      className={`absolute right-[105px] sm:right-[135px] top-1/2 -translate-y-1/2 p-1.5 rounded-full transition-colors z-10 ${isListening ? 'bg-red-500 text-white animate-pulse' : 'text-[#2C7FFF] hover:bg-[#2C7FFF]/10'}`}
+                      title={isListening ? "Stop listening" : "Use voice input"}
+                      aria-label={isListening ? "Stop listening" : "Use voice input for skills"}
+                    >
+                      <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
+                      </svg>
+                    </button>
+                    {/* -------------------------------------------- */}
+
                     {/* Visual 'Press Enter' hint (Hidden from screen readers) */}
                     <div className="absolute right-4 top-1/2 -translate-y-1/2 flex items-center gap-1.5 pointer-events-none opacity-50" aria-hidden="true">
                       <span className="text-[10px] font-black uppercase tracking-widest text-[#03045E]">Press Enter</span>
