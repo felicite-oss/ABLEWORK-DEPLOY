@@ -947,25 +947,37 @@ const handleNextPage = () => {
                         </div>
                       </div>
 
-                      {/* Title & Company Row */}
+                                        {/* Title & Company Row */}
                       <div 
                         tabIndex="0"
                         aria-label={`Job Title: ${job.job_title}. Company: ${job.company_name}.`}
-                        className="flex items-center gap-2 sm:gap-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2C7FFF] rounded-lg p-1 -m-1 w-fit"
+                        className="flex items-start gap-2 sm:gap-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2C7FFF] rounded-lg p-1 -m-1 w-full"
                       >
                         <CompanyLogo logoUrl={job.company_logo} companyName={job.company_name} size="sm" />
-                        <div className="min-w-0">
+                        <div className="min-w-0 flex-1">
                           <h2 aria-hidden="true" className={`text-base sm:text-lg font-extrabold truncate leading-tight ${isDarkScreen ? 'text-white' : 'text-[#03045E]'}`}>
                             {job.job_title}
                           </h2>
                           <p aria-hidden="true" className="text-xs sm:text-sm font-bold text-[#2C7FFF] truncate">
                             {job.company_name}
                           </p>
-                          <p aria-hidden="true" className={`text-[10px] sm:text-xs font-bold mt-0.5 truncate ${isDarkScreen ? 'text-white/70' : 'text-[#03045E]/70'}`}>
-                            {job.job_type || 'Full-time'}
-                            {job.working_hours_per_week != null && ` · ${job.working_hours_per_week} hrs/week`}
-                            {job.work_schedule && ` · ${job.work_schedule}`}
-                          </p>
+                          
+                          {/* FIXED: Uses flex-wrap so it drops to the next line instead of cutting off */}
+                          <div aria-hidden="true" className={`text-[10px] sm:text-xs font-bold mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-1 leading-tight ${isDarkScreen ? 'text-white/70' : 'text-[#03045E]/70'}`}>
+                            <span>{job.job_type || 'Full-time'}</span>
+                            {job.working_hours_per_week != null && (
+                              <>
+                                <span className="opacity-50 font-black">·</span>
+                                <span>{job.working_hours_per_week} hrs/week</span>
+                              </>
+                            )}
+                            {job.work_schedule && (
+                              <>
+                                <span className="opacity-50 font-black">·</span>
+                                <span>{job.work_schedule}</span>
+                              </>
+                            )}
+                          </div>
                         </div>
                       </div>
 
