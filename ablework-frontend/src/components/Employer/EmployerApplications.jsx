@@ -498,36 +498,39 @@ export default function EmployerApplications({ profile, refreshStats }) {
           {/* INJECT PRINT STYLES */}
           <style type="text/css" media="print">
             {`
-              @media print {
-                @page { margin: 1.5cm; }
-                body { margin: 0; padding: 0; background: white !important; }
+                         @media print {
+                @page { margin: 1cm; }
+                body, html { margin: 0 !important; padding: 0 !important; background: white !important; }
                 body * { visibility: hidden; }
                 
-                /* Reset the modal wrapper so the gray box disappears */
+                /* Completely strip the modal wrapper background and positioning */
                 .print-modal-overlay { 
-                  position: static !important; 
+                  position: absolute !important; 
+                  left: 0 !important;
+                  top: 0 !important;
                   display: block !important; 
+                  width: 100% !important;
                   height: auto !important;
                   min-height: 0 !important;
                   background: transparent !important; 
                   padding: 0 !important;
+                  margin: 0 !important;
                   backdrop-filter: none !important;
                 }
                 
                 #print-section, #print-section * { visibility: visible; }
                 
+                /* Override the max-height and overflow of the modal so it doesn't cut off or fill the page */
                 #print-section {
-                  position: absolute;
-                  left: 0;
-                  top: 0;
-                  width: 100%;
+                  position: static !important;
+                  width: 100% !important;
                   height: auto !important;
                   max-height: none !important;
                   background: white !important;
                   border: none !important;
                   box-shadow: none !important;
                   overflow: visible !important;
-                  padding: 0 !important;
+                  padding: 20px !important;
                   margin: 0 !important;
                 }
                 
@@ -751,11 +754,11 @@ export default function EmployerApplications({ profile, refreshStats }) {
                                   ? 'border-gray-300' 
                                   : 'border-[#03045E]'
                               }`}
-                              style={{
+                                                        style={{
                                 backgroundColor: isDark ? '#ffffff' : '#03045E',
                                 color: isDark ? '#000000' : '#ffffff'
                               }}
-                            >sss
+                            >
                               <svg className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24" aria-hidden="true">
                                 <path strokeLinecap="round" strokeLinejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                               </svg>
@@ -832,16 +835,14 @@ export default function EmployerApplications({ profile, refreshStats }) {
                 <div>
                   <h4 className={`text-[10px] sm:text-xs font-extrabold uppercase tracking-wider mb-2 ${subtle}`}>Requested Accommodations</h4>
                   <div className="flex flex-wrap gap-1.5 sm:gap-2">
-                    {selectedApp.accommodations_needed ? 
+                                       {selectedApp.accommodations_needed ? 
                       (typeof selectedApp.accommodations_needed === 'string' ? JSON.parse(selectedApp.accommodations_needed) : selectedApp.accommodations_needed).map((acc, i) => (
-                                              <span key={i} className={`px-2 sm:px-3 py-0.5 sm:py-1 text-[10px] sm:text-xs font-bold rounded-full border-2 print-avoid-break ${
+                        <span key={i} className={`px-2 sm:px-3 py-0.5 sm:py-1 text-[10px] sm:text-xs font-bold rounded-full border-2 print-avoid-break ${
                           isDark 
                             ? 'bg-black text-white border-white' 
                             : 'bg-white text-[#03045E] border-gray-200'
-                        }`} 
-                        style={isDark ? { color: '#000000', backgroundColor: '#ffffff', borderColor: '#e5e7eb' } : {}}
-                        >
-                          {skill}
+                        }`}>
+                          {acc} {/* ✅ FIXED: Changed skill to acc */}
                         </span>
                       ))
                     : <span className={`text-xs sm:text-sm ${subtle}`}>None requested</span>}
