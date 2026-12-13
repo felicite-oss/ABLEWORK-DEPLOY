@@ -527,11 +527,17 @@ export default function EmployerApplications({ profile, refreshStats }) {
                   color: black !important; border-color: #e5e7eb !important;
                 }
                 
-                .no-print { display: none !important; }
+                           .no-print { display: none !important; }
+                .print-only { display: block !important; }
                 .print-avoid-break { page-break-inside: avoid; }
                 
                 /* Force embedded documents to show and size properly */
-                iframe { height: 900px !important; border: 1px solid #e5e7eb !important; page-break-inside: avoid; }
+                iframe, object, embed { 
+                  width: 100% !important;
+                  height: 900px !important; 
+                  border: 1px solid #e5e7eb !important; 
+                  page-break-inside: avoid; 
+                }
               }
             `}
           </style>
@@ -769,7 +775,7 @@ export default function EmployerApplications({ profile, refreshStats }) {
                     )}
                   </div>
 
-                  {/* ✅ 2. THESE ACTUAL DOCUMENTS ONLY SHOW IN PRINT (hidden print:block) */}
+                  {/* ✅ 2. THESE ACTUAL DOCUMENTS ONLY SHOW IN PRINT */}
                   <div className="hidden print:block w-full mt-4">
                     {selectedApp.resume_path && (
                       <div className="w-full mb-8 print-avoid-break">
@@ -779,9 +785,14 @@ export default function EmployerApplications({ profile, refreshStats }) {
                           const fileUrl = rawPath.startsWith('http://') || rawPath.startsWith('https://') ? rawPath : `${API_BASE_URL}/uploads/${rawPath.replace(/^uploads[\\/]/, '')}`;
                           const isPdf = fileUrl.toLowerCase().endsWith('.pdf');
                           const isImage = /\.(jpg|jpeg|png|webp|gif)$/i.test(fileUrl);
-                          if (isPdf) return <iframe src={fileUrl} className="w-full h-[800px] border-2 border-gray-300" title="Applicant Resume" />;
+                          
+                          if (isPdf) return (
+                            <object data={fileUrl} type="application/pdf" className="w-full h-[800px] border-2 border-gray-300">
+                              <p className="text-xs text-black">PDF cannot be displayed in print. <a href={fileUrl} target="_blank" rel="noopener noreferrer" className="text-blue-500 underline">Click here to open</a></p>
+                            </object>
+                          );
                           if (isImage) return <img src={fileUrl} alt="Applicant Resume" className="max-w-full h-auto border-2 border-gray-300" />;
-                          return <p>Document format not supported for inline print. URL: {fileUrl}</p>;
+                          return <p className="text-xs text-black">Format not supported. <a href={fileUrl} target="_blank" rel="noopener noreferrer" className="text-blue-500 underline">Click here to view</a></p>;
                         })()}
                       </div>
                     )}
@@ -794,9 +805,14 @@ export default function EmployerApplications({ profile, refreshStats }) {
                           const certUrl = rawCertPath.startsWith('http://') || rawCertPath.startsWith('https://') ? rawCertPath : `${API_BASE_URL}/uploads/${rawCertPath.replace(/^uploads[\\/]/, '')}`;
                           const isPdf = certUrl.toLowerCase().endsWith('.pdf');
                           const isImage = /\.(jpg|jpeg|png|webp|gif)$/i.test(certUrl);
-                          if (isPdf) return <iframe src={certUrl} className="w-full h-[800px] border-2 border-gray-300" title="Applicant Certificate" />;
+                          
+                          if (isPdf) return (
+                            <object data={certUrl} type="application/pdf" className="w-full h-[800px] border-2 border-gray-300">
+                              <p className="text-xs text-black">PDF cannot be displayed in print. <a href={certUrl} target="_blank" rel="noopener noreferrer" className="text-blue-500 underline">Click here to open</a></p>
+                            </object>
+                          );
                           if (isImage) return <img src={certUrl} alt="Applicant Certificate" className="max-w-full h-auto border-2 border-gray-300" />;
-                          return <p>Document format not supported for inline print. URL: {certUrl}</p>;
+                          return <p className="text-xs text-black">Format not supported. <a href={certUrl} target="_blank" rel="noopener noreferrer" className="text-blue-500 underline">Click here to view</a></p>;
                         })()}
                       </div>
                     )}
@@ -827,7 +843,7 @@ export default function EmployerApplications({ profile, refreshStats }) {
                 <div>
                   <h4 className={`text-[10px] sm:text-xs font-extrabold uppercase tracking-wider mb-2 ${subtle}`}>Requested Accommodations</h4>
                   <div className="flex flex-wrap gap-1.5 sm:gap-2">
-                                     {selectedApp.accommodations_needed ? 
+                                                   {selectedApp.accommodations_needed ? 
                       (typeof selectedApp.accommodations_needed === 'string' ? JSON.parse(selectedApp.accommodations_needed) : selectedApp.accommodations_needed).map((acc, i) => (
                         <span key={i} className={`px-2 sm:px-3 py-0.5 sm:py-1 text-[10px] sm:text-xs font-bold rounded-full border-2 ${
                           isDark 
