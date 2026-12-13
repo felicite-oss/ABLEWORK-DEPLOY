@@ -503,7 +503,6 @@ export default function EmployerApplications({ profile, refreshStats }) {
                 body, html { margin: 0 !important; padding: 0 !important; background: white !important; }
                 body * { visibility: hidden; }
                 
-                /* Reset the modal wrapper so no gray box appears */
                 .print-modal-overlay { 
                   position: absolute !important; left: 0 !important; top: 0 !important;
                   display: block !important; width: 100% !important; height: auto !important; min-height: 0 !important;
@@ -514,40 +513,22 @@ export default function EmployerApplications({ profile, refreshStats }) {
                 #print-section, #print-section * { visibility: visible; }
                 
                 #print-section {
-                  position: static !important;
-                  width: 100% !important;
-                  height: auto !important;
-                  max-height: none !important;
-                  min-height: 0 !important;
-                  background: white !important;
-                  border: none !important;
-                  box-shadow: none !important;
-                  overflow: visible !important;
-                  padding: 0 !important;
-                  margin: 0 !important;
-                  display: block !important;
+                  position: static !important; width: 100% !important; height: auto !important;
+                  max-height: none !important; min-height: 0 !important; background: white !important;
+                  border: none !important; box-shadow: none !important; overflow: visible !important;
+                  padding: 0 !important; margin: 0 !important; display: block !important;
                 }
                 
-                /* Force all text, backgrounds, and borders to be print-friendly */
-                #print-section, 
-                #print-section div, 
-                #print-section span, 
-                #print-section p, 
-                #print-section a, 
-                #print-section h2, 
-                #print-section h3, 
-                #print-section h4, 
-                #print-section h5, 
-                #print-section li { 
-                  background-color: transparent !important; 
-                  background: transparent !important;
-                  color: black !important; 
-                  border-color: #e5e7eb !important;
+                #print-section, #print-section div, #print-section span, #print-section p, 
+                #print-section a, #print-section h2, #print-section h3, #print-section h4, 
+                #print-section h5, #print-section li { 
+                  background-color: transparent !important; background: transparent !important;
+                  color: black !important; border-color: #e5e7eb !important;
                 }
                 
                 .no-print { display: none !important; }
                 .print-avoid-break { page-break-inside: avoid; }
-                iframe { height: 900px !important; border: none !important; }
+                iframe { height: 800px !important; border: 1px solid #e5e7eb !important; page-break-inside: avoid; }
               }
             `}
           </style>
@@ -570,9 +551,7 @@ export default function EmployerApplications({ profile, refreshStats }) {
                 <button 
                   onClick={() => window.print()}
                   className={`px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg font-bold text-[10px] sm:text-sm transition-colors border-2 cursor-pointer flex items-center gap-2 ${
-                    isDark 
-                      ? 'bg-white text-black border-white hover:bg-gray-200' 
-                      : 'bg-[#2C7FFF] text-white border-[#2C7FFF] hover:bg-[#1a5ce6]'
+                    isDark ? 'bg-white text-black border-white hover:bg-gray-200' : 'bg-[#2C7FFF] text-white border-[#2C7FFF] hover:bg-[#1a5ce6]'
                   }`}
                   title="Print or Save as PDF"
                 >
@@ -585,9 +564,7 @@ export default function EmployerApplications({ profile, refreshStats }) {
                 <button 
                   onClick={() => { setSelectedApp(null); setIsAppDropdownOpen(false); }}
                   className={`p-1.5 sm:p-2 rounded-lg transition-colors border-2 cursor-pointer shrink-0 ${
-                    isDark 
-                      ? 'bg-black text-white border-white hover:bg-white hover:text-black' 
-                      : 'bg-white text-[#03045E] border-gray-200 hover:bg-gray-100'
+                    isDark ? 'bg-black text-white border-white hover:bg-white hover:text-black' : 'bg-white text-[#03045E] border-gray-200 hover:bg-gray-100'
                   }`}
                   aria-label="Close modal"
                 >
@@ -598,8 +575,8 @@ export default function EmployerApplications({ profile, refreshStats }) {
               </div>
             </div>
 
-                       {selectedApp.applicationsList.length > 1 && (
-               <div className="mb-6 flex flex-col gap-2 relative no-print"> {/* ADD no-print */}
+            {selectedApp.applicationsList.length > 1 && (
+               <div className="mb-6 flex flex-col gap-2 relative no-print">
                   <label className={`text-[10px] sm:text-xs font-extrabold uppercase tracking-wider ${subtle}`}>Select Application to Review</label>
                   
                   <button
@@ -720,7 +697,7 @@ export default function EmployerApplications({ profile, refreshStats }) {
               </div>
             )}
 
-                        <div className="flex flex-col gap-6 sm:gap-8 mb-6">
+                  <div className="flex flex-col gap-6 sm:gap-8 mb-6">
               
               <div className="flex flex-col gap-4 sm:gap-6">
                 <div>
@@ -769,7 +746,7 @@ export default function EmployerApplications({ profile, refreshStats }) {
                   <h4 className={`text-[10px] sm:text-xs font-extrabold uppercase tracking-wider mb-3 sm:mb-4 print-text-black ${subtle}`}>Application Documents</h4>
                   
                   <div className="flex flex-col gap-6">
-                    {/* RESUME PREVIEW */}
+                    {/* RESUME EMBED */}
                     <div className="w-full print-avoid-break">
                       <h5 className={`text-xs font-bold mb-2 print-text-black ${pageText}`}>Resume</h5>
                       {selectedApp.resume_path ? (
@@ -784,7 +761,7 @@ export default function EmployerApplications({ profile, refreshStats }) {
 
                           if (isPdf) {
                             return (
-                              <div className="w-full h-[500px] border-2 rounded-xl overflow-hidden shadow-sm print:border-gray-300 print:h-auto print:overflow-visible">
+                              <div className="w-full h-[500px] border-2 rounded-xl overflow-hidden shadow-sm print:border-gray-300 print:h-[800px] print:overflow-visible">
                                 <iframe src={fileUrl} className="w-full h-full border-none" title="Applicant Resume" />
                               </div>
                             );
@@ -796,17 +773,7 @@ export default function EmployerApplications({ profile, refreshStats }) {
                             );
                           } else {
                             return (
-                              <a 
-                                href={fileUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className={`inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-bold rounded-lg border-2 shadow-sm transition-all hover:shadow-md print-bg-white print-border-gray print-text-black ${
-                                  isDark ? 'bg-white text-black border-white' : 'bg-[#03045E] text-white border-[#03045E]'
-                                }`}
-                              >
-                                <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
-                                  <path strokeLinecap="round" strokeLinejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                                </svg>
+                              <a href={fileUrl} target="_blank" rel="noopener noreferrer" className={`inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-bold rounded-lg border-2 shadow-sm print-bg-white print-border-gray print-text-black ${isDark ? 'bg-white text-black border-white' : 'bg-[#03045E] text-white border-[#03045E]'}`}>
                                 <span>View / Download Attached Resume</span>
                               </a>
                             );
@@ -819,7 +786,7 @@ export default function EmployerApplications({ profile, refreshStats }) {
                       )}
                     </div>
 
-                    {/* CERTIFICATE PREVIEW */}
+                    {/* CERTIFICATE EMBED */}
                     <div className="w-full print-avoid-break">
                       <h5 className={`text-xs font-bold mb-2 print-text-black ${pageText}`}>Certificate</h5>
                       {selectedApp.certificate_path ? (
@@ -834,7 +801,7 @@ export default function EmployerApplications({ profile, refreshStats }) {
 
                           if (isPdf) {
                             return (
-                              <div className="w-full h-[500px] border-2 rounded-xl overflow-hidden shadow-sm print:border-gray-300 print:h-auto print:overflow-visible">
+                              <div className="w-full h-[500px] border-2 rounded-xl overflow-hidden shadow-sm print:border-gray-300 print:h-[800px] print:overflow-visible">
                                 <iframe src={certUrl} className="w-full h-full border-none" title="Applicant Certificate" />
                               </div>
                             );
@@ -846,17 +813,7 @@ export default function EmployerApplications({ profile, refreshStats }) {
                             );
                           } else {
                             return (
-                              <a 
-                                href={certUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className={`inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-bold rounded-lg border-2 shadow-sm transition-all hover:shadow-md print-bg-white print-border-gray print-text-black ${
-                                  isDark ? 'bg-white text-black border-white' : 'bg-[#03045E] text-white border-[#03045E]'
-                                }`}
-                              >
-                                <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
-                                  <path strokeLinecap="round" strokeLinejoin="round" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" />
-                                </svg>
+                              <a href={certUrl} target="_blank" rel="noopener noreferrer" className={`inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-bold rounded-lg border-2 shadow-sm print-bg-white print-border-gray print-text-black ${isDark ? 'bg-white text-black border-white' : 'bg-[#03045E] text-white border-[#03045E]'}`}>
                                 <span>View / Download Certificate</span>
                               </a>
                             );
@@ -869,12 +826,11 @@ export default function EmployerApplications({ profile, refreshStats }) {
                       )}
                     </div>
                   </div>
-
                 </div>
               </div>
             </div>
 
-                   <div className={`mt-auto pt-4 sm:pt-6 border-t-2 w-full no-print ${dividerColor}`}> {/* ADD no-print */}
+            <div className={`mt-auto pt-4 sm:pt-6 border-t-2 w-full no-print ${dividerColor}`}>
               {nextSteps.isOpen ? (
                 <div className="flex flex-col gap-3">
                   <label className={`text-xs sm:text-sm font-bold ${pageText}`}>
