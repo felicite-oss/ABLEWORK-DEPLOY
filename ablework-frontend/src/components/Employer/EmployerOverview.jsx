@@ -1,7 +1,7 @@
 import React, { useContext, useState, useEffect } from 'react';
 import { AccessibilityContext } from '../../context/AccessibilityContext';
 import { useColorPalette } from '../../context/ColorPaletteContext';
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, Legend, AreaChart, Area } from 'recharts';
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, Legend } from 'recharts';
 import API_BASE_URL from '../../../config';
 
 const mockChartData = [
@@ -23,33 +23,20 @@ const mockDisabilityData = [
   { name: 'Deafblindness', value: 5, color: '#6B7280' }, 
 ];
 
-// Updated to include percentage (value) and top skills for each position
+// Added topSkills array to each position
 const mockJobPositionData = [
-  { name: 'Software Engineer', value: 45, count: 18, color: '#2C7FFF', key: 'se' },
-  { name: 'Data Analyst', value: 30, count: 12, color: '#10B981', key: 'da' },
-  { name: 'Customer Support', value: 15, count: 6, color: '#03045E', key: 'cs' },
-  { name: 'Graphic Designer', value: 10, count: 4, color: '#8B5CF6', key: 'gd' },
+  { name: 'Software Engineer', value: 45, count: 18, color: '#2C7FFF', key: 'se', topSkills: ['React', 'Python', 'Node.js'] },
+  { name: 'Data Analyst', value: 30, count: 12, color: '#10B981', key: 'da', topSkills: ['SQL', 'Tableau', 'Excel'] },
+  { name: 'Customer Support', value: 15, count: 6, color: '#03045E', key: 'cs', topSkills: ['Communication', 'CRM', 'Zendesk'] },
+  { name: 'Graphic Designer', value: 10, count: 4, color: '#8B5CF6', key: 'gd', topSkills: ['Figma', 'Adobe CC', 'UI/UX'] },
 ];
 
-const staticPositionChartData = [
-  { name: '1', se: 20, da: 15, cs: 10, gd: 5 },
-  { name: '3', se: 40, da: 35, cs: 25, gd: 20 },
-  { name: '7', se: 30, da: 50, cs: 35, gd: 15 },
-  { name: '11', se: 55, da: 40, cs: 20, gd: 35 },
-  { name: '13', se: 45, da: 65, cs: 40, gd: 10 },
-  { name: '17', se: 70, da: 45, cs: 50, gd: 30 },
-  { name: '21', se: 60, da: 30, cs: 45, gd: 25 },
-  { name: '25', se: 85, da: 60, cs: 25, gd: 45 },
-  { name: '29', se: 70, da: 75, cs: 40, gd: 30 },
-  { name: '31', se: 90, da: 50, cs: 60, gd: 40 },
-];
-
-// Updated to show the top skill applied for each specific position
 const mockTopSkillsData = [
-  { name: 'Software Engineer', topSkill: 'React / Frontend', count: 18, color: '#2C7FFF' },
-  { name: 'Data Analyst', topSkill: 'SQL / Data Entry', count: 12, color: '#10B981' },
-  { name: 'Customer Support', topSkill: 'Communication', count: 6, color: '#03045E' },
-  { name: 'Graphic Designer', topSkill: 'Figma / UI/UX', count: 4, color: '#8B5CF6' },
+  { name: 'React / Frontend', count: 25, color: '#2C7FFF' },
+  { name: 'Customer Service', count: 18, color: '#10B981' },
+  { name: 'Data Entry', count: 14, color: '#03045E' },
+  { name: 'Python / Backend', count: 10, color: '#8B5CF6' },
+  { name: 'Communication', count: 8, color: '#EC4899' },
 ];
 
 const getLogoUrl = (logoPath) => {
@@ -407,7 +394,7 @@ export default function EmployerOverview({ profile, stats, setActiveTab }) {
       {/* JOB POSITION & SKILLS BREAKDOWN SECTION */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6 mt-4 sm:mt-6">
         
-        {/* 1. Percentage of Applicants by Position (Static Chart Style) */}
+        {/* 1. Percentage of Applicants by Position (Updated to Donut + Skills) */}
         <div className={`p-4 sm:p-8 rounded-xl sm:rounded-2xl border shadow-sm flex flex-col h-auto ${isDark ? 'bg-black border-white/20' : 'bg-[#10B981]/5 border-[#03045E]/10'}`}>
           
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 w-full">
@@ -421,7 +408,7 @@ export default function EmployerOverview({ profile, stats, setActiveTab }) {
             </div>
             
             <div className="flex flex-wrap items-center gap-4">
-              {/* Legend mapped from position data - ADDED PERCENTAGE HERE */}
+              {/* Legend mapped from position data */}
               <div className="flex flex-wrap gap-3">
                 {(stats?.jobPositionData || mockJobPositionData).map((item, idx) => (
                   <div key={idx} className="flex items-center gap-1.5">
@@ -444,50 +431,70 @@ export default function EmployerOverview({ profile, stats, setActiveTab }) {
             </div>
           </div>
 
-          <p className={`text-[10px] sm:text-sm font-semibold ${isDark ? 'text-gray-300' : 'text-[#03045E]/80'} mb-2`}>Trend of applications and top skills per job posting.</p>
+          <p className={`text-[10px] sm:text-sm font-semibold ${isDark ? 'text-gray-300' : 'text-[#03045E]/80'} mb-2`}>Percentage of applicants per position and their most common skills.</p>
           
-          <div className="flex-1 w-full min-h-[320px] mt-4">
-            <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={staticPositionChartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-                <defs>
-                  {(stats?.jobPositionData || mockJobPositionData).map((item, idx) => (
-                    <linearGradient key={idx} id={`color-${item.key}`} x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor={item.color} stopOpacity={0.3}/>
-                      <stop offset="95%" stopColor={item.color} stopOpacity={0}/>
-                    </linearGradient>
-                  ))}
-                </defs>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={isDark ? '#ffffff' : '#03045E'} strokeOpacity={0.15} />
-                <XAxis 
-                  dataKey="name" 
-                  tick={{ fontSize: 10, fill: (isDark || isHighContrastOrDarkComfort) ? '#ffffff' : '#03045E', fontWeight: 'bold' }} 
-                  axisLine={false} 
-                  tickLine={false} 
-                  dy={10} 
-                />
-                <YAxis 
-                  tick={{ fontSize: 10, fill: (isDark || isHighContrastOrDarkComfort) ? '#ffffff' : '#03045E', fontWeight: 'bold' }} 
-                  axisLine={false} 
-                  tickLine={false} 
-                />
-                <Tooltip 
-                  contentStyle={{ borderRadius: '16px', border: isDark ? '2px solid #ffffff' : '1px solid #03045E10', boxShadow: '0 10px 30px rgba(3,4,94,0.1)', backgroundColor: isDark ? '#000000' : '#ffffff', color: isDark ? '#ffffff' : '#03045E', fontWeight: 'bold' }}
-                />
-                {(stats?.jobPositionData || mockJobPositionData).map((item, idx) => (
-                  <Area 
-                    key={idx}
-                    type="monotone" 
-                    dataKey={item.key} 
-                    name={item.name} // Added name to show in tooltip
-                    stroke={item.color} 
-                    fillOpacity={1} 
-                    fill={`url(#color-${item.key})`} 
-                    strokeWidth={2.5} 
-                    activeDot={{ r: 6, fill: item.color, stroke: isDark ? '#000000' : '#ffffff', strokeWidth: 2 }}
+          <div className="flex flex-col lg:flex-row items-center gap-6 mt-4 w-full flex-1">
+            {/* Donut Chart for Percentages */}
+            <div className="w-full lg:w-1/2 h-[260px] relative">
+              <ResponsiveContainer width="100%" height="100%">
+                <PieChart>
+                  <Pie
+                    data={stats?.jobPositionData || mockJobPositionData}
+                    cx="50%"
+                    cy="50%"
+                    innerRadius={70}
+                    outerRadius={100}
+                    paddingAngle={5}
+                    dataKey="value"
+                    stroke="none"
+                  >
+                    {(stats?.jobPositionData || mockJobPositionData).map((entry, index) => (
+                      <Cell key={`cell-${index}`} fill={entry.color} />
+                    ))}
+                  </Pie>
+                  <Tooltip
+                    formatter={(value, name, props) => [`${value}% (${props.payload.count || 0} applicants)`, name]}
+                    contentStyle={{
+                      borderRadius: '16px',
+                      border: isDark ? '2px solid #ffffff' : '1px solid #03045E10',
+                      boxShadow: '0 10px 30px rgba(3,4,94,0.1)',
+                      backgroundColor: isDark ? '#000000' : '#ffffff',
+                      color: isDark ? '#ffffff' : '#03045E',
+                      fontWeight: 'bold'
+                    }}
                   />
-                ))}
-              </AreaChart>
-            </ResponsiveContainer>
+                </PieChart>
+              </ResponsiveContainer>
+              {/* Center Total Text */}
+              <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                <span className={`text-3xl font-black ${isDark ? 'text-white' : 'text-[#03045E]'}`}>
+                  {(stats?.jobPositionData || mockJobPositionData).reduce((acc, curr) => acc + (curr.count || 0), 0)}
+                </span>
+                <span className={`text-[10px] font-bold uppercase tracking-wider ${isDark ? 'text-gray-400' : 'text-[#03045E]/60'}`}>Total Apps</span>
+              </div>
+            </div>
+
+            {/* Skills Breakdown List per Position */}
+            <div className="w-full lg:w-1/2 flex flex-col gap-3">
+              {(stats?.jobPositionData || mockJobPositionData).map((pos, idx) => (
+                <div key={idx} className={`p-3 rounded-xl border flex flex-col gap-2 transition-all hover:scale-[1.02] ${isDark ? 'bg-zinc-900 border-white/10' : 'bg-white border-[#03045E]/10 shadow-sm'}`}>
+                  <div className="flex justify-between items-center">
+                    <div className="flex items-center gap-2">
+                      <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: pos.color }}></span>
+                      <span className={`text-xs font-bold ${isDark ? 'text-white' : 'text-[#03045E]'}`}>{pos.name}</span>
+                    </div>
+                    <span className={`text-xs font-black`} style={{ color: pos.color }}>{pos.value}%</span>
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {(pos.topSkills || []).map((skill, sIdx) => (
+                      <span key={sIdx} className={`text-[10px] font-semibold px-2 py-0.5 rounded-md border ${isDark ? 'bg-black text-white border-white/20' : 'bg-[#f4f4f4] text-[#03045E] border-[#03045E]/10'}`}>
+                        {skill}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
 
@@ -504,7 +511,7 @@ export default function EmployerOverview({ profile, stats, setActiveTab }) {
             </div>
             <span className={`text-[10px] sm:text-xs font-bold ${isDark ? 'text-white bg-black border-white/20' : 'text-[#03045E] bg-white border-[#03045E]/20'} px-2 sm:px-3 py-0.5 sm:py-1 rounded-full border whitespace-nowrap`}>Most Common</span>
           </div>
-          <p className={`text-[10px] sm:text-sm font-semibold ${isDark ? 'text-gray-300' : 'text-[#03045E]/80'} mb-6`}>The most common skills applied for each job position.</p>
+          <p className={`text-[10px] sm:text-sm font-semibold ${isDark ? 'text-gray-300' : 'text-[#03045E]/80'} mb-6`}>The most common skills found across all job applications.</p>
           
           {(() => {
             const skillsData = stats?.topSkillsData || mockTopSkillsData;
@@ -516,8 +523,7 @@ export default function EmployerOverview({ profile, stats, setActiveTab }) {
                       <div className={`w-8 h-8 rounded-full flex items-center justify-center font-black text-sm ${isDark ? 'bg-[#2C7FFF]/20 text-[#2C7FFF]' : 'bg-[#03045E]/10 text-[#03045E]'}`}>
                         #{index + 1}
                       </div>
-                      {/* UPDATED TO SHOW POSITION AND SKILL */}
-                      <span className={`text-sm font-bold ${isDark ? 'text-white' : 'text-[#03045E]'}`}>{skill.name}: {skill.topSkill}</span>
+                      <span className={`text-sm font-bold ${isDark ? 'text-white' : 'text-[#03045E]'}`}>{skill.name}</span>
                     </div>
                     <div className="flex items-center gap-2">
                       <span className={`text-xs font-black px-2.5 py-1 rounded-md ${isDark ? 'bg-black text-white border border-white/20' : 'bg-[#f4f4f4] text-[#03045E] border border-[#03045E]/20'}`}>
@@ -536,7 +542,7 @@ export default function EmployerOverview({ profile, stats, setActiveTab }) {
                   <div>
                     <h4 className={`text-sm font-black ${isDark ? 'text-white' : 'text-[#03045E]'}`}>Talent Insight</h4>
                     <p className={`text-xs font-semibold mt-1 leading-relaxed ${isDark ? 'text-white/90' : 'text-[#03045E]'}`}>
-                      The most in-demand skill among your applicants is <span className={`font-bold underline decoration-2 underline-offset-2 ${isDark ? 'text-white decoration-[#2C7FFF]' : 'text-[#2C7FFF] decoration-[#2C7FFF]'}`}>{skillsData[0]?.topSkill}</span> for <span className={`font-bold underline decoration-2 underline-offset-2 ${isDark ? 'text-white decoration-[#2C7FFF]' : 'text-[#2C7FFF] decoration-[#2C7FFF]'}`}>{skillsData[0]?.name}</span>. Consider highlighting this in your next job post!
+                      The most in-demand skill among your applicants is <span className={`font-bold underline decoration-2 underline-offset-2 ${isDark ? 'text-white decoration-[#2C7FFF]' : 'text-[#2C7FFF] decoration-[#2C7FFF]'}`}>{skillsData[0]?.name}</span>. Consider highlighting this in your next job post!
                     </p>
                   </div>
                 </div>
