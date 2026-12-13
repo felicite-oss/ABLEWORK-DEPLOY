@@ -1,4 +1,4 @@
-import { useContext, useState, useEffect } from 'react';
+import { useContext, useState, useEffect, useRef } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { AccessibilityContext } from '../context/AccessibilityContext';
 import { useColorPalette } from '../context/ColorPaletteContext';
@@ -6,6 +6,7 @@ import lightLogo from '../assets/LIGHT MODE.png';
 import darkLogo from '../assets/DARK MODE.png';
 import backgroundImg from '../assets/BG.png';
 import  API_BASE_URL  from '../../config';
+import useSpeechRecognition from '../hooks/useSpeechRecognition'; // <-- ADD THIS LINE
 
 export default function Login() {
   const { mode } = useContext(AccessibilityContext);
@@ -19,25 +20,30 @@ export default function Login() {
   const [isOpen, setIsOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
+   const [showPassword, setShowPassword] = useState(false);
   const [loginRole, setLoginRole] = useState('');
 
   // --- ADD THESE LINES ---
   const { isListening, startListening, stopListening } = useSpeechRecognition();
+  
+  // Tracks the currently focused input so we know where to insert the text
+  const focusedInputRef = useRef({ setter: null, name: 'email' });
 
-  const handleEmailVoiceInput = () => {
+  const handleGlobalVoiceToggle = () => {
     if (isListening) {
       stopListening();
     } else {
       startListening((text) => {
-        // Remove spaces from the dictation as emails don't have spaces
-        const cleanText = text.replace(/\s+/g, '').toLowerCase();
-        setEmail((prev) => (prev ? `${prev}${cleanText}` : cleanText));
+        if (focusedInputRef.current.setter) {
+          focusedInputRef.current.setter((prev) => (prev ? `${prev} ${text}` : text));
+        } else {
+          // Fallback to email if nothing is focused
+          setEmail((prev) => (prev ? `${prev} ${text}` : text));
+        }
       });
     }
   };
   // ------------------------
-  
 
    useEffect(() => {
     setEmail('');
@@ -466,7 +472,7 @@ const handleLogin = async (e) => {
       ) : (
         <>
                   <div className="flex flex-col gap-1.5 sm:gap-2">
-            {/* Wrapper to align label and mic button */}
+            {/* Wrapper to align label and voice button */}
             <div className="flex justify-between items-center w-full">
               <label
                 id="email-label"
@@ -478,26 +484,24 @@ const handleLogin = async (e) => {
               >
                 Email Address
               </label>
-              
-              {/* MICROPHONE BUTTON */}
+
+              {/* GLOBAL VOICE INPUT BUTTON */}
               <button
                 type="button"
-                onClick={handleEmailVoiceInput}
-                className={`flex items-center justify-center p-1.5 rounded-full transition-colors z-10 ${
+                onClick={handleGlobalVoiceToggle}
+                className={`flex items-center gap-1.5 px-2 py-1 rounded-md transition-colors z-10 text-[10px] sm:text-xs font-bold uppercase tracking-wider ${
                   isListening 
                     ? 'bg-red-500 text-white animate-pulse' 
-                    : isAccessibilityMode 
-                      ? '!text-white hover:!bg-white/20' 
-                      : isContrast 
-                        ? 'text-[#2C7FFF] hover:bg-[#2C7FFF]/20' 
-                        : 'text-[#2C7FFF] hover:bg-[#2C7FFF]/10'
+                    : isContrast 
+                      ? 'text-white border border-white/30 hover:bg-white/10' 
+                      : 'text-[#2C7FFF] hover:bg-[#2C7FFF]/10 border border-[#2C7FFF]/30'
                 }`}
-                title={isListening ? "Stop listening" : "Use voice input for email"}
-                aria-label={isListening ? "Stop listening" : "Use voice input for email"}
+                title="Toggle voice input for all fields"
               >
-                <svg className="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
+                <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
                 </svg>
+                Voice Input: {isListening ? 'ON' : 'OFF'}
               </button>
             </div>
 
@@ -509,7 +513,10 @@ const handleLogin = async (e) => {
               onChange={(e) => setEmail(e.target.value)}
               autoComplete="off"
               readOnly
-              onFocus={(e) => e.target.removeAttribute('readOnly')}
+              onFocus={(e) => {
+                e.target.removeAttribute('readOnly');
+                focusedInputRef.current = { setter: setEmail, name: 'email' };
+              }}
               aria-label="Enter your email"
               title="Enter your email"
               className={`${inputSize} ${isContrast ? 'border-2 border-blue-400 bg-black text-white focus:border-blue-300' : 'border-2 border-[#03045E]/30 bg-white text-[#03045E] focus:border-[#2C7FFF]'} rounded-lg sm:rounded-xl focus:outline-none shadow-sm transition`}
@@ -530,7 +537,7 @@ const handleLogin = async (e) => {
               Password
             </label>
             <div className="relative">
-              <input
+                         <input
                 id="password"
                 type={showPassword ? "text" : "password"}
                 name="password"
@@ -538,7 +545,10 @@ const handleLogin = async (e) => {
                 onChange={(e) => setPassword(e.target.value)}
                 autoComplete="off"
                 readOnly
-                onFocus={(e) => e.target.removeAttribute('readOnly')}
+                onFocus={(e) => {
+                  e.target.removeAttribute('readOnly');
+                  focusedInputRef.current = { setter: setPassword, name: 'password' };
+                }}
                 aria-label="Enter your password"
                 title="Enter your password"
                 className={`${inputSize} w-full pr-10 sm:pr-12 ${isContrast ? 'border-2 border-blue-400 bg-black text-white focus:border-blue-300' : 'border-2 border-[#03045E]/30 bg-white text-[#03045E] focus:border-[#2C7FFF]'} rounded-lg sm:rounded-xl focus:outline-none shadow-sm transition`}
