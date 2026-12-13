@@ -281,7 +281,7 @@ export default function EmployerApplications({ profile, refreshStats }) {
         </div>
       </div>
       
-      <div className={`flex gap-1 p-1 sm:gap-2 sm:p-2 rounded-xl sm:rounded-2xl border-2 w-full overflow-x-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:'none'] [scrollbar-width:'none'] ${panelBg}`}>
+                                                      <div className={`flex gap-1 p-1 sm:gap-2 sm:p-2 rounded-xl sm:rounded-2xl border-2 w-full overflow-x-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:'none'] [scrollbar-width:'none'] ${panelBg}`}>
         {tabs.map(tab => {
           const count = tab === 'All' 
             ? applications.length 
@@ -490,10 +490,12 @@ export default function EmployerApplications({ profile, refreshStats }) {
       )}
 
       {selectedApp && (
+        /* --- PRINT FIX ADDED HERE: Modal Wrapper classes --- */
         <div
           className="fixed inset-0 z-[9999999] flex items-center justify-center p-4 backdrop-blur-[1px] animate-in fade-in transition-all duration-300 print:static print:p-0 print:block print:!bg-transparent"
           style={{ backgroundColor: (isContrast || isDarkMode) ? 'rgba(0, 0, 0, 0.75)' : 'rgba(72, 71, 71, 0.6)', filter: 'none' }}
         >
+          {/* --- PRINT FIX ADDED HERE: Modal Container classes --- */}
           <div className={`p-4 sm:p-8 rounded-xl sm:rounded-2xl max-w-5xl w-full max-h-[90vh] overflow-y-auto flex flex-col border-2 print:max-h-none print:overflow-visible print:border-none print:shadow-none print:p-0 print:w-full print:bg-white print:text-black ${
             isDark ? 'bg-black border-white text-white' : 'bg-white border-gray-200 text-[#03045E]'
           }`}>
@@ -511,7 +513,7 @@ export default function EmployerApplications({ profile, refreshStats }) {
                 </p>
               </div>
               
-              {/* ADDED PRINT BUTTON HERE & HIDDEN ON PRINT */}
+              {/* --- PRINT FIX ADDED HERE: Added Print Button and print:hidden to container --- */}
               <div className="flex items-center gap-2 print:hidden">
                 <button 
                   onClick={() => window.print()}
@@ -543,7 +545,7 @@ export default function EmployerApplications({ profile, refreshStats }) {
                <div className="mb-6 flex flex-col gap-2 relative">
                   <label className={`text-[10px] sm:text-xs font-extrabold uppercase tracking-wider ${subtle}`}>Select Application to Review</label>
                   
-                  {/* SCREEN VIEW ONLY */}
+                  {/* --- PRINT FIX ADDED HERE: Hide UI Dropdown on print --- */}
                   <button
                     type="button"
                     onClick={() => setIsAppDropdownOpen(!isAppDropdownOpen)}
@@ -567,7 +569,7 @@ export default function EmployerApplications({ profile, refreshStats }) {
                     </svg>
                   </button>
 
-                  {/* PRINT VIEW ONLY (Text formatting) */}
+                  {/* --- PRINT FIX ADDED HERE: Show plain text on print --- */}
                   <div className="hidden print:block p-3 border-2 rounded-xl font-bold text-sm border-gray-300">
                     {selectedApp.job_title} — (Status: {selectedApp.application_status})
                   </div>
@@ -629,6 +631,7 @@ export default function EmployerApplications({ profile, refreshStats }) {
                </div>
             )}
 
+            {/* --- PRINT FIX ADDED HERE: Hide Withdrawal notice on print --- */}
             {selectedApp.application_status === 'Withdrawn' && selectedApp.withdrawal_reasons && (
               <div
                 role="note"
@@ -674,7 +677,7 @@ export default function EmployerApplications({ profile, refreshStats }) {
                   
                   <h4 className={`text-[10px] sm:text-xs font-extrabold uppercase tracking-wider mb-3 sm:mb-4 ${subtle}`}>Application Documents</h4>
                     
-                    {/* SCREEN VIEW ONLY */}
+                    {/* --- PRINT FIX ADDED HERE: Hide screen buttons on print --- */}
                     <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 print:hidden">
                       {selectedApp.resume_path ? (
                         (() => {
@@ -743,7 +746,7 @@ export default function EmployerApplications({ profile, refreshStats }) {
                       )}
                     </div>
 
-                    {/* PRINT VIEW ONLY (Displays actual documents) */}
+                    {/* --- PRINT FIX ADDED HERE: Actual Documents Embed for Print --- */}
                     <div className="hidden print:block w-full mt-4">
                       {selectedApp.resume_path && (
                         <div className="w-full mb-8 page-break-after-always">
@@ -824,6 +827,7 @@ export default function EmployerApplications({ profile, refreshStats }) {
                   </div>
                 </div>
 
+                {/* --- PRINT FIX ADDED HERE: Hide Cover Letter on print --- */}
                 {selectedApp.cover_letter && selectedApp.cover_letter.trim() !== '' && (
                   <div className={`p-3 sm:p-5 rounded-lg sm:rounded-xl border-2 print:hidden ${softPanel}`}>
                     <h5 className={`text-[10px] sm:text-xs font-extrabold uppercase tracking-wider mb-2 ${subtle}`}>Cover Letter / Message</h5>
@@ -835,6 +839,7 @@ export default function EmployerApplications({ profile, refreshStats }) {
               </div>
             </div>
 
+            {/* --- PRINT FIX ADDED HERE: Hide Action Bar on print --- */}
             <div className={`mt-auto pt-4 sm:pt-6 border-t-2 w-full print:hidden ${dividerColor}`}>
               {nextSteps.isOpen ? (
                 <div className="flex flex-col gap-3">
