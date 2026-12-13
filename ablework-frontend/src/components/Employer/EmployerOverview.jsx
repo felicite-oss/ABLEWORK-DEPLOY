@@ -414,7 +414,7 @@ export default function EmployerOverview({ profile, stats, setActiveTab }) {
           })()}
         </div>
 
-        {/* 2. APPLICANTS BY POSITION (Redesigned to match reference image) */}
+        {/* 2. APPLICANTS BY POSITION (Redesigned with Chart on top, Panel on bottom) */}
         <div className={`p-4 sm:p-8 rounded-xl sm:rounded-2xl border shadow-sm flex flex-col h-auto ${isDark ? 'bg-black border-white/20' : 'bg-[#f4f4f4] border-[#03045E]/10'}`}>
           
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 w-full">
@@ -432,9 +432,9 @@ export default function EmployerOverview({ profile, stats, setActiveTab }) {
             </div>
           </div>
 
-          <div className="flex flex-col xl:flex-row gap-6 w-full flex-1">
-            {/* Left: Doughnut Chart */}
-            <div className="w-full xl:w-3/5 h-[320px] relative flex items-center justify-center">
+          <div className="flex flex-col gap-6 w-full flex-1">
+            {/* Top: Doughnut Chart */}
+            <div className="w-full h-[320px] relative flex items-center justify-center">
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
                   <Pie
@@ -476,36 +476,31 @@ export default function EmployerOverview({ profile, stats, setActiveTab }) {
               </div>
             </div>
 
-            {/* Right: Solid Insights Panel */}
-            <div className="w-full xl:w-2/5 flex flex-col">
-              <div className="bg-[#6C63FF] rounded-xl p-5 h-full flex flex-col justify-center shadow-md">
-                <h4 className="text-white font-extrabold text-center text-sm mb-4 tracking-wide uppercase">Top Skills By Position</h4>
+            {/* Bottom: Solid Insights Panel (Moved below chart and fixed text layout) */}
+            <div className="w-full">
+              <div className="bg-[#6C63FF] rounded-xl p-5 shadow-md">
+                <h4 className="text-white font-extrabold text-center text-sm mb-5 tracking-wide uppercase">Top Skills By Position</h4>
                 
-                <div className="flex flex-col gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   {positionsData.map((pos, idx) => (
-                    <div key={idx} className="flex items-center gap-3">
+                    <div key={idx} className="flex items-start gap-3 bg-white/10 p-3 rounded-lg border border-white/10">
                       {/* Number Circle */}
-                      <div className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center shrink-0 border border-white/30">
+                      <div className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center shrink-0 border border-white/30 mt-0.5">
                         <span className="text-white font-black text-xs">{String(idx + 1).padStart(2, '0')}</span>
                       </div>
                       
                       {/* Skill Info */}
                       <div className="flex-1 min-w-0">
-                        <div className="flex justify-between items-center mb-0.5">
-                           <span className="text-white font-bold text-xs truncate">{pos.name}</span>
-                           <span className="text-white/80 font-semibold text-[10px] ml-1">{pos.value}%</span>
+                        <div className="flex justify-between items-start gap-2 mb-1.5">
+                          <span className="text-white font-bold text-sm leading-tight break-words">{pos.name}</span>
+                          <span className="text-white bg-white/20 font-black text-[10px] px-1.5 py-0.5 rounded shrink-0">{pos.value}%</span>
                         </div>
-                        <div className="flex flex-wrap gap-1">
-                          {(pos.topSkills || []).slice(0, 2).map((skill, sIdx) => (
-                            <span key={sIdx} className="text-[9px] font-semibold bg-white/10 text-white px-1.5 py-0.5 rounded border border-white/10 truncate">
+                        <div className="flex flex-wrap gap-1.5">
+                          {(pos.topSkills || []).map((skill, sIdx) => (
+                            <span key={sIdx} className="text-[10px] font-semibold bg-black/20 text-white px-2 py-1 rounded-md">
                               {skill}
                             </span>
                           ))}
-                          {pos.topSkills && pos.topSkills.length > 2 && (
-                             <span className="text-[9px] font-semibold bg-white/10 text-white px-1.5 py-0.5 rounded border border-white/10">
-                               +{pos.topSkills.length - 2}
-                             </span>
-                          )}
                         </div>
                       </div>
                     </div>
