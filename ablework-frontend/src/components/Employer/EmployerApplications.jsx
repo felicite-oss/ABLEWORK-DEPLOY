@@ -281,7 +281,7 @@ export default function EmployerApplications({ profile, refreshStats }) {
         </div>
       </div>
       
-                                                      <div className={`flex gap-1 p-1 sm:gap-2 sm:p-2 rounded-xl sm:rounded-2xl border-2 w-full overflow-x-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:'none'] [scrollbar-width:'none'] ${panelBg}`}>
+      <div className={`flex gap-1 p-1 sm:gap-2 sm:p-2 rounded-xl sm:rounded-2xl border-2 w-full overflow-x-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:'none'] [scrollbar-width:'none'] ${panelBg}`}>
         {tabs.map(tab => {
           const count = tab === 'All' 
             ? applications.length 
@@ -511,6 +511,7 @@ export default function EmployerApplications({ profile, refreshStats }) {
                 </p>
               </div>
               
+              {/* ADDED PRINT BUTTON HERE & HIDDEN ON PRINT */}
               <div className="flex items-center gap-2 print:hidden">
                 <button 
                   onClick={() => window.print()}
@@ -542,6 +543,7 @@ export default function EmployerApplications({ profile, refreshStats }) {
                <div className="mb-6 flex flex-col gap-2 relative">
                   <label className={`text-[10px] sm:text-xs font-extrabold uppercase tracking-wider ${subtle}`}>Select Application to Review</label>
                   
+                  {/* SCREEN VIEW ONLY */}
                   <button
                     type="button"
                     onClick={() => setIsAppDropdownOpen(!isAppDropdownOpen)}
@@ -564,6 +566,11 @@ export default function EmployerApplications({ profile, refreshStats }) {
                       <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
                     </svg>
                   </button>
+
+                  {/* PRINT VIEW ONLY (Text formatting) */}
+                  <div className="hidden print:block p-3 border-2 rounded-xl font-bold text-sm border-gray-300">
+                    {selectedApp.job_title} — (Status: {selectedApp.application_status})
+                  </div>
 
                   {isAppDropdownOpen && (
                     <>
@@ -666,119 +673,119 @@ export default function EmployerApplications({ profile, refreshStats }) {
                 <div>
                   
                   <h4 className={`text-[10px] sm:text-xs font-extrabold uppercase tracking-wider mb-3 sm:mb-4 ${subtle}`}>Application Documents</h4>
-                  
-                  {/* --- SCREEN VIEW ONLY --- */}
-                  <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 print:hidden">
-                    {selectedApp.resume_path ? (
-                      (() => {
-                        const rawPath = String(selectedApp.resume_path).trim();
-                        const fileUrl = rawPath.startsWith('http://') || rawPath.startsWith('https://')
-                          ? rawPath
-                          : `${API_BASE_URL}/uploads/${rawPath.replace(/^uploads[\\/]/, '')}`;
-                        
-                        return (
-                          <a 
-                            href={fileUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className={`flex-1 inline-flex items-center justify-center gap-2 px-4 sm:px-6 py-2.5 sm:py-3 text-[10px] sm:text-sm font-bold rounded-lg sm:rounded-xl border-2 shadow-sm transition-all hover:shadow-md ${
-                              isDark 
-                                ? 'bg-white text-black border-white' 
-                                : 'bg-[#03045E] text-white border-[#03045E]'
-                            }`}
-                          >
-                            <svg className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24" aria-hidden="true">
-                              <path strokeLinecap="round" strokeLinejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                            </svg>
-                            <span>View Attached Resume</span>
-                          </a>
-                        );
-                      })()
-                    ) : (
-                      <p className={`flex-1 text-xs sm:text-sm font-semibold p-2.5 sm:p-3 rounded-lg sm:rounded-xl border-2 text-center flex items-center justify-center ${
-                        isDark ? 'text-white bg-black border-white' : 'text-[#03045E] bg-white border-gray-200'
-                      }`}>
-                        No resume attached.
-                      </p>
-                    )}
+                    
+                    {/* SCREEN VIEW ONLY */}
+                    <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 print:hidden">
+                      {selectedApp.resume_path ? (
+                        (() => {
+                          const rawPath = String(selectedApp.resume_path).trim();
+                          const fileUrl = rawPath.startsWith('http://') || rawPath.startsWith('https://')
+                            ? rawPath
+                            : `${API_BASE_URL}/uploads/${rawPath.replace(/^uploads[\\/]/, '')}`;
+                          
+                          return (
+                            <a 
+                              href={fileUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className={`flex-1 inline-flex items-center justify-center gap-2 px-4 sm:px-6 py-2.5 sm:py-3 text-[10px] sm:text-sm font-bold rounded-lg sm:rounded-xl border-2 shadow-sm transition-all hover:shadow-md ${
+                                isDark 
+                                  ? 'bg-white text-black border-white' 
+                                  : 'bg-[#03045E] text-white border-[#03045E]'
+                              }`}
+                            >
+                              <svg className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24" aria-hidden="true">
+                                <path strokeLinecap="round" strokeLinejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                              </svg>
+                              <span>View Attached Resume</span>
+                            </a>
+                          );
+                        })()
+                      ) : (
+                        <p className={`flex-1 text-xs sm:text-sm font-semibold p-2.5 sm:p-3 rounded-lg sm:rounded-xl border-2 text-center flex items-center justify-center ${
+                          isDark ? 'text-white bg-black border-white' : 'text-[#03045E] bg-white border-gray-200'
+                        }`}>
+                          No resume attached.
+                        </p>
+                      )}
 
-                    {selectedApp.certificate_path ? (
-                      (() => {
-                        const rawCertPath = String(selectedApp.certificate_path).trim();
-                        const certUrl = rawCertPath.startsWith('http://') || rawCertPath.startsWith('https://')
-                          ? rawCertPath
-                          : `${API_BASE_URL}/uploads/${rawCertPath.replace(/^uploads[\\/]/, '')}`;
+                      {selectedApp.certificate_path ? (
+                        (() => {
+                          const rawCertPath = String(selectedApp.certificate_path).trim();
+                          const certUrl = rawCertPath.startsWith('http://') || rawCertPath.startsWith('https://')
+                            ? rawCertPath
+                            : `${API_BASE_URL}/uploads/${rawCertPath.replace(/^uploads[\\/]/, '')}`;
 
-                        return (
-                          <a 
-                            href={certUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className={`flex-1 inline-flex items-center justify-center gap-2 px-4 sm:px-6 py-2.5 sm:py-3 text-[10px] sm:text-sm font-bold rounded-lg sm:rounded-xl border-2 shadow-sm transition-all hover:shadow-md ${
-                              isDark 
-                                ? 'bg-white text-black border-white' 
-                                : 'bg-[#03045E] text-white border-[#03045E]'
-                            }`}
-                          >
-                            <svg className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24" aria-hidden="true">
-                              <path strokeLinecap="round" strokeLinejoin="round" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" />
-                            </svg>
-                            <span>View Certificate</span>
-                          </a>
-                        );
-                      })()
-                    ) : (
-                      <p className={`flex-1 text-xs sm:text-sm font-semibold p-2.5 sm:p-3 rounded-lg sm:rounded-xl border-2 text-center flex items-center justify-center opacity-60 ${
-                        isDark ? 'text-white bg-black border-white' : 'text-[#03045E] bg-white border-gray-200'
-                      }`}>
-                        No certificate attached.
-                      </p>
-                    )}
-                  </div>
+                          return (
+                            <a 
+                              href={certUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className={`flex-1 inline-flex items-center justify-center gap-2 px-4 sm:px-6 py-2.5 sm:py-3 text-[10px] sm:text-sm font-bold rounded-lg sm:rounded-xl border-2 shadow-sm transition-all hover:shadow-md ${
+                                isDark 
+                                  ? 'bg-white text-black border-white' 
+                                  : 'bg-[#03045E] text-white border-[#03045E]'
+                              }`}
+                            >
+                              <svg className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24" aria-hidden="true">
+                                <path strokeLinecap="round" strokeLinejoin="round" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" />
+                              </svg>
+                              <span>View Certificate</span>
+                            </a>
+                          );
+                        })()
+                      ) : (
+                        <p className={`flex-1 text-xs sm:text-sm font-semibold p-2.5 sm:p-3 rounded-lg sm:rounded-xl border-2 text-center flex items-center justify-center opacity-60 ${
+                          isDark ? 'text-white bg-black border-white' : 'text-[#03045E] bg-white border-gray-200'
+                        }`}>
+                          No certificate attached.
+                        </p>
+                      )}
+                    </div>
 
-                  {/* --- PRINT VIEW ONLY (Displays actual documents) --- */}
-                  <div className="hidden print:block w-full mt-4">
-                    {selectedApp.resume_path && (
-                      <div className="w-full mb-8 page-break-after-always">
-                        <h5 className="text-sm font-bold mb-2">Resume</h5>
-                        <object 
-                          data={(() => {
-                            const rawPath = String(selectedApp.resume_path).trim();
-                            return rawPath.startsWith('http://') || rawPath.startsWith('https://') ? rawPath : `${API_BASE_URL}/uploads/${rawPath.replace(/^uploads[\\/]/, '')}`;
-                          })()} 
-                          className="w-full h-[800px] border-2 border-gray-300 rounded-lg" 
-                        >
-                          <embed 
-                            src={(() => {
+                    {/* PRINT VIEW ONLY (Displays actual documents) */}
+                    <div className="hidden print:block w-full mt-4">
+                      {selectedApp.resume_path && (
+                        <div className="w-full mb-8 page-break-after-always">
+                          <h5 className="text-sm font-bold mb-2">Resume</h5>
+                          <object 
+                            data={(() => {
                               const rawPath = String(selectedApp.resume_path).trim();
                               return rawPath.startsWith('http://') || rawPath.startsWith('https://') ? rawPath : `${API_BASE_URL}/uploads/${rawPath.replace(/^uploads[\\/]/, '')}`;
                             })()} 
-                            className="w-full h-[800px]"
-                          />
-                        </object>
-                      </div>
-                    )}
-                    {selectedApp.certificate_path && (
-                      <div className="w-full page-break-inside-avoid">
-                        <h5 className="text-sm font-bold mb-2">Certificate</h5>
-                        <object 
-                          data={(() => {
-                            const rawCertPath = String(selectedApp.certificate_path).trim();
-                            return rawCertPath.startsWith('http://') || rawCertPath.startsWith('https://') ? rawCertPath : `${API_BASE_URL}/uploads/${rawCertPath.replace(/^uploads[\\/]/, '')}`;
-                          })()} 
-                          className="w-full h-[800px] border-2 border-gray-300 rounded-lg" 
-                        >
-                          <embed 
-                            src={(() => {
+                            className="w-full h-[800px] border-2 border-gray-300 rounded-lg" 
+                          >
+                            <embed 
+                              src={(() => {
+                                const rawPath = String(selectedApp.resume_path).trim();
+                                return rawPath.startsWith('http://') || rawPath.startsWith('https://') ? rawPath : `${API_BASE_URL}/uploads/${rawPath.replace(/^uploads[\\/]/, '')}`;
+                              })()} 
+                              className="w-full h-[800px]"
+                            />
+                          </object>
+                        </div>
+                      )}
+                      {selectedApp.certificate_path && (
+                        <div className="w-full page-break-inside-avoid">
+                          <h5 className="text-sm font-bold mb-2">Certificate</h5>
+                          <object 
+                            data={(() => {
                               const rawCertPath = String(selectedApp.certificate_path).trim();
                               return rawCertPath.startsWith('http://') || rawCertPath.startsWith('https://') ? rawCertPath : `${API_BASE_URL}/uploads/${rawCertPath.replace(/^uploads[\\/]/, '')}`;
                             })()} 
-                            className="w-full h-[800px]"
-                          />
-                        </object>
-                      </div>
-                    )}
-                  </div>
+                            className="w-full h-[800px] border-2 border-gray-300 rounded-lg" 
+                          >
+                            <embed 
+                              src={(() => {
+                                const rawCertPath = String(selectedApp.certificate_path).trim();
+                                return rawCertPath.startsWith('http://') || rawCertPath.startsWith('https://') ? rawCertPath : `${API_BASE_URL}/uploads/${rawCertPath.replace(/^uploads[\\/]/, '')}`;
+                              })()} 
+                              className="w-full h-[800px]"
+                            />
+                          </object>
+                        </div>
+                      )}
+                    </div>
                 </div>
               </div>
 
