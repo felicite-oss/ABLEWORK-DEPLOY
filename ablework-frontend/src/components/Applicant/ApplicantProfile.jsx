@@ -1016,15 +1016,15 @@ export default function ApplicantProfile({ profile, refreshData, setProfile }) {
             {selectedDisabilities.length > 0 && (
               <div role="region" aria-label="Currently selected disabilities" className="p-2 rounded-lg border border-[#03045E]/20 bg-white flex flex-wrap gap-1.5">
                 <span aria-hidden="true" className="w-full text-[10px] font-black uppercase tracking-wider text-[#03045E]/70">Currently Selected:</span>
-                {selectedDisabilities.map(disability => (
-                  <span key={disability} className="inline-flex items-center gap-1.5 px-2.5 py-1 text-[10px] font-bold rounded-md bg-[#2C7FFF] text-white shadow-sm">
+                             {selectedDisabilities.map(disability => (
+                  <span key={disability} className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-[10px] font-bold rounded-md shadow-sm ${isDarkScreen ? 'bg-white text-black' : 'bg-[#2C7FFF] text-white'}`}>
                     {disability}
                     <button 
                       type="button" 
                       onClick={() => toggleDisability(disability)} 
                       aria-label={`Remove ${disability}`}
                       title={`Remove ${disability}`}
-                      className="font-bold ml-0.5 hover:text-red-300 transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-white rounded"
+                      className={`font-bold ml-0.5 transition-colors cursor-pointer focus:outline-none focus:ring-2 rounded ${isDarkScreen ? 'hover:text-red-600 focus:ring-black text-black' : 'hover:text-red-300 focus:ring-white'}`}
                     >
                       <span aria-hidden="true">✕</span>
                     </button>
@@ -1044,10 +1044,10 @@ export default function ApplicantProfile({ profile, refreshData, setProfile }) {
                     aria-expanded={isActive}
                     aria-controls={contentId}
                     onClick={() => setExpandedCategory(isActive ? null : category)}
-                    className={`inline-flex items-center gap-1 sm:gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-lg text-[10px] sm:text-xs font-bold border transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#2C7FFF] ${
+                                        className={`inline-flex items-center gap-1 sm:gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-lg text-[10px] sm:text-xs font-bold border transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#2C7FFF] ${
                       isActive
                         ? 'bg-[#03045E] text-white border-[#03045E]'
-                        : 'bg-white text-[#03045E] border-gray-200 hover:border-[#2C7FFF]'
+                        : `bg-white ${isDarkScreen ? '!text-black' : 'text-[#03045E]'} border-gray-200 hover:border-[#2C7FFF]`
                     }`}
                   >
                     <span>{category}</span>
@@ -1074,14 +1074,14 @@ export default function ApplicantProfile({ profile, refreshData, setProfile }) {
                 aria-label={`Specific Conditions under ${expandedCategory}`}
                 className="p-3 sm:p-4 rounded-xl border border-[#03045E]/20 animate-fadeIn mt-1 bg-white shadow-sm"
               >
-                <p aria-hidden="true" className="text-[10px] font-black uppercase tracking-wider mb-2 sm:mb-3 text-[#03045E]">
+                               <p aria-hidden="true" className={`text-[10px] font-black uppercase tracking-wider mb-2 sm:mb-3 ${isDarkScreen ? 'text-black' : 'text-[#03045E]'}`}>
                   Specific Conditions under {expandedCategory}:
                 </p>
                 <div className="flex flex-wrap gap-1.5 sm:gap-2">
                   {disabilityCategories[expandedCategory].map(disability => {
                     const isSelected = selectedDisabilities.includes(disability);
                     return (
-                      <button
+                                           <button
                         type="button"
                         key={disability}
                         aria-pressed={isSelected}
@@ -1089,12 +1089,12 @@ export default function ApplicantProfile({ profile, refreshData, setProfile }) {
                         onClick={() => toggleDisability(disability)}
                         className={`px-2.5 py-1 sm:px-3.5 sm:py-1.5 rounded-lg text-[10px] sm:text-xs font-bold border transition-colors cursor-pointer flex items-center focus:outline-none focus:ring-2 focus:ring-[#2C7FFF] ${
                           isSelected
-                            ? 'bg-[#2C7FFF] text-white border-[#2C7FFF] shadow-md'
-                            : 'bg-white text-[#03045E] border-gray-200 hover:border-[#2C7FFF]'
+                            ? `bg-[#2C7FFF] ${isDarkScreen ? '!text-black' : 'text-white'} border-[#2C7FFF] shadow-md`
+                            : `bg-white ${isDarkScreen ? '!text-black' : 'text-[#03045E]'} border-gray-200 hover:border-[#2C7FFF]`
                         }`}
                       >
                         <span>{disability}</span>
-                        <span aria-hidden="true" className="ml-1 font-extrabold">{isSelected ? '✓' : '+'}</span>
+                        <span aria-hidden="true" className={`ml-1 font-extrabold ${isSelected && isDarkScreen ? 'text-black' : ''}`}>{isSelected ? '✓' : '-'}</span>
                       </button>
                     );
                   })}
