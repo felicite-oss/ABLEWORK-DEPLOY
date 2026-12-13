@@ -724,35 +724,53 @@ export default function EmployerApplications({ profile, refreshStats }) {
                   </div>
 
                   {/* --- PRINT VIEW ONLY (Displays actual documents when printing) --- */}
-                  <div className="hidden print:flex flex-col gap-6 w-full mt-4">
+                  <div className="absolute w-0 h-0 overflow-hidden opacity-0 print:relative print:w-full print:h-auto print:overflow-visible print:opacity-100 flex flex-col gap-6 mt-4">
                     {selectedApp.resume_path && (
-                      <div className="w-full">
+                      <div className="w-full page-break-after-always">
                         <h5 className="text-sm font-bold mb-2">Resume</h5>
-                        <iframe 
-                          src={(() => {
+                        <object 
+                          data={(() => {
                             const rawPath = String(selectedApp.resume_path).trim();
                             return rawPath.startsWith('http://') || rawPath.startsWith('https://')
                               ? rawPath
                               : `${API_BASE_URL}/uploads/${rawPath.replace(/^uploads[\\/]/, '')}`;
                           })()} 
                           className="w-full h-[800px] border-2 border-gray-300 rounded-lg" 
-                          title="Resume Document"
-                        />
+                        >
+                          <embed 
+                            src={(() => {
+                              const rawPath = String(selectedApp.resume_path).trim();
+                              return rawPath.startsWith('http://') || rawPath.startsWith('https://')
+                                ? rawPath
+                                : `${API_BASE_URL}/uploads/${rawPath.replace(/^uploads[\\/]/, '')}`;
+                            })()} 
+                            className="w-full h-[800px] border-2 border-gray-300 rounded-lg"
+                          />
+                        </object>
                       </div>
                     )}
                     {selectedApp.certificate_path && (
                       <div className="w-full page-break-inside-avoid">
                         <h5 className="text-sm font-bold mb-2">Certificate</h5>
-                        <iframe 
-                          src={(() => {
+                        <object 
+                          data={(() => {
                             const rawCertPath = String(selectedApp.certificate_path).trim();
                             return rawCertPath.startsWith('http://') || rawCertPath.startsWith('https://')
                               ? rawCertPath
                               : `${API_BASE_URL}/uploads/${rawCertPath.replace(/^uploads[\\/]/, '')}`;
                           })()} 
                           className="w-full h-[800px] border-2 border-gray-300 rounded-lg" 
-                          title="Certificate Document"
-                        />
+                        >
+                          <embed 
+                            src={(() => {
+                              const rawCertPath = String(selectedApp.certificate_path).trim();
+                              return rawCertPath.startsWith('http://') || rawCertPath.startsWith('https://')
+                                ? rawCertPath
+                                : `${API_BASE_URL}/uploads/${rawCertPath.replace(/^uploads[\\/]/, '')}`;
+                            })()} 
+                            className="w-full h-[800px] border-2 border-gray-300 rounded-lg"
+                          />
+                        </object>
                       </div>
                     )}
                   </div>
