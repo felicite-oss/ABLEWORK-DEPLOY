@@ -1,7 +1,7 @@
 import React, { useContext, useState, useEffect } from 'react';
 import { AccessibilityContext } from '../../context/AccessibilityContext';
 import { useColorPalette } from '../../context/ColorPaletteContext';
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, Legend } from 'recharts';
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
 import API_BASE_URL from '../../../config';
 
 const mockChartData = [
@@ -46,6 +46,31 @@ const getLogoUrl = (logoPath) => {
   }
   const strippedPath = cleanPath.replace(/^\/+/, '').replace(/\\/g, '/');
   return `${API_BASE_URL}/uploads/${strippedPath}`;
+};
+
+// Custom Label function for the Doughnut Chart callout lines
+const renderCustomizedLabel = ({ cx, cy, midAngle, innerRadius, outerRadius, percent, index }, isDark, data) => {
+  const RADIAN = Math.PI / 180;
+  const sin = Math.sin(-RADIAN * midAngle);
+  const cos = Math.cos(-RADIAN * midAngle);
+  const sx = cx + (outerRadius + 10) * cos;
+  const sy = cy + (outerRadius + 10) * sin;
+  const mx = cx + (outerRadius + 30) * cos;
+  const my = cy + (outerRadius + 30) * sin;
+  const ex = mx + (cos >= 0 ? 1 : -1) * 22;
+  const ey = my;
+  const textAnchor = cos >= 0 ? 'start' : 'end';
+  const item = data[index];
+
+  return (
+    <g>
+      <path d={`M${sx},${sy}L${mx},${my}L${ex},${ey}`} stroke={item?.color || '#8884d8'} fill="none" strokeWidth={2} />
+      <circle cx={ex} cy={ey} r={3} fill={item?.color || '#8884d8'} stroke="none"/>
+      <text x={ex + (cos >= 0 ? 1 : -1) * 12} y={ey} textAnchor={textAnchor} fill={isDark ? '#fff' : '#03045E'} dominantBaseline="central" fontSize="11" fontWeight="bold">
+        {item?.name} ({(percent * 100).toFixed(0)}%)
+      </text>
+    </g>
+  );
 };
 
 export default function EmployerOverview({ profile, stats, setActiveTab }) {
@@ -147,6 +172,9 @@ export default function EmployerOverview({ profile, stats, setActiveTab }) {
       </div>
     </>
   );
+
+  const positionsData = stats?.jobPositionData || mockJobPositionData;
+  const totalApps = positionsData.reduce((acc, curr) => acc + (curr.count || 0), 0);
 
   return (
     <div className={`animate-fadeIn max-w-9xl mx-auto pb-6 sm:pb-10 px-1 sm:px-0 ${isDark ? 'bg-black' : 'bg-[#f4f4f4]'}`}>
@@ -386,59 +414,42 @@ export default function EmployerOverview({ profile, stats, setActiveTab }) {
           })()}
         </div>
 
-        {/* 2. APPLICANTS BY POSITION (Donut + Skills) - UPDATED LAYOUT */}
-        <div className={`p-4 sm:p-8 rounded-xl sm:rounded-2xl border shadow-sm flex flex-col h-auto ${isDark ? 'bg-black border-white/20' : 'bg-[#10B981]/5 border-[#03045E]/10'}`}>
+        {/* 2. APPLICANTS BY POSITION (Redesigned to match reference image) */}
+        <div className={`p-4 sm:p-8 rounded-xl sm:rounded-2xl border shadow-sm flex flex-col h-auto ${isDark ? 'bg-black border-white/20' : 'bg-[#f4f4f4] border-[#03045E]/10'}`}>
           
-          <div className="flex flex-col w-full mb-6">
-            {/* Title Row */}
-            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 w-full mb-1">
-              <div className="flex items-center gap-2 sm:gap-2.5">
-                <div className={`w-7 h-7 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl flex items-center justify-center shadow-sm ${isDark ? 'bg-[#10B981] text-white' : 'bg-[#10B981] text-white'}`}>
-                  <svg className="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                  </svg>
-                </div>
-                <h3 className={`text-base sm:text-lg font-extrabold ${isDark ? 'text-white' : 'text-[#03045E]'}`}>Applicants by Position</h3>
-              </div>
-              
-              <button className={`flex items-center gap-2 px-3 py-1.5 rounded-lg border text-xs font-bold transition-colors ${isDark ? 'bg-black border-white/20 text-white hover:bg-white/10' : 'bg-white border-[#03045E]/20 text-[#03045E] hover:bg-[#f4f4f4]'}`}>
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 w-full">
+            <div className="flex items-center gap-2 sm:gap-2.5">
+              <div className={`w-7 h-7 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl flex items-center justify-center shadow-sm ${isDark ? 'bg-[#10B981] text-white' : 'bg-[#10B981] text-white'}`}>
+                <svg className="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
                 </svg>
-                This Month
-              </button>
+              </div>
+              <h3 className={`text-base sm:text-lg font-extrabold ${isDark ? 'text-white' : 'text-[#03045E]'}`}>Applicants by Position</h3>
             </div>
-
-            {/* Description */}
-            <p className={`text-[10px] sm:text-sm font-semibold ${isDark ? 'text-gray-300' : 'text-[#03045E]/80'} mb-3 mt-1`}>Percentage of applicants per position and their most common skills.</p>
             
-            {/* Legend Row */}
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 w-full mt-1">
-              {(stats?.jobPositionData || mockJobPositionData).map((item, idx) => (
-                <div key={idx} className="flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-sm" style={{ backgroundColor: item.color }}></span>
-                  <span className={`text-[10px] sm:text-xs font-semibold ${isDark ? 'text-gray-300' : 'text-[#03045E]/80'}`}>{item.name} ({item.value}%)</span>
-                </div>
-              ))}
+            <div className="flex items-center gap-2">
+              <span className={`text-[10px] sm:text-xs font-bold ${isDark ? 'text-white bg-black border-white/20' : 'text-[#03045E] bg-white border-[#03045E]/20'} px-2 sm:px-3 py-0.5 sm:py-1 rounded-full border whitespace-nowrap`}>This Month</span>
             </div>
           </div>
 
-          <div className="flex flex-col gap-6 mt-2 w-full flex-1">
-            {/* Donut Chart */}
-            <div className="w-full h-[240px] relative">
+          <div className="flex flex-col xl:flex-row gap-6 w-full flex-1">
+            {/* Left: Doughnut Chart */}
+            <div className="w-full xl:w-3/5 h-[320px] relative flex items-center justify-center">
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
                   <Pie
-                    data={stats?.jobPositionData || mockJobPositionData}
+                    data={positionsData}
                     cx="50%"
                     cy="50%"
                     innerRadius={70}
                     outerRadius={100}
-                    paddingAngle={5}
+                    paddingAngle={2}
                     dataKey="value"
                     stroke="none"
+                    labelLine={false}
+                    label={(props) => renderCustomizedLabel(props, isDark, positionsData)}
                   >
-                    {(stats?.jobPositionData || mockJobPositionData).map((entry, index) => (
+                    {positionsData.map((entry, index) => (
                       <Cell key={`cell-${index}`} fill={entry.color} />
                     ))}
                   </Pie>
@@ -455,34 +466,52 @@ export default function EmployerOverview({ profile, stats, setActiveTab }) {
                   />
                 </PieChart>
               </ResponsiveContainer>
+              
+              {/* Inner Center Text */}
               <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-                <span className={`text-3xl font-black ${isDark ? 'text-white' : 'text-[#03045E]'}`}>
-                  {(stats?.jobPositionData || mockJobPositionData).reduce((acc, curr) => acc + (curr.count || 0), 0)}
+                <span className={`text-[10px] sm:text-xs font-bold uppercase tracking-wider ${isDark ? 'text-gray-400' : 'text-[#03045E]/60'}`}>Total Apps</span>
+                <span className={`text-3xl sm:text-4xl font-black ${isDark ? 'text-white' : 'text-[#03045E]'}`}>
+                  {totalApps}
                 </span>
-                <span className={`text-[10px] font-bold uppercase tracking-wider ${isDark ? 'text-gray-400' : 'text-[#03045E]/60'}`}>Total Apps</span>
               </div>
             </div>
 
-            {/* Skills Breakdown List */}
-            <div className="w-full flex flex-col gap-3">
-              {(stats?.jobPositionData || mockJobPositionData).map((pos, idx) => (
-                <div key={idx} className={`p-3 rounded-xl border flex flex-col gap-2 transition-all hover:scale-[1.02] ${isDark ? 'bg-zinc-900 border-white/10' : 'bg-white border-[#03045E]/10 shadow-sm'}`}>
-                  <div className="flex justify-between items-center">
-                    <div className="flex items-center gap-2">
-                      <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: pos.color }}></span>
-                      <span className={`text-xs font-bold ${isDark ? 'text-white' : 'text-[#03045E]'}`}>{pos.name}</span>
+            {/* Right: Solid Insights Panel */}
+            <div className="w-full xl:w-2/5 flex flex-col">
+              <div className="bg-[#6C63FF] rounded-xl p-5 h-full flex flex-col justify-center shadow-md">
+                <h4 className="text-white font-extrabold text-center text-sm mb-4 tracking-wide uppercase">Top Skills By Position</h4>
+                
+                <div className="flex flex-col gap-3">
+                  {positionsData.map((pos, idx) => (
+                    <div key={idx} className="flex items-center gap-3">
+                      {/* Number Circle */}
+                      <div className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center shrink-0 border border-white/30">
+                        <span className="text-white font-black text-xs">{String(idx + 1).padStart(2, '0')}</span>
+                      </div>
+                      
+                      {/* Skill Info */}
+                      <div className="flex-1 min-w-0">
+                        <div className="flex justify-between items-center mb-0.5">
+                           <span className="text-white font-bold text-xs truncate">{pos.name}</span>
+                           <span className="text-white/80 font-semibold text-[10px] ml-1">{pos.value}%</span>
+                        </div>
+                        <div className="flex flex-wrap gap-1">
+                          {(pos.topSkills || []).slice(0, 2).map((skill, sIdx) => (
+                            <span key={sIdx} className="text-[9px] font-semibold bg-white/10 text-white px-1.5 py-0.5 rounded border border-white/10 truncate">
+                              {skill}
+                            </span>
+                          ))}
+                          {pos.topSkills && pos.topSkills.length > 2 && (
+                             <span className="text-[9px] font-semibold bg-white/10 text-white px-1.5 py-0.5 rounded border border-white/10">
+                               +{pos.topSkills.length - 2}
+                             </span>
+                          )}
+                        </div>
+                      </div>
                     </div>
-                    <span className={`text-xs font-black`} style={{ color: pos.color }}>{pos.value}%</span>
-                  </div>
-                  <div className="flex flex-wrap gap-1.5">
-                    {(pos.topSkills || []).map((skill, sIdx) => (
-                      <span key={sIdx} className={`text-[10px] font-semibold px-2 py-0.5 rounded-md border ${isDark ? 'bg-black text-white border-white/20' : 'bg-[#f4f4f4] text-[#03045E] border-[#03045E]/10'}`}>
-                        {skill}
-                      </span>
-                    ))}
-                  </div>
+                  ))}
                 </div>
-              ))}
+              </div>
             </div>
           </div>
         </div>
