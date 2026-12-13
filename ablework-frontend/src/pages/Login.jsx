@@ -489,7 +489,7 @@ const handleLogin = async (e) => {
               <button
                 type="button"
                 onClick={handleGlobalVoiceToggle}
-                className={`flex items-center justify-center p-2 rounded-full transition-colors z-10 ${
+                className={`flex items-center justify-center p-2 rounded-full z-10 ${
                   isListening 
                     ? 'bg-red-500 text-white animate-pulse' 
                     : isContrast 
