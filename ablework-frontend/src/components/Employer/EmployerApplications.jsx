@@ -527,7 +527,7 @@ export default function EmployerApplications({ profile, refreshStats }) {
                   color: black !important; border-color: #e5e7eb !important;
                 }
                 
-                           .no-print { display: none !important; }
+                              .no-print { display: none !important; }
                 .print-only { display: block !important; }
                 .print-avoid-break { page-break-inside: avoid; }
                 
@@ -538,6 +538,28 @@ export default function EmployerApplications({ profile, refreshStats }) {
                   border: 1px solid #e5e7eb !important; 
                   page-break-inside: avoid; 
                 }
+
+                /* Reveal the off-screen documents for printing */
+                .print-docs-wrapper {
+                  position: static !important;
+                  opacity: 1 !important;
+                  pointer-events: auto !important;
+                  top: auto !important;
+                  left: auto !important;
+                  display: block !important;
+                  margin-top: 1rem !important;
+                }
+              }
+              
+              /* Hide the documents off-screen on the regular screen */
+              .print-docs-wrapper {
+                position: absolute;
+                opacity: 0;
+                pointer-events: none;
+                top: -9999px;
+                left: -9999px;
+                width: 100%;
+                height: 1000px; /* Give it height so it loads */
               }
             `}
           </style>
@@ -776,7 +798,7 @@ export default function EmployerApplications({ profile, refreshStats }) {
                   </div>
 
                   {/* ✅ 2. THESE ACTUAL DOCUMENTS ONLY SHOW IN PRINT */}
-                  <div className="hidden print:block w-full mt-4">
+                  <div className="print-docs-wrapper">
                     {selectedApp.resume_path && (
                       <div className="w-full mb-8 print-avoid-break">
                         <h5 className="text-sm font-bold mb-2 text-black border-b pb-1">Actual Resume Document</h5>
