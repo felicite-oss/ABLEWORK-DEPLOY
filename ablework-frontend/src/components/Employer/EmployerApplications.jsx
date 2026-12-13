@@ -491,7 +491,7 @@ export default function EmployerApplications({ profile, refreshStats }) {
 
            {selectedApp && (
         <div
-          className="fixed inset-0 z-[9999999] flex items-center justify-center p-4 backdrop-blur-[1px] animate-in fade-in transition-all duration-300"
+          className="print-modal-overlay fixed inset-0 z-[9999999] flex items-center justify-center p-4 backdrop-blur-[1px] animate-in fade-in transition-all duration-300"
           style={{ backgroundColor: (isContrast || isDarkMode) ? 'rgba(0, 0, 0, 0.75)' : 'rgba(72, 71, 71, 0.6)', filter: 'none' }}
         >
           
@@ -499,26 +499,54 @@ export default function EmployerApplications({ profile, refreshStats }) {
           <style type="text/css" media="print">
             {`
               @media print {
+                @page { margin: 1.5cm; }
+                body { margin: 0; padding: 0; background: white !important; }
                 body * { visibility: hidden; }
+                
+                /* Reset the modal wrapper so the gray box disappears */
+                .print-modal-overlay { 
+                  position: static !important; 
+                  display: block !important; 
+                  height: auto !important;
+                  min-height: 0 !important;
+                  background: transparent !important; 
+                  padding: 0 !important;
+                  backdrop-filter: none !important;
+                }
+                
                 #print-section, #print-section * { visibility: visible; }
+                
                 #print-section {
                   position: absolute;
                   left: 0;
                   top: 0;
                   width: 100%;
+                  height: auto !important;
+                  max-height: none !important;
                   background: white !important;
-                  color: black !important;
                   border: none !important;
                   box-shadow: none !important;
-                  max-height: none !important;
                   overflow: visible !important;
                   padding: 0 !important;
                   margin: 0 !important;
                 }
+                
+                /* Force all text to be black for printing */
+                #print-section h2, 
+                #print-section h3, 
+                #print-section h4, 
+                #print-section h5, 
+                #print-section p, 
+                #print-section span, 
+                #print-section a, 
+                #print-section li { 
+                  color: black !important; 
+                }
+                
                 .no-print { display: none !important; }
                 .print-bg-white { background-color: white !important; }
-                .print-text-black { color: black !important; }
                 .print-border-gray { border-color: #e5e7eb !important; }
+                .print-avoid-break { page-break-inside: avoid; }
                 * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
               }
             `}
@@ -714,16 +742,20 @@ export default function EmployerApplications({ profile, refreshStats }) {
                             : `${API_BASE_URL}/uploads/${rawPath.replace(/^uploads[\\/]/, '')}`;
                           
                           return (
-                            <a 
+                                                      <a 
                               href={fileUrl}
                               target="_blank"
                               rel="noopener noreferrer"
-                                                          className={`flex-1 inline-flex items-center justify-center gap-2 px-4 sm:px-6 py-2.5 sm:py-3 text-[10px] sm:text-sm font-bold rounded-lg sm:rounded-xl border-2 shadow-sm transition-all hover:shadow-md print-bg-white print-border-gray print-text-black ${
+                              className={`flex-1 inline-flex items-center justify-center gap-2 px-4 sm:px-6 py-2.5 sm:py-3 text-[10px] sm:text-sm font-bold rounded-lg sm:rounded-xl border-2 shadow-sm transition-all hover:shadow-md print-avoid-break ${
                                 isDark 
-                                  ? 'bg-white text-black border-white' 
-                                  : 'bg-[#03045E] text-white border-[#03045E]'
+                                  ? 'border-gray-300' 
+                                  : 'border-[#03045E]'
                               }`}
-                            >
+                              style={{
+                                backgroundColor: isDark ? '#ffffff' : '#03045E',
+                                color: isDark ? '#000000' : '#ffffff'
+                              }}
+                            >sss
                               <svg className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24" aria-hidden="true">
                                 <path strokeLinecap="round" strokeLinejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                               </svg>
@@ -751,11 +783,15 @@ export default function EmployerApplications({ profile, refreshStats }) {
                               href={certUrl}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className={`flex-1 inline-flex items-center justify-center gap-2 px-4 sm:px-6 py-2.5 sm:py-3 text-[10px] sm:text-sm font-bold rounded-lg sm:rounded-xl border-2 shadow-sm transition-all hover:shadow-md ${
+                              className={`flex-1 inline-flex items-center justify-center gap-2 px-4 sm:px-6 py-2.5 sm:py-3 text-[10px] sm:text-sm font-bold rounded-lg sm:rounded-xl border-2 shadow-sm transition-all hover:shadow-md print-avoid-break ${
                                 isDark 
-                                  ? 'bg-white text-black border-white' 
-                                  : 'bg-[#03045E] text-white border-[#03045E]'
+                                  ? 'border-gray-300' 
+                                  : 'border-[#03045E]'
                               }`}
+                              style={{
+                                backgroundColor: isDark ? '#ffffff' : '#03045E',
+                                color: isDark ? '#000000' : '#ffffff'
+                              }}
                             >
                               <svg className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24" aria-hidden="true">
                                 <path strokeLinecap="round" strokeLinejoin="round" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" />
@@ -798,12 +834,14 @@ export default function EmployerApplications({ profile, refreshStats }) {
                   <div className="flex flex-wrap gap-1.5 sm:gap-2">
                     {selectedApp.accommodations_needed ? 
                       (typeof selectedApp.accommodations_needed === 'string' ? JSON.parse(selectedApp.accommodations_needed) : selectedApp.accommodations_needed).map((acc, i) => (
-                        <span key={i} className={`px-2 sm:px-3 py-0.5 sm:py-1 text-[10px] sm:text-xs font-bold rounded-full border-2 ${
+                                              <span key={i} className={`px-2 sm:px-3 py-0.5 sm:py-1 text-[10px] sm:text-xs font-bold rounded-full border-2 print-avoid-break ${
                           isDark 
                             ? 'bg-black text-white border-white' 
                             : 'bg-white text-[#03045E] border-gray-200'
-                        }`}>
-                          {acc}
+                        }`} 
+                        style={isDark ? { color: '#000000', backgroundColor: '#ffffff', borderColor: '#e5e7eb' } : {}}
+                        >
+                          {skill}
                         </span>
                       ))
                     : <span className={`text-xs sm:text-sm ${subtle}`}>None requested</span>}
