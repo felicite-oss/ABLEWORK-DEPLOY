@@ -386,26 +386,19 @@ export default function EmployerOverview({ profile, stats, setActiveTab }) {
           })()}
         </div>
 
-        {/* 2. APPLICANTS BY POSITION (Donut + Skills) */}
+        {/* 2. APPLICANTS BY POSITION (Donut + Skills) - UPDATED LAYOUT */}
         <div className={`p-4 sm:p-8 rounded-xl sm:rounded-2xl border shadow-sm flex flex-col h-auto ${isDark ? 'bg-black border-white/20' : 'bg-[#10B981]/5 border-[#03045E]/10'}`}>
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 w-full">
-            <div className="flex items-center gap-2 sm:gap-2.5">
-              <div className={`w-7 h-7 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl flex items-center justify-center shadow-sm ${isDark ? 'bg-[#10B981] text-white' : 'bg-[#10B981] text-white'}`}>
-                <svg className="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                </svg>
-              </div>
-              <h3 className={`text-base sm:text-lg font-extrabold ${isDark ? 'text-white' : 'text-[#03045E]'}`}>Applicants by Position</h3>
-            </div>
-            
-            <div className="flex flex-wrap items-center gap-4">
-              <div className="flex flex-wrap gap-3">
-                {(stats?.jobPositionData || mockJobPositionData).map((item, idx) => (
-                  <div key={idx} className="flex items-center gap-1.5">
-                    <span className="w-2.5 h-2.5 rounded-sm" style={{ backgroundColor: item.color }}></span>
-                    <span className={`text-[10px] sm:text-xs font-semibold ${isDark ? 'text-gray-300' : 'text-[#03045E]/80'}`}>{item.name} ({item.value}%)</span>
-                  </div>
-                ))}
+          
+          <div className="flex flex-col w-full mb-6">
+            {/* Title Row */}
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 w-full mb-1">
+              <div className="flex items-center gap-2 sm:gap-2.5">
+                <div className={`w-7 h-7 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl flex items-center justify-center shadow-sm ${isDark ? 'bg-[#10B981] text-white' : 'bg-[#10B981] text-white'}`}>
+                  <svg className="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                  </svg>
+                </div>
+                <h3 className={`text-base sm:text-lg font-extrabold ${isDark ? 'text-white' : 'text-[#03045E]'}`}>Applicants by Position</h3>
               </div>
               
               <button className={`flex items-center gap-2 px-3 py-1.5 rounded-lg border text-xs font-bold transition-colors ${isDark ? 'bg-black border-white/20 text-white hover:bg-white/10' : 'bg-white border-[#03045E]/20 text-[#03045E] hover:bg-[#f4f4f4]'}`}>
@@ -415,11 +408,22 @@ export default function EmployerOverview({ profile, stats, setActiveTab }) {
                 This Month
               </button>
             </div>
+
+            {/* Description */}
+            <p className={`text-[10px] sm:text-sm font-semibold ${isDark ? 'text-gray-300' : 'text-[#03045E]/80'} mb-3 mt-1`}>Percentage of applicants per position and their most common skills.</p>
+            
+            {/* Legend Row */}
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 w-full mt-1">
+              {(stats?.jobPositionData || mockJobPositionData).map((item, idx) => (
+                <div key={idx} className="flex items-center gap-1.5">
+                  <span className="w-2.5 h-2.5 rounded-sm" style={{ backgroundColor: item.color }}></span>
+                  <span className={`text-[10px] sm:text-xs font-semibold ${isDark ? 'text-gray-300' : 'text-[#03045E]/80'}`}>{item.name} ({item.value}%)</span>
+                </div>
+              ))}
+            </div>
           </div>
 
-          <p className={`text-[10px] sm:text-sm font-semibold ${isDark ? 'text-gray-300' : 'text-[#03045E]/80'} mb-2`}>Percentage of applicants per position and their most common skills.</p>
-          
-          <div className="flex flex-col gap-6 mt-4 w-full flex-1">
+          <div className="flex flex-col gap-6 mt-2 w-full flex-1">
             {/* Donut Chart */}
             <div className="w-full h-[240px] relative">
               <ResponsiveContainer width="100%" height="100%">
