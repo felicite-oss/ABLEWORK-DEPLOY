@@ -485,23 +485,23 @@ export default function EmployerOverview({ profile, stats, setActiveTab }) {
                   {positionsData.map((pos, idx) => (
                     <div key={idx} className="flex items-start gap-3 bg-white/10 p-3 rounded-lg border border-white/10">
                       {/* Number Circle */}
-                      <div className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center shrink-0 border border-white/30 mt-0.5">
-                        <span className="text-white font-black text-xs">{String(idx + 1).padStart(2, '0')}</span>
-                      </div>
+                     <div className="w-8 h-8 rounded-full bg-[#6C63FF]/10 flex items-center justify-center shrink-0 border border-[#6C63FF]/30 mt-0.5">
+  <span className="text-[#6C63FF] font-black text-xs">{String(idx + 1).padStart(2, '0')}</span>
+</div>
                       
                       {/* Skill Info */}
                       <div className="flex-1 min-w-0">
-                        <div className="flex justify-between items-start gap-2 mb-1.5">
-                          <span className="text-white font-bold text-sm leading-tight break-words">{pos.name}</span>
-                          <span className="text-white bg-white/20 font-black text-[10px] px-1.5 py-0.5 rounded shrink-0">{pos.value}%</span>
-                        </div>
-                        <div className="flex flex-wrap gap-1.5">
-                          {(pos.topSkills || []).map((skill, sIdx) => (
-                            <span key={sIdx} className="text-[10px] font-semibold bg-black/20 text-white px-2 py-1 rounded-md">
-                              {skill}
-                            </span>
-                          ))}
-                        </div>
+                       <div className="flex justify-between items-start gap-2 mb-1.5">
+  <span className="text-[#03045E] font-bold text-sm leading-tight break-words">{pos.name}</span>
+  <span className="text-white bg-[#6C63FF] font-black text-[10px] px-1.5 py-0.5 rounded shrink-0">{pos.value}%</span>
+</div>
+                      <div className="flex flex-wrap gap-1.5">
+  {(pos.topSkills || []).map((skill, sIdx) => (
+    <span key={sIdx} className="text-[10px] font-semibold bg-[#03045E] text-white px-2 py-1 rounded-md">
+      {skill}
+    </span>
+  ))}
+</div>
                       </div>
                     </div>
                   ))}
