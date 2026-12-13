@@ -499,11 +499,11 @@ export default function EmployerApplications({ profile, refreshStats }) {
           <style type="text/css" media="print">
             {`
                          @media print {
-                @page { margin: 1cm; }
+                @page { margin: 1cm; size: auto; }
                 body, html { margin: 0 !important; padding: 0 !important; background: white !important; }
                 body * { visibility: hidden; }
                 
-                /* Completely strip the modal wrapper background and positioning */
+                /* 1. Completely strip the modal overlay so no gray box appears */
                 .print-modal-overlay { 
                   position: absolute !important; 
                   left: 0 !important;
@@ -520,37 +520,49 @@ export default function EmployerApplications({ profile, refreshStats }) {
                 
                 #print-section, #print-section * { visibility: visible; }
                 
-                /* Override the max-height and overflow of the modal so it doesn't cut off or fill the page */
+                /* 2. Force the container to shrink to fit the content, not the screen */
                 #print-section {
                   position: static !important;
                   width: 100% !important;
                   height: auto !important;
                   max-height: none !important;
+                  min-height: 0 !important;
                   background: white !important;
                   border: none !important;
                   box-shadow: none !important;
                   overflow: visible !important;
-                  padding: 20px !important;
+                  padding: 0 !important;
                   margin: 0 !important;
+                  display: block !important;
                 }
                 
-                /* Force all text to be black for printing */
+                /* 3. Force all text, backgrounds, and borders to be print-friendly */
+                #print-section, 
+                #print-section div, 
+                #print-section span, 
+                #print-section p, 
+                #print-section a, 
                 #print-section h2, 
                 #print-section h3, 
                 #print-section h4, 
                 #print-section h5, 
-                #print-section p, 
-                #print-section span, 
-                #print-section a, 
                 #print-section li { 
+                  background-color: transparent !important; 
+                  background: transparent !important;
                   color: black !important; 
+                  border-color: #e5e7eb !important;
+                }
+                
+                /* 4. Style the links so they look like proper buttons on paper */
+                #print-section a {
+                  background-color: #f9fafb !important;
+                  border: 1px solid #d1d5db !important;
+                  color: black !important;
+                  text-decoration: none !important;
                 }
                 
                 .no-print { display: none !important; }
-                .print-bg-white { background-color: white !important; }
-                .print-border-gray { border-color: #e5e7eb !important; }
                 .print-avoid-break { page-break-inside: avoid; }
-                * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
               }
             `}
           </style>
@@ -730,11 +742,53 @@ export default function EmployerApplications({ profile, refreshStats }) {
               </div>
             )}
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 mb-6">
+                      <div className="flex flex-col gap-6 sm:gap-8 mb-6">
               
+              {/* FIRST: Skills, Accommodations, Cover Letter */}
               <div className="flex flex-col gap-4 sm:gap-6">
                 <div>
-                  
+                  <h4 className={`text-[10px] sm:text-xs font-extrabold uppercase tracking-wider mb-2 ${subtle}`}>Verified Skills</h4>
+                  <div className="flex flex-wrap gap-1.5 sm:gap-2">
+                    {selectedApp.skills ? 
+                      (typeof selectedApp.skills === 'string' ? JSON.parse(selectedApp.skills) : selectedApp.skills).map((skill, i) => (
+                        <span key={i} className={`px-2 sm:px-3 py-0.5 sm:py-1 text-[10px] sm:text-xs font-bold rounded-full border-2 print-bg-white print-border-gray print-text-black ${
+                          isDark ? 'bg-black text-white border-white' : 'bg-white text-[#03045E] border-gray-200'
+                        }`}>
+                          {skill}
+                        </span>
+                      ))
+                    : <span className={`text-xs sm:text-sm ${subtle}`}>No skills listed</span>}
+                  </div>
+                </div>
+
+                <div>
+                  <h4 className={`text-[10px] sm:text-xs font-extrabold uppercase tracking-wider mb-2 ${subtle}`}>Requested Accommodations</h4>
+                  <div className="flex flex-wrap gap-1.5 sm:gap-2">
+                    {selectedApp.accommodations_needed ? 
+                      (typeof selectedApp.accommodations_needed === 'string' ? JSON.parse(selectedApp.accommodations_needed) : selectedApp.accommodations_needed).map((acc, i) => (
+                        <span key={i} className={`px-2 sm:px-3 py-0.5 sm:py-1 text-[10px] sm:text-xs font-bold rounded-full border-2 print-avoid-break ${
+                          isDark ? 'bg-black text-white border-white' : 'bg-white text-[#03045E] border-gray-200'
+                        }`}>
+                          {acc} {/* ✅ FIXED: Changed skill to acc */}
+                        </span>
+                      ))
+                    : <span className={`text-xs sm:text-sm ${subtle}`}>None requested</span>}
+                  </div>
+                </div>
+
+                {selectedApp.cover_letter && selectedApp.cover_letter.trim() !== '' && (
+                  <div className={`p-3 sm:p-5 rounded-lg sm:rounded-xl border-2 print-bg-white print-border-gray print-text-black ${softPanel}`}>
+                    <h5 className={`text-[10px] sm:text-xs font-extrabold uppercase tracking-wider mb-2 ${subtle}`}>Cover Letter / Message</h5>
+                    <p className={`text-xs sm:text-sm font-medium whitespace-pre-wrap leading-relaxed ${pageText}`}>
+                      {selectedApp.cover_letter}
+                    </p>
+                  </div>
+                )}
+              </div>
+
+              {/* SECOND: Application Documents (Resume) */}
+              <div className="flex flex-col gap-4 sm:gap-6">
+                <div>
                   <h4 className={`text-[10px] sm:text-xs font-extrabold uppercase tracking-wider mb-3 sm:mb-4 ${subtle}`}>Application Documents</h4>
                     <div className="flex flex-col sm:flex-row gap-3 sm:gap-4">
                       {selectedApp.resume_path ? (
@@ -745,16 +799,14 @@ export default function EmployerApplications({ profile, refreshStats }) {
                             : `${API_BASE_URL}/uploads/${rawPath.replace(/^uploads[\\/]/, '')}`;
                           
                           return (
-                                                      <a 
+                            <a 
                               href={fileUrl}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className={`flex-1 inline-flex items-center justify-center gap-2 px-4 sm:px-6 py-2.5 sm:py-3 text-[10px] sm:text-sm font-bold rounded-lg sm:rounded-xl border-2 shadow-sm transition-all hover:shadow-md print-avoid-break ${
-                                isDark 
-                                  ? 'border-gray-300' 
-                                  : 'border-[#03045E]'
+                              className={`flex-1 inline-flex items-center justify-center gap-2 px-4 sm:px-6 py-2.5 sm:py-3 text-[10px] sm:text-sm font-bold rounded-lg sm:rounded-xl border-2 shadow-sm transition-all hover:shadow-md print-avoid-break print:bg-white print:border-gray-400 print:text-black ${
+                                isDark ? 'border-gray-300' : 'border-[#03045E]'
                               }`}
-                                                        style={{
+                              style={{
                                 backgroundColor: isDark ? '#ffffff' : '#03045E',
                                 color: isDark ? '#000000' : '#ffffff'
                               }}
@@ -767,9 +819,7 @@ export default function EmployerApplications({ profile, refreshStats }) {
                           );
                         })()
                       ) : (
-                        <p className={`flex-1 text-xs sm:text-sm font-semibold p-2.5 sm:p-3 rounded-lg sm:rounded-xl border-2 text-center flex items-center justify-center ${
-                          isDark ? 'text-white bg-black border-white' : 'text-[#03045E] bg-white border-gray-200'
-                        }`}>
+                        <p className={`flex-1 text-xs sm:text-sm font-semibold p-2.5 sm:p-3 rounded-lg sm:rounded-xl border-2 text-center flex items-center justify-center ${isDark ? 'text-white bg-black border-white' : 'text-[#03045E] bg-white border-gray-200'}`}>
                           No resume attached.
                         </p>
                       )}
@@ -786,10 +836,8 @@ export default function EmployerApplications({ profile, refreshStats }) {
                               href={certUrl}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className={`flex-1 inline-flex items-center justify-center gap-2 px-4 sm:px-6 py-2.5 sm:py-3 text-[10px] sm:text-sm font-bold rounded-lg sm:rounded-xl border-2 shadow-sm transition-all hover:shadow-md print-avoid-break ${
-                                isDark 
-                                  ? 'border-gray-300' 
-                                  : 'border-[#03045E]'
+                              className={`flex-1 inline-flex items-center justify-center gap-2 px-4 sm:px-6 py-2.5 sm:py-3 text-[10px] sm:text-sm font-bold rounded-lg sm:rounded-xl border-2 shadow-sm transition-all hover:shadow-md print-avoid-break print:bg-white print:border-gray-400 print:text-black ${
+                                isDark ? 'border-gray-300' : 'border-[#03045E]'
                               }`}
                               style={{
                                 backgroundColor: isDark ? '#ffffff' : '#03045E',
@@ -804,59 +852,12 @@ export default function EmployerApplications({ profile, refreshStats }) {
                           );
                         })()
                       ) : (
-                        <p className={`flex-1 text-xs sm:text-sm font-semibold p-2.5 sm:p-3 rounded-lg sm:rounded-xl border-2 text-center flex items-center justify-center opacity-60 ${
-                          isDark ? 'text-white bg-black border-white' : 'text-[#03045E] bg-white border-gray-200'
-                        }`}>
+                        <p className={`flex-1 text-xs sm:text-sm font-semibold p-2.5 sm:p-3 rounded-lg sm:rounded-xl border-2 text-center flex items-center justify-center opacity-60 ${isDark ? 'text-white bg-black border-white' : 'text-[#03045E] bg-white border-gray-200'}`}>
                           No certificate attached.
                         </p>
                       )}
                     </div>
                 </div>
-              </div>
-
-              <div className="flex flex-col gap-4 sm:gap-6">
-                <div>
-                  <h4 className={`text-[10px] sm:text-xs font-extrabold uppercase tracking-wider mb-2 ${subtle}`}>Verified Skills</h4>
-                  <div className="flex flex-wrap gap-1.5 sm:gap-2">
-                    {selectedApp.skills ? 
-                      (typeof selectedApp.skills === 'string' ? JSON.parse(selectedApp.skills) : selectedApp.skills).map((skill, i) => (
-                                             <span key={i} className={`px-2 sm:px-3 py-0.5 sm:py-1 text-[10px] sm:text-xs font-bold rounded-full border-2 print-bg-white print-border-gray print-text-black ${
-                          isDark 
-                            ? 'bg-black text-white border-white' 
-                            : 'bg-white text-[#03045E] border-gray-200'
-                        }`}>
-                          {skill}
-                        </span>
-                      ))
-                    : <span className={`text-xs sm:text-sm ${subtle}`}>No skills listed</span>}
-                  </div>
-                </div>
-
-                <div>
-                  <h4 className={`text-[10px] sm:text-xs font-extrabold uppercase tracking-wider mb-2 ${subtle}`}>Requested Accommodations</h4>
-                  <div className="flex flex-wrap gap-1.5 sm:gap-2">
-                                       {selectedApp.accommodations_needed ? 
-                      (typeof selectedApp.accommodations_needed === 'string' ? JSON.parse(selectedApp.accommodations_needed) : selectedApp.accommodations_needed).map((acc, i) => (
-                        <span key={i} className={`px-2 sm:px-3 py-0.5 sm:py-1 text-[10px] sm:text-xs font-bold rounded-full border-2 print-avoid-break ${
-                          isDark 
-                            ? 'bg-black text-white border-white' 
-                            : 'bg-white text-[#03045E] border-gray-200'
-                        }`}>
-                          {acc} {/* ✅ FIXED: Changed skill to acc */}
-                        </span>
-                      ))
-                    : <span className={`text-xs sm:text-sm ${subtle}`}>None requested</span>}
-                  </div>
-                </div>
-
-                {selectedApp.cover_letter && selectedApp.cover_letter.trim() !== '' && (
-                                  <div className={`p-3 sm:p-5 rounded-lg sm:rounded-xl border-2 print-bg-white print-border-gray print-text-black ${softPanel}`}>
-                    <h5 className={`text-[10px] sm:text-xs font-extrabold uppercase tracking-wider mb-2 ${subtle}`}>Cover Letter / Message</h5>
-                    <p className={`text-xs sm:text-sm font-medium whitespace-pre-wrap leading-relaxed ${pageText}`}>
-                      {selectedApp.cover_letter}
-                    </p>
-                  </div>
-                )}
               </div>
             </div>
 
