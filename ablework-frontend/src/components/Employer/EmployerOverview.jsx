@@ -23,7 +23,6 @@ const mockDisabilityData = [
   { name: 'Deafblindness', value: 5, color: '#6B7280' }, 
 ];
 
-// Added topSkills array to each position
 const mockJobPositionData = [
   { name: 'Software Engineer', value: 45, count: 18, color: '#2C7FFF', key: 'se', topSkills: ['React', 'Python', 'Node.js'] },
   { name: 'Data Analyst', value: 30, count: 12, color: '#10B981', key: 'da', topSkills: ['SQL', 'Tableau', 'Excel'] },
@@ -273,78 +272,77 @@ export default function EmployerOverview({ profile, stats, setActiveTab }) {
 
       </div>
 
-      {/* DISABILITY BREAKDOWN CHART SECTION */}
-      <div className={`mt-4 sm:mt-6 p-4 sm:p-8 rounded-xl sm:rounded-2xl border shadow-sm flex flex-col h-auto ${isDark ? 'bg-black border-white/20' : 'bg-[#f4f4f4] border-[#03045E]/10'}`}>
+      {/* COMBINED ROW: DISABILITY & POSITION */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6 mt-4 sm:mt-6">
         
-        <div className="flex items-center justify-between gap-2 sm:gap-2.5 mb-1 w-full">
-          <div className="flex items-center gap-2 sm:gap-2.5">
-            <div className={`w-7 h-7 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl flex items-center justify-center shadow-sm ${isDark ? 'bg-[#2C7FFF] text-white' : 'bg-[#2C7FFF] text-white'}`}>
-              <svg className="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z" />
-                <path strokeLinecap="round" strokeLinejoin="round" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z" />
-              </svg>
-            </div>
-            <h3 className={`text-base sm:text-lg font-extrabold ${isDark ? 'text-white' : 'text-[#03045E]'}`}>Applicant Disability Breakdown</h3>
-          </div>
-          <span className={`text-[10px] sm:text-xs font-bold ${isDark ? 'text-white bg-black border-white/20' : 'text-[#03045E] bg-white border-[#03045E]/20'} px-2 sm:px-3 py-0.5 sm:py-1 rounded-full border whitespace-nowrap`}>Monthly</span>
-        </div>
-        <p className={`text-[10px] sm:text-sm font-semibold ${isDark ? 'text-gray-300' : 'text-[#03045E]/80'} mb-6`}>Percentage breakdown of applicant demographics for this month.</p>
-        
-        {(() => {
-          const liveDisabilityData = stats?.disabilityData || mockDisabilityData;
-          const activePieSlices = liveDisabilityData.filter(d => d.value > 0);
-          const hasData = activePieSlices.length > 0;
-          const topCategory = liveDisabilityData[0];
-
-          return (
-            <>
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-12 items-center w-full">
-              
-              <div className="w-full h-[360px] sm:h-[450px] relative flex items-center justify-center" role="img" aria-label="Pie chart showing the monthly percentage breakdown of applicant disabilities.">
-                {hasData ? (
-                  <ResponsiveContainer width="100%" height="100%">
-                    <PieChart>
-                      <Pie
-                        data={activePieSlices}
-                        cx="50%"
-                        cy="50%" 
-                        outerRadius={165}
-                        dataKey="value"
-                        stroke={isDark ? '#000000' : '#f4f4f4'}
-                        strokeWidth={3}
-                      >
-                        {activePieSlices.map((entry, index) => (
-                          <Cell key={`cell-${index}`} fill={entry.color || '#2C7FFF'} />
-                        ))}
-                      </Pie>
-                      <Tooltip 
-                        formatter={(value, name, props) => [`${value}% (${props.payload.count || 0} applicant${props.payload.count === 1 ? '' : 's'})`, name]}
-                        contentStyle={{ 
-                          borderRadius: '16px', 
-                          border: isDark ? '2px solid #ffffff' : '1px solid #03045E10', 
-                          boxShadow: '0 10px 30px rgba(3,4,94,0.1)', 
-                          backgroundColor: isDark ? '#000000' : '#ffffff', 
-                          color: isDark ? '#ffffff' : '#03045E', 
-                          fontWeight: 'bold',
-                          fontSize: '14px'
-                        }}
-                      />
-                    </PieChart>
-                  </ResponsiveContainer>
-                ) : (
-                  <div className={`w-64 h-64 sm:w-80 sm:h-80 rounded-full border-4 border-dashed flex flex-col items-center justify-center p-6 text-center ${isDark ? 'border-white/20 text-white/60' : 'border-[#03045E]/20 text-[#03045E]/60'}`}>
-                    <svg className="w-10 h-10 mb-2 opacity-50" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z" />
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z" />
-                    </svg>
-                    <p className="text-xs sm:text-sm font-black uppercase tracking-wider">No Applicant Data Yet</p>
-                    <p className="text-[10px] sm:text-xs font-semibold mt-1">Demographics will appear here once candidates apply to your job postings.</p>
-                  </div>
-                )}
+        {/* 1. DISABILITY BREAKDOWN CHART SECTION */}
+        <div className={`p-4 sm:p-8 rounded-xl sm:rounded-2xl border shadow-sm flex flex-col h-auto ${isDark ? 'bg-black border-white/20' : 'bg-[#f4f4f4] border-[#03045E]/10'}`}>
+          <div className="flex items-center justify-between gap-2 sm:gap-2.5 mb-1 w-full">
+            <div className="flex items-center gap-2 sm:gap-2.5">
+              <div className={`w-7 h-7 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl flex items-center justify-center shadow-sm ${isDark ? 'bg-[#2C7FFF] text-white' : 'bg-[#2C7FFF] text-white'}`}>
+                <svg className="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z" />
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z" />
+                </svg>
               </div>
+              <h3 className={`text-base sm:text-lg font-extrabold ${isDark ? 'text-white' : 'text-[#03045E]'}`}>Applicant Disability Breakdown</h3>
+            </div>
+            <span className={`text-[10px] sm:text-xs font-bold ${isDark ? 'text-white bg-black border-white/20' : 'text-[#03045E] bg-white border-[#03045E]/20'} px-2 sm:px-3 py-0.5 sm:py-1 rounded-full border whitespace-nowrap`}>Monthly</span>
+          </div>
+          <p className={`text-[10px] sm:text-sm font-semibold ${isDark ? 'text-gray-300' : 'text-[#03045E]/80'} mb-6`}>Percentage breakdown of applicant demographics for this month.</p>
+          
+          {(() => {
+            const liveDisabilityData = stats?.disabilityData || mockDisabilityData;
+            const activePieSlices = liveDisabilityData.filter(d => d.value > 0);
+            const hasData = activePieSlices.length > 0;
+            const topCategory = liveDisabilityData[0];
 
-              <div className="flex flex-col gap-5 w-full">
-                <div className="flex flex-col gap-4">
+            return (
+              <div className="flex flex-col gap-6 w-full">
+                <div className="w-full h-[280px] relative flex items-center justify-center" role="img" aria-label="Pie chart showing the monthly percentage breakdown of applicant disabilities.">
+                  {hasData ? (
+                    <ResponsiveContainer width="100%" height="100%">
+                      <PieChart>
+                        <Pie
+                          data={activePieSlices}
+                          cx="50%"
+                          cy="50%" 
+                          outerRadius={120}
+                          dataKey="value"
+                          stroke={isDark ? '#000000' : '#f4f4f4'}
+                          strokeWidth={3}
+                        >
+                          {activePieSlices.map((entry, index) => (
+                            <Cell key={`cell-${index}`} fill={entry.color || '#2C7FFF'} />
+                          ))}
+                        </Pie>
+                        <Tooltip 
+                          formatter={(value, name, props) => [`${value}% (${props.payload.count || 0} applicant${props.payload.count === 1 ? '' : 's'})`, name]}
+                          contentStyle={{ 
+                            borderRadius: '16px', 
+                            border: isDark ? '2px solid #ffffff' : '1px solid #03045E10', 
+                            boxShadow: '0 10px 30px rgba(3,4,94,0.1)', 
+                            backgroundColor: isDark ? '#000000' : '#ffffff', 
+                            color: isDark ? '#ffffff' : '#03045E', 
+                            fontWeight: 'bold',
+                            fontSize: '14px'
+                          }}
+                        />
+                      </PieChart>
+                    </ResponsiveContainer>
+                  ) : (
+                    <div className={`w-56 h-56 sm:w-64 sm:h-64 rounded-full border-4 border-dashed flex flex-col items-center justify-center p-6 text-center ${isDark ? 'border-white/20 text-white/60' : 'border-[#03045E]/20 text-[#03045E]/60'}`}>
+                      <svg className="w-10 h-10 mb-2 opacity-50" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z" />
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z" />
+                      </svg>
+                      <p className="text-xs sm:text-sm font-black uppercase tracking-wider">No Applicant Data Yet</p>
+                      <p className="text-[10px] sm:text-xs font-semibold mt-1">Demographics will appear here once candidates apply to your job postings.</p>
+                    </div>
+                  )}
+                </div>
+
+                <div className="flex flex-col gap-4 w-full">
                   {liveDisabilityData.map((item, index) => (
                     <div key={index} className="w-full">
                       <div className="flex justify-between items-center mb-1.5">
@@ -384,19 +382,12 @@ export default function EmployerOverview({ profile, stats, setActiveTab }) {
                   </div>
                 </div>
               </div>
+            );
+          })()}
+        </div>
 
-            </div>
-            </>
-          );
-        })()}
-      </div>
-      
-      {/* JOB POSITION & SKILLS BREAKDOWN SECTION */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6 mt-4 sm:mt-6">
-        
-        {/* 1. Percentage of Applicants by Position (Updated to Donut + Skills) */}
+        {/* 2. APPLICANTS BY POSITION (Donut + Skills) */}
         <div className={`p-4 sm:p-8 rounded-xl sm:rounded-2xl border shadow-sm flex flex-col h-auto ${isDark ? 'bg-black border-white/20' : 'bg-[#10B981]/5 border-[#03045E]/10'}`}>
-          
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 w-full">
             <div className="flex items-center gap-2 sm:gap-2.5">
               <div className={`w-7 h-7 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl flex items-center justify-center shadow-sm ${isDark ? 'bg-[#10B981] text-white' : 'bg-[#10B981] text-white'}`}>
@@ -408,7 +399,6 @@ export default function EmployerOverview({ profile, stats, setActiveTab }) {
             </div>
             
             <div className="flex flex-wrap items-center gap-4">
-              {/* Legend mapped from position data */}
               <div className="flex flex-wrap gap-3">
                 {(stats?.jobPositionData || mockJobPositionData).map((item, idx) => (
                   <div key={idx} className="flex items-center gap-1.5">
@@ -418,24 +408,20 @@ export default function EmployerOverview({ profile, stats, setActiveTab }) {
                 ))}
               </div>
               
-              {/* Static style dropdown button */}
               <button className={`flex items-center gap-2 px-3 py-1.5 rounded-lg border text-xs font-bold transition-colors ${isDark ? 'bg-black border-white/20 text-white hover:bg-white/10' : 'bg-white border-[#03045E]/20 text-[#03045E] hover:bg-[#f4f4f4]'}`}>
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                 </svg>
                 This Month
-                <svg className="w-3 h-3 ml-1" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
-                </svg>
               </button>
             </div>
           </div>
 
           <p className={`text-[10px] sm:text-sm font-semibold ${isDark ? 'text-gray-300' : 'text-[#03045E]/80'} mb-2`}>Percentage of applicants per position and their most common skills.</p>
           
-          <div className="flex flex-col lg:flex-row items-center gap-6 mt-4 w-full flex-1">
-            {/* Donut Chart for Percentages */}
-            <div className="w-full lg:w-1/2 h-[260px] relative">
+          <div className="flex flex-col gap-6 mt-4 w-full flex-1">
+            {/* Donut Chart */}
+            <div className="w-full h-[240px] relative">
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
                   <Pie
@@ -465,7 +451,6 @@ export default function EmployerOverview({ profile, stats, setActiveTab }) {
                   />
                 </PieChart>
               </ResponsiveContainer>
-              {/* Center Total Text */}
               <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
                 <span className={`text-3xl font-black ${isDark ? 'text-white' : 'text-[#03045E]'}`}>
                   {(stats?.jobPositionData || mockJobPositionData).reduce((acc, curr) => acc + (curr.count || 0), 0)}
@@ -474,8 +459,8 @@ export default function EmployerOverview({ profile, stats, setActiveTab }) {
               </div>
             </div>
 
-            {/* Skills Breakdown List per Position */}
-            <div className="w-full lg:w-1/2 flex flex-col gap-3">
+            {/* Skills Breakdown List */}
+            <div className="w-full flex flex-col gap-3">
               {(stats?.jobPositionData || mockJobPositionData).map((pos, idx) => (
                 <div key={idx} className={`p-3 rounded-xl border flex flex-col gap-2 transition-all hover:scale-[1.02] ${isDark ? 'bg-zinc-900 border-white/10' : 'bg-white border-[#03045E]/10 shadow-sm'}`}>
                   <div className="flex justify-between items-center">
@@ -498,7 +483,10 @@ export default function EmployerOverview({ profile, stats, setActiveTab }) {
           </div>
         </div>
 
-        {/* 2. Top Applied Skills (Light Dark Blue Bubble) */}
+      </div>
+
+      {/* TOP APPLIED SKILLS (Full Width Below) */}
+      <div className="mt-4 sm:mt-6">
         <div className={`p-4 sm:p-8 rounded-xl sm:rounded-2xl border shadow-sm flex flex-col h-auto ${isDark ? 'bg-black border-white/20' : 'bg-[#03045E]/5 border-[#03045E]/10'}`}>
           <div className="flex items-center justify-between gap-2 sm:gap-2.5 mb-1 w-full">
             <div className="flex items-center gap-2 sm:gap-2.5">
@@ -516,7 +504,7 @@ export default function EmployerOverview({ profile, stats, setActiveTab }) {
           {(() => {
             const skillsData = stats?.topSkillsData || mockTopSkillsData;
             return (
-              <div className="flex flex-col gap-4 w-full justify-center flex-1">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 w-full flex-1">
                 {skillsData.map((skill, index) => (
                   <div key={index} className={`flex items-center justify-between p-3 rounded-xl border ${isDark ? 'bg-zinc-900 border-white/20' : 'bg-white border-[#03045E]/10'}`}>
                     <div className="flex items-center gap-3">
@@ -532,25 +520,24 @@ export default function EmployerOverview({ profile, stats, setActiveTab }) {
                     </div>
                   </div>
                 ))}
-                
-                <div className={`mt-2 p-4 rounded-xl border flex items-start gap-3 ${isDark ? 'bg-zinc-900 border-white/20' : 'bg-white border-[#03045E]/10'}`}>
-                  <div className={`p-2 rounded-lg shrink-0 ${isDark ? 'bg-[#2C7FFF]' : 'bg-[#10B981]'}`}>
-                    <svg className="w-5 h-5" fill="none" stroke="#FFFFFF" strokeWidth="2.5" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
-                  </div>
-                  <div>
-                    <h4 className={`text-sm font-black ${isDark ? 'text-white' : 'text-[#03045E]'}`}>Talent Insight</h4>
-                    <p className={`text-xs font-semibold mt-1 leading-relaxed ${isDark ? 'text-white/90' : 'text-[#03045E]'}`}>
-                      The most in-demand skill among your applicants is <span className={`font-bold underline decoration-2 underline-offset-2 ${isDark ? 'text-white decoration-[#2C7FFF]' : 'text-[#2C7FFF] decoration-[#2C7FFF]'}`}>{skillsData[0]?.name}</span>. Consider highlighting this in your next job post!
-                    </p>
-                  </div>
-                </div>
               </div>
             );
           })()}
+          
+          <div className={`mt-6 p-4 rounded-xl border flex items-start gap-3 ${isDark ? 'bg-zinc-900 border-white/20' : 'bg-white border-[#03045E]/10'}`}>
+            <div className={`p-2 rounded-lg shrink-0 ${isDark ? 'bg-[#2C7FFF]' : 'bg-[#10B981]'}`}>
+              <svg className="w-5 h-5" fill="none" stroke="#FFFFFF" strokeWidth="2.5" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+            </div>
+            <div>
+              <h4 className={`text-sm font-black ${isDark ? 'text-white' : 'text-[#03045E]'}`}>Talent Insight</h4>
+              <p className={`text-xs font-semibold mt-1 leading-relaxed ${isDark ? 'text-white/90' : 'text-[#03045E]'}`}>
+                The most in-demand skill among your applicants is <span className={`font-bold underline decoration-2 underline-offset-2 ${isDark ? 'text-white decoration-[#2C7FFF]' : 'text-[#2C7FFF] decoration-[#2C7FFF]'}`}>{mockTopSkillsData[0]?.name}</span>. Consider highlighting this in your next job post!
+              </p>
+            </div>
+          </div>
         </div>
-
       </div>
 
       {analyticsExpanded && (
