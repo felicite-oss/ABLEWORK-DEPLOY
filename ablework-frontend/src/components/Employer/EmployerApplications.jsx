@@ -539,7 +539,7 @@ export default function EmployerApplications({ profile, refreshStats }) {
                   </svg>
                 </button>
               </div>
-            </div> {/* ✅ FIX: THIS CLOSING TAG WAS MISSING */}
+            </div>
 
             {selectedApp.applicationsList.length > 1 && (
                <div className="mb-6 flex flex-col gap-2 relative">
@@ -668,7 +668,7 @@ export default function EmployerApplications({ profile, refreshStats }) {
               <div className="flex flex-col gap-4 sm:gap-6">
                 <div>
                   
-                  <h4 className={`text-[10px] sm:text-xs font-extrabold uppercase tracking-wider mb-3 sm:mb-4 ${subtle}`}>Application Documents</h4>
+                  <h4 className={`text-[10px] sm:text-xs font-extrabold uppercase tracking-wider mb-3 sm:mb-4 ${subtle} print:hidden`}>Application Documents</h4>
                   
                   {/* --- SCREEN VIEW ONLY (Hidden when printing) --- */}
                   <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 print:hidden">
@@ -742,7 +742,7 @@ export default function EmployerApplications({ profile, refreshStats }) {
                   {/* --- PRINT VIEW ONLY (Displays actual documents when printing) --- */}
                   <div className="hidden print:block w-full mt-4">
                     {selectedApp.resume_path && (
-                      <div className="w-full mb-8">
+                      <div className="w-full mb-8 page-break-after-always">
                         <h5 className="text-sm font-bold mb-2">Resume</h5>
                         <object 
                           data={(() => {
@@ -831,7 +831,7 @@ export default function EmployerApplications({ profile, refreshStats }) {
               </div>
             </div>
 
-            <div className={`mt-auto pt-4 sm:pt-6 border-t-2 w-full ${dividerColor}`}>
+            <div className={`mt-auto pt-4 sm:pt-6 border-t-2 w-full ${dividerColor} print:hidden`}>
               {nextSteps.isOpen ? (
                 <div className="flex flex-col gap-3">
                   <label className={`text-xs sm:text-sm font-bold ${pageText}`}>
