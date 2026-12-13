@@ -21,6 +21,22 @@ export default function Login() {
   const [errorMessage, setErrorMessage] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [loginRole, setLoginRole] = useState('');
+
+  // --- ADD THESE LINES ---
+  const { isListening, startListening, stopListening } = useSpeechRecognition();
+
+  const handleEmailVoiceInput = () => {
+    if (isListening) {
+      stopListening();
+    } else {
+      startListening((text) => {
+        // Remove spaces from the dictation as emails don't have spaces
+        const cleanText = text.replace(/\s+/g, '').toLowerCase();
+        setEmail((prev) => (prev ? `${prev}${cleanText}` : cleanText));
+      });
+    }
+  };
+  // ------------------------
   
 
    useEffect(() => {
@@ -115,31 +131,18 @@ const handleLogin = async (e) => {
 
         const data = await response.json();
 
-      const isSuperadminHost = () => {
-        if (typeof window === 'undefined') return false;
-        const host = (window.location.hostname || '').toLowerCase();
-        const prefix = (import.meta.env?.VITE_SUPERADMIN_SUBDOMAIN || 'superadmin.').toLowerCase();
-        return host.startsWith(prefix);
-      };
-
       if (response.ok) {
-        if (data.user?.role === 'superadmin' && !isSuperadminHost()) {
-          localStorage.removeItem('user');
-          setErrorMessage('Superadmin is subdomain-only. Please open the superadmin subdomain.');
-          setIsLoading(false);
-          return;
-        }
+          localStorage.setItem('user', JSON.stringify(data.user));
 
-        localStorage.setItem('user', JSON.stringify(data.user));
-        if (data.user.role === 'admin') setLoginRole('Admin');
-        else if (data.user.role === 'employer') setLoginRole('Employer');
-        else setLoginRole('Applicant');
+          if (data.user.role === 'admin') setLoginRole('Admin');
+          else if (data.user.role === 'employer') setLoginRole('Employer');
+          else setLoginRole('Applicant');
 
-        setTimeout(() => {
-          if (data.user.role === 'admin') navigate('/admin/dashboard');
-          else if (data.user.role === 'employer') navigate('/employer-dashboard');
-          else navigate('/applicant-dashboard');
-        }, 2000);
+          setTimeout(() => {
+            if (data.user.role === 'admin') navigate('/admin/dashboard');
+            else if (data.user.role === 'employer') navigate('/employer-dashboard');
+            else navigate('/applicant-dashboard');
+          }, 2000);
         } else {
           setErrorMessage(data.error || 'Invalid verification code.');
           setIsLoading(false);
@@ -165,24 +168,18 @@ const handleLogin = async (e) => {
           setErrorMessage('');
           setIsLoading(false);
         } else if (data.user) {
-          if (data.user.role === 'superadmin' && !isSuperadminHost()) {
-            localStorage.removeItem('user');
-            setErrorMessage('Superadmin is subdomain-only. Please open the superadmin subdomain.');
-            setIsLoading(false);
-            return;
-          }
-
           // Success for Admin! Bypass OTP and login directly.
           localStorage.setItem('user', JSON.stringify(data.user));
-        if (data.user.role === 'admin') setLoginRole('Admin');
-        else if (data.user.role === 'employer') setLoginRole('Employer');
-        else setLoginRole('Applicant');
-
-        setTimeout(() => {
-          if (data.user.role === 'admin') navigate('/admin/dashboard');
-          else if (data.user.role === 'employer') navigate('/employer-dashboard');
-          else navigate('/applicant-dashboard');
-        }, 2000);
+          
+          if (data.user.role === 'admin') setLoginRole('Admin');
+          else if (data.user.role === 'employer') setLoginRole('Employer');
+          else setLoginRole('Applicant');
+          
+          setTimeout(() => {
+            if (data.user.role === 'admin') navigate('/admin/dashboard');
+            else if (data.user.role === 'employer') navigate('/employer-dashboard');
+            else navigate('/applicant-dashboard');
+          }, 2000);
         }
       } else {
         setErrorMessage(data.error || 'Login failed. Please try again.');
@@ -468,17 +465,42 @@ const handleLogin = async (e) => {
         </div>
       ) : (
         <>
-          <div className="flex flex-col gap-1.5 sm:gap-2">
-            <label
-              id="email-label"
-              tabIndex="0"
-              aria-label="Email Address"
-              title="Email Address"
-              className={`${labelSize} ${isAccessibilityMode ? '!text-white' : (isContrast ? '!text-white' : '')}`}
-              htmlFor="email"
-            >
-              Email Address
-            </label>
+                  <div className="flex flex-col gap-1.5 sm:gap-2">
+            {/* Wrapper to align label and mic button */}
+            <div className="flex justify-between items-center w-full">
+              <label
+                id="email-label"
+                tabIndex="0"
+                aria-label="Email Address"
+                title="Email Address"
+                className={`${labelSize} ${isAccessibilityMode ? '!text-white' : (isContrast ? '!text-white' : '')}`}
+                htmlFor="email"
+              >
+                Email Address
+              </label>
+              
+              {/* MICROPHONE BUTTON */}
+              <button
+                type="button"
+                onClick={handleEmailVoiceInput}
+                className={`flex items-center justify-center p-1.5 rounded-full transition-colors z-10 ${
+                  isListening 
+                    ? 'bg-red-500 text-white animate-pulse' 
+                    : isAccessibilityMode 
+                      ? '!text-white hover:!bg-white/20' 
+                      : isContrast 
+                        ? 'text-[#2C7FFF] hover:bg-[#2C7FFF]/20' 
+                        : 'text-[#2C7FFF] hover:bg-[#2C7FFF]/10'
+                }`}
+                title={isListening ? "Stop listening" : "Use voice input for email"}
+                aria-label={isListening ? "Stop listening" : "Use voice input for email"}
+              >
+                <svg className="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
+                </svg>
+              </button>
+            </div>
+
             <input
               id="email"
               type="email"
@@ -496,7 +518,7 @@ const handleLogin = async (e) => {
             />
           </div>
 
-                   <div className="flex flex-col gap-1.5 sm:gap-2">
+          <div className="flex flex-col gap-1.5 sm:gap-2">
             <label
               id="password-label"
               tabIndex="0"
@@ -519,8 +541,7 @@ const handleLogin = async (e) => {
                 onFocus={(e) => e.target.removeAttribute('readOnly')}
                 aria-label="Enter your password"
                 title="Enter your password"
-                /* Added [&::-ms-reveal]:hidden and [&::-ms-clear]:hidden to remove the native black eye */
-                className={`${inputSize} w-full pr-10 sm:pr-12 [&::-ms-reveal]:hidden [&::-ms-clear]:hidden [&::-webkit-credentials-auto-fill-button]:hidden ${isContrast ? 'border-2 border-blue-400 bg-black text-white focus:border-blue-300' : 'border-2 border-[#03045E]/30 bg-white text-[#03045E] focus:border-[#2C7FFF]'} rounded-lg sm:rounded-xl focus:outline-none shadow-sm transition`}
+                className={`${inputSize} w-full pr-10 sm:pr-12 ${isContrast ? 'border-2 border-blue-400 bg-black text-white focus:border-blue-300' : 'border-2 border-[#03045E]/30 bg-white text-[#03045E] focus:border-[#2C7FFF]'} rounded-lg sm:rounded-xl focus:outline-none shadow-sm transition`}
                 placeholder="Enter your password"
                 required
               />
@@ -529,14 +550,7 @@ const handleLogin = async (e) => {
                 aria-label="Show password"
                 title="Show password"
                 onClick={() => setShowPassword(!showPassword)}
-                /* Changed text color to always be #2C7FFF as requested */
-                className={`absolute right-3 sm:right-4 top-1/2 -translate-y-1/2 transition cursor-pointer ${
-                  isAccessibilityMode 
-                    ? '!text-white hover:!text-white' 
-                    : isContrast 
-                      ? 'text-[#2C7FFF] hover:text-white' 
-                      : 'text-[#2C7FFF] hover:text-[#03045E]'
-                }`}
+                className={`absolute right-3 sm:right-4 top-1/2 -translate-y-1/2 transition cursor-pointer ${isAccessibilityMode ? '!text-white hover:!text-white' : (isContrast ? 'text-white/60 hover:text-white' : 'text-[#03045E]/50 hover:text-[#2C7FFF]')}`}
               >
                 {showPassword ? (
                   <svg aria-hidden="true" className={`w-4 h-4 sm:w-5 sm:h-5 ${isAccessibilityMode ? '!text-white !stroke-white' : ''}`} fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
