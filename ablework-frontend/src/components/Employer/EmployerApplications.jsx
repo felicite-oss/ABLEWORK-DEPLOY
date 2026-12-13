@@ -489,7 +489,7 @@ export default function EmployerApplications({ profile, refreshStats }) {
         </div>
       )}
 
-           {selectedApp && (
+      {selectedApp && (
         <div
           className="print-modal-overlay fixed inset-0 z-[9999999] flex items-center justify-center p-4 backdrop-blur-[1px] animate-in fade-in transition-all duration-300"
           style={{ backgroundColor: (isContrast || isDarkMode) ? 'rgba(0, 0, 0, 0.75)' : 'rgba(72, 71, 71, 0.6)', filter: 'none' }}
@@ -519,6 +519,7 @@ export default function EmployerApplications({ profile, refreshStats }) {
                   padding: 0 !important; margin: 0 !important; display: block !important;
                 }
                 
+                /* Force all text and borders to be print-friendly */
                 #print-section, #print-section div, #print-section span, #print-section p, 
                 #print-section a, #print-section h2, #print-section h3, #print-section h4, 
                 #print-section h5, #print-section li { 
@@ -528,7 +529,9 @@ export default function EmployerApplications({ profile, refreshStats }) {
                 
                 .no-print { display: none !important; }
                 .print-avoid-break { page-break-inside: avoid; }
-                iframe { height: 800px !important; border: 1px solid #e5e7eb !important; page-break-inside: avoid; }
+                
+                /* Force embedded documents to show and size properly */
+                iframe { height: 900px !important; border: 1px solid #e5e7eb !important; page-break-inside: avoid; }
               }
             `}
           </style>
@@ -543,10 +546,17 @@ export default function EmployerApplications({ profile, refreshStats }) {
             <div className={`flex justify-between items-start gap-2 sm:gap-0 mb-4 sm:mb-6 pb-4 sm:pb-6 border-b-2 print-border-gray ${dividerColor}`}>
               <div className="pr-4">
                 <h2 className={`text-xl sm:text-3xl font-extrabold print-text-black ${pageText}`}>{selectedApp.firstname} {selectedApp.lastname}</h2>
-                {/* ... Title paragraph ... */}
+                <p className={`text-xs sm:text-base font-semibold mt-1 print-text-black ${muted}`}>
+                  {selectedApp.applicationsList.length > 1 
+                    ? `Applied for ${selectedApp.applicationsList.length} different roles.` 
+                    : `Applying for: ${selectedApp.job_title}`}
+                </p>
+                <p className={`text-[10px] sm:text-sm font-bold mt-1.5 print-text-black ${isDark ? 'text-white/60' : 'text-[#03045E]/60'}`}>
+                  Date Applied: {new Date(selectedApp.applied_at).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}
+                </p>
               </div>
               
-              {/* Action Buttons */}
+              {/* Action Buttons (Hidden on Print) */}
               <div className="flex items-center gap-2 no-print">
                 <button 
                   onClick={() => window.print()}
@@ -697,136 +707,148 @@ export default function EmployerApplications({ profile, refreshStats }) {
               </div>
             )}
 
-                  <div className="flex flex-col gap-6 sm:gap-8 mb-6">
+                  {/* We make the layout a single column in print so the documents span the whole page */}
+            <div className="grid grid-cols-1 md:grid-cols-2 print:flex print:flex-col gap-6 sm:gap-8 mb-6">
               
               <div className="flex flex-col gap-4 sm:gap-6">
                 <div>
-                  <h4 className={`text-[10px] sm:text-xs font-extrabold uppercase tracking-wider mb-2 print-text-black ${subtle}`}>Verified Skills</h4>
+                  <h4 className={`text-[10px] sm:text-xs font-extrabold uppercase tracking-wider mb-3 sm:mb-4 ${subtle}`}>Application Documents</h4>
+                  
+                  {/* ✅ 1. THESE BUTTONS ONLY SHOW ON SCREEN (no-print) */}
+                  <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 no-print">
+                    {selectedApp.resume_path ? (
+                      (() => {
+                        const rawPath = String(selectedApp.resume_path).trim();
+                        const fileUrl = rawPath.startsWith('http://') || rawPath.startsWith('https://')
+                          ? rawPath
+                          : `${API_BASE_URL}/uploads/${rawPath.replace(/^uploads[\\/]/, '')}`;
+                        
+                        return (
+                          <a 
+                            href={fileUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className={`flex-1 inline-flex items-center justify-center gap-2 px-4 sm:px-6 py-2.5 sm:py-3 text-[10px] sm:text-sm font-bold rounded-lg sm:rounded-xl border-2 shadow-sm transition-all hover:shadow-md ${
+                              isDark ? 'bg-white text-black border-white' : 'bg-[#03045E] text-white border-[#03045E]'
+                            }`}
+                          >
+                            <span>View Attached Resume</span>
+                          </a>
+                        );
+                      })()
+                    ) : (
+                      <p className={`flex-1 text-xs sm:text-sm font-semibold p-2.5 sm:p-3 rounded-lg sm:rounded-xl border-2 text-center flex items-center justify-center ${isDark ? 'text-white bg-black border-white' : 'text-[#03045E] bg-white border-gray-200'}`}>
+                        No resume attached.
+                      </p>
+                    )}
+
+                    {selectedApp.certificate_path ? (
+                      (() => {
+                        const rawCertPath = String(selectedApp.certificate_path).trim();
+                        const certUrl = rawCertPath.startsWith('http://') || rawCertPath.startsWith('https://')
+                          ? rawCertPath
+                          : `${API_BASE_URL}/uploads/${rawCertPath.replace(/^uploads[\\/]/, '')}`;
+
+                        return (
+                          <a 
+                            href={certUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className={`flex-1 inline-flex items-center justify-center gap-2 px-4 sm:px-6 py-2.5 sm:py-3 text-[10px] sm:text-sm font-bold rounded-lg sm:rounded-xl border-2 shadow-sm transition-all hover:shadow-md ${
+                              isDark ? 'bg-white text-black border-white' : 'bg-[#03045E] text-white border-[#03045E]'
+                            }`}
+                          >
+                            <span>View Certificate</span>
+                          </a>
+                        );
+                      })()
+                    ) : (
+                      <p className={`flex-1 text-xs sm:text-sm font-semibold p-2.5 sm:p-3 rounded-lg sm:rounded-xl border-2 text-center flex items-center justify-center opacity-60 ${isDark ? 'text-white bg-black border-white' : 'text-[#03045E] bg-white border-gray-200'}`}>
+                        No certificate attached.
+                      </p>
+                    )}
+                  </div>
+
+                  {/* ✅ 2. THESE ACTUAL DOCUMENTS ONLY SHOW IN PRINT (hidden print:block) */}
+                  <div className="hidden print:block w-full mt-4">
+                    {selectedApp.resume_path && (
+                      <div className="w-full mb-8 print-avoid-break">
+                        <h5 className="text-sm font-bold mb-2 text-black border-b pb-1">Actual Resume Document</h5>
+                        {(() => {
+                          const rawPath = String(selectedApp.resume_path).trim();
+                          const fileUrl = rawPath.startsWith('http://') || rawPath.startsWith('https://') ? rawPath : `${API_BASE_URL}/uploads/${rawPath.replace(/^uploads[\\/]/, '')}`;
+                          const isPdf = fileUrl.toLowerCase().endsWith('.pdf');
+                          const isImage = /\.(jpg|jpeg|png|webp|gif)$/i.test(fileUrl);
+                          if (isPdf) return <iframe src={fileUrl} className="w-full h-[800px] border-2 border-gray-300" title="Applicant Resume" />;
+                          if (isImage) return <img src={fileUrl} alt="Applicant Resume" className="max-w-full h-auto border-2 border-gray-300" />;
+                          return <p>Document format not supported for inline print. URL: {fileUrl}</p>;
+                        })()}
+                      </div>
+                    )}
+
+                    {selectedApp.certificate_path && (
+                      <div className="w-full print-avoid-break">
+                        <h5 className="text-sm font-bold mb-2 text-black border-b pb-1">Actual Certificate Document</h5>
+                        {(() => {
+                          const rawCertPath = String(selectedApp.certificate_path).trim();
+                          const certUrl = rawCertPath.startsWith('http://') || rawCertPath.startsWith('https://') ? rawCertPath : `${API_BASE_URL}/uploads/${rawCertPath.replace(/^uploads[\\/]/, '')}`;
+                          const isPdf = certUrl.toLowerCase().endsWith('.pdf');
+                          const isImage = /\.(jpg|jpeg|png|webp|gif)$/i.test(certUrl);
+                          if (isPdf) return <iframe src={certUrl} className="w-full h-[800px] border-2 border-gray-300" title="Applicant Certificate" />;
+                          if (isImage) return <img src={certUrl} alt="Applicant Certificate" className="max-w-full h-auto border-2 border-gray-300" />;
+                          return <p>Document format not supported for inline print. URL: {certUrl}</p>;
+                        })()}
+                      </div>
+                    )}
+                  </div>
+
+                </div>
+              </div>
+
+              <div className="flex flex-col gap-4 sm:gap-6">
+                {/* ... Skills and Accommodations ... */}
+                <div>
+                  <h4 className={`text-[10px] sm:text-xs font-extrabold uppercase tracking-wider mb-2 ${subtle}`}>Verified Skills</h4>
                   <div className="flex flex-wrap gap-1.5 sm:gap-2">
                     {selectedApp.skills ? 
                       (typeof selectedApp.skills === 'string' ? JSON.parse(selectedApp.skills) : selectedApp.skills).map((skill, i) => (
-                        <span key={i} className={`px-2 sm:px-3 py-0.5 sm:py-1 text-[10px] sm:text-xs font-bold rounded-full border-2 print-bg-white print-border-gray print-text-black ${
-                          isDark ? 'bg-black text-white border-white' : 'bg-white text-[#03045E] border-gray-200'
+                        <span key={i} className={`px-2 sm:px-3 py-0.5 sm:py-1 text-[10px] sm:text-xs font-bold rounded-full border-2 ${
+                          isDark 
+                            ? 'bg-black text-white border-white' 
+                            : 'bg-white text-[#03045E] border-gray-200'
                         }`}>
                           {skill}
                         </span>
                       ))
-                    : <span className={`text-xs sm:text-sm print-text-black ${subtle}`}>No skills listed</span>}
+                    : <span className={`text-xs sm:text-sm ${subtle}`}>No skills listed</span>}
                   </div>
                 </div>
 
                 <div>
-                  <h4 className={`text-[10px] sm:text-xs font-extrabold uppercase tracking-wider mb-2 print-text-black ${subtle}`}>Requested Accommodations</h4>
+                  <h4 className={`text-[10px] sm:text-xs font-extrabold uppercase tracking-wider mb-2 ${subtle}`}>Requested Accommodations</h4>
                   <div className="flex flex-wrap gap-1.5 sm:gap-2">
-                    {selectedApp.accommodations_needed ? 
+                                     {selectedApp.accommodations_needed ? 
                       (typeof selectedApp.accommodations_needed === 'string' ? JSON.parse(selectedApp.accommodations_needed) : selectedApp.accommodations_needed).map((acc, i) => (
-                        <span key={i} className={`px-2 sm:px-3 py-0.5 sm:py-1 text-[10px] sm:text-xs font-bold rounded-full border-2 print-bg-white print-border-gray print-text-black ${
-                          isDark ? 'bg-black text-white border-white' : 'bg-white text-[#03045E] border-gray-200'
+                        <span key={i} className={`px-2 sm:px-3 py-0.5 sm:py-1 text-[10px] sm:text-xs font-bold rounded-full border-2 ${
+                          isDark 
+                            ? 'bg-black text-white border-white' 
+                            : 'bg-white text-[#03045E] border-gray-200'
                         }`}>
-                          {acc} {/* ✅ FIXED: skill -> acc */}
+                          {acc} {/* ✅ FIXED */}
                         </span>
                       ))
-                    : <span className={`text-xs sm:text-sm print-text-black ${subtle}`}>None requested</span>}
+                    : <span className={`text-xs sm:text-sm ${subtle}`}>None requested</span>}
                   </div>
                 </div>
 
                 {selectedApp.cover_letter && selectedApp.cover_letter.trim() !== '' && (
-                  <div className={`p-3 sm:p-5 rounded-lg sm:rounded-xl border-2 print-bg-white print-border-gray print-text-black ${softPanel}`}>
-                    <h5 className={`text-[10px] sm:text-xs font-extrabold uppercase tracking-wider mb-2 print-text-black ${subtle}`}>Cover Letter / Message</h5>
-                    <p className={`text-xs sm:text-sm font-medium whitespace-pre-wrap leading-relaxed print-text-black ${pageText}`}>
+                  <div className={`p-3 sm:p-5 rounded-lg sm:rounded-xl border-2 ${softPanel}`}>
+                    <h5 className={`text-[10px] sm:text-xs font-extrabold uppercase tracking-wider mb-2 ${subtle}`}>Cover Letter / Message</h5>
+                    <p className={`text-xs sm:text-sm font-medium whitespace-pre-wrap leading-relaxed ${pageText}`}>
                       {selectedApp.cover_letter}
                     </p>
                   </div>
                 )}
-              </div>
-
-              {/* Moved Application Documents to the bottom */}
-              <div className="flex flex-col gap-4 sm:gap-6">
-                <div>
-                  <h4 className={`text-[10px] sm:text-xs font-extrabold uppercase tracking-wider mb-3 sm:mb-4 print-text-black ${subtle}`}>Application Documents</h4>
-                  
-                  <div className="flex flex-col gap-6">
-                    {/* RESUME EMBED */}
-                    <div className="w-full print-avoid-break">
-                      <h5 className={`text-xs font-bold mb-2 print-text-black ${pageText}`}>Resume</h5>
-                      {selectedApp.resume_path ? (
-                        (() => {
-                          const rawPath = String(selectedApp.resume_path).trim();
-                          const fileUrl = rawPath.startsWith('http://') || rawPath.startsWith('https://')
-                            ? rawPath
-                            : `${API_BASE_URL}/uploads/${rawPath.replace(/^uploads[\\/]/, '')}`;
-                          
-                          const isPdf = fileUrl.toLowerCase().endsWith('.pdf');
-                          const isImage = /\.(jpg|jpeg|png|webp|gif)$/i.test(fileUrl);
-
-                          if (isPdf) {
-                            return (
-                              <div className="w-full h-[500px] border-2 rounded-xl overflow-hidden shadow-sm print:border-gray-300 print:h-[800px] print:overflow-visible">
-                                <iframe src={fileUrl} className="w-full h-full border-none" title="Applicant Resume" />
-                              </div>
-                            );
-                          } else if (isImage) {
-                            return (
-                              <div className="w-full border-2 rounded-xl overflow-hidden shadow-sm print:border-gray-300 flex justify-center bg-gray-50 p-2 print:bg-white">
-                                <img src={fileUrl} alt="Applicant Resume" className="max-w-full h-auto object-contain" />
-                              </div>
-                            );
-                          } else {
-                            return (
-                              <a href={fileUrl} target="_blank" rel="noopener noreferrer" className={`inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-bold rounded-lg border-2 shadow-sm print-bg-white print-border-gray print-text-black ${isDark ? 'bg-white text-black border-white' : 'bg-[#03045E] text-white border-[#03045E]'}`}>
-                                <span>View / Download Attached Resume</span>
-                              </a>
-                            );
-                          }
-                        })()
-                      ) : (
-                        <p className={`text-xs sm:text-sm font-semibold p-2.5 sm:p-3 rounded-lg sm:rounded-xl border-2 text-center flex items-center justify-center print-bg-white print-border-gray print-text-black ${isDark ? 'text-white bg-black border-white' : 'text-[#03045E] bg-white border-gray-200'}`}>
-                          No resume attached.
-                        </p>
-                      )}
-                    </div>
-
-                    {/* CERTIFICATE EMBED */}
-                    <div className="w-full print-avoid-break">
-                      <h5 className={`text-xs font-bold mb-2 print-text-black ${pageText}`}>Certificate</h5>
-                      {selectedApp.certificate_path ? (
-                        (() => {
-                          const rawCertPath = String(selectedApp.certificate_path).trim();
-                          const certUrl = rawCertPath.startsWith('http://') || rawCertPath.startsWith('https://')
-                            ? rawCertPath
-                            : `${API_BASE_URL}/uploads/${rawCertPath.replace(/^uploads[\\/]/, '')}`;
-                            
-                          const isPdf = certUrl.toLowerCase().endsWith('.pdf');
-                          const isImage = /\.(jpg|jpeg|png|webp|gif)$/i.test(certUrl);
-
-                          if (isPdf) {
-                            return (
-                              <div className="w-full h-[500px] border-2 rounded-xl overflow-hidden shadow-sm print:border-gray-300 print:h-[800px] print:overflow-visible">
-                                <iframe src={certUrl} className="w-full h-full border-none" title="Applicant Certificate" />
-                              </div>
-                            );
-                          } else if (isImage) {
-                            return (
-                              <div className="w-full border-2 rounded-xl overflow-hidden shadow-sm print:border-gray-300 flex justify-center bg-gray-50 p-2 print:bg-white">
-                                <img src={certUrl} alt="Applicant Certificate" className="max-w-full h-auto object-contain" />
-                              </div>
-                            );
-                          } else {
-                            return (
-                              <a href={certUrl} target="_blank" rel="noopener noreferrer" className={`inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-bold rounded-lg border-2 shadow-sm print-bg-white print-border-gray print-text-black ${isDark ? 'bg-white text-black border-white' : 'bg-[#03045E] text-white border-[#03045E]'}`}>
-                                <span>View / Download Certificate</span>
-                              </a>
-                            );
-                          }
-                        })()
-                      ) : (
-                        <p className={`text-xs sm:text-sm font-semibold p-2.5 sm:p-3 rounded-lg sm:rounded-xl border-2 text-center flex items-center justify-center opacity-60 print-bg-white print-border-gray print-text-black ${isDark ? 'text-white bg-black border-white' : 'text-[#03045E] bg-white border-gray-200'}`}>
-                          No certificate attached.
-                        </p>
-                      )}
-                    </div>
-                  </div>
-                </div>
               </div>
             </div>
 
