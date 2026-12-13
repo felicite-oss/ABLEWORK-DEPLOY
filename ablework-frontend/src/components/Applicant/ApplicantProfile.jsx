@@ -1081,7 +1081,7 @@ export default function ApplicantProfile({ profile, refreshData, setProfile }) {
                   {disabilityCategories[expandedCategory].map(disability => {
                     const isSelected = selectedDisabilities.includes(disability);
                     return (
-                      <button
+                                           <button
                         type="button"
                         key={disability}
                         aria-pressed={isSelected}
@@ -1093,8 +1093,8 @@ export default function ApplicantProfile({ profile, refreshData, setProfile }) {
                             : `${isDarkScreen ? 'bg-[#1e1e1e] text-white border-gray-700' : 'bg-white text-[#03045E] border-gray-200'} hover:border-[#2C7FFF]`
                         }`}
                       >
-                        <span>{disability}</span>
-                        <span aria-hidden="true" className={`ml-1 font-extrabold ${isSelected && isDarkScreen ? 'text-black' : ''}`}>{isSelected ? '✓' : '-'}</span>
+                        <span className={isSelected && isDarkScreen ? '!text-black' : ''}>{disability}</span>
+                        <span aria-hidden="true" className={`ml-1 font-extrabold ${isSelected && isDarkScreen ? '!text-black' : ''}`}>{isSelected ? '✓' : '-'}</span>
                       </button>
                     );
                   })}
