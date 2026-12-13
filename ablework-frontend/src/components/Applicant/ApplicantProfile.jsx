@@ -1206,7 +1206,7 @@ export default function ApplicantProfile({ profile, refreshData, setProfile }) {
               </button>
 
               {independenceOpen && (
-                <div role="listbox" aria-label="Workplace Independence Level options" className="absolute z-50 mt-2 w-full rounded-lg sm:rounded-xl border-2 border-[#2C7FFF] bg-white shadow-[0_15px_40px_rgba(3,4,94,0.15)] overflow-hidden animate-in fade-in slide-in-from-top-2 duration-150">
+                <div role="listbox" aria-label="Workplace Independence Level options" className="absolute bottom-full mb-2 z-[100] w-full rounded-lg sm:rounded-xl border-2 border-[#2C7FFF] bg-white shadow-[0_15px_40px_rgba(3,4,94,0.15)] overflow-hidden animate-in fade-in slide-in-from-bottom-2 duration-150">
                   {INDEPENDENCE_OPTIONS.map((option) => {
                     const isSelected = formData.workplace_independence === option.value;
                     return (
