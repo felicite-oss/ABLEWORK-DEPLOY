@@ -491,7 +491,7 @@ export default function EmployerApplications({ profile, refreshStats }) {
 
       {selectedApp && (
         <div
-          className="fixed inset-0 z-[9999999] flex items-center justify-center p-4 backdrop-blur-[1px] animate-in fade-in transition-all duration-300 print:static print:p-0 print:bg-transparent print:block"
+          className="fixed inset-0 z-[9999999] flex items-center justify-center p-4 backdrop-blur-[1px] animate-in fade-in transition-all duration-300 print:static print:p-0 print:block print:!bg-transparent"
           style={{ backgroundColor: (isContrast || isDarkMode) ? 'rgba(0, 0, 0, 0.75)' : 'rgba(72, 71, 71, 0.6)', filter: 'none' }}
         >
           <div className={`p-4 sm:p-8 rounded-xl sm:rounded-2xl max-w-5xl w-full max-h-[90vh] overflow-y-auto flex flex-col border-2 print:max-h-none print:overflow-visible print:border-none print:shadow-none print:p-0 print:w-full print:bg-white print:text-black ${
@@ -499,7 +499,7 @@ export default function EmployerApplications({ profile, refreshStats }) {
           }`}>
             
             <div className={`flex justify-between items-start gap-2 sm:gap-0 mb-4 sm:mb-6 pb-4 sm:pb-6 border-b-2 ${dividerColor}`}>
-                          <div className="pr-4">
+              <div className="pr-4">
                 <h2 className={`text-xl sm:text-3xl font-extrabold ${pageText}`}>{selectedApp.firstname} {selectedApp.lastname}</h2>
                 <p className={`text-xs sm:text-base font-semibold mt-1 ${muted}`}>
                   {selectedApp.applicationsList.length > 1 
@@ -510,14 +510,11 @@ export default function EmployerApplications({ profile, refreshStats }) {
                   Date Applied: {new Date(selectedApp.applied_at).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}
                 </p>
               </div>
-              <div className="flex items-center gap-2">
+              
+              <div className="flex items-center gap-2 print:hidden">
                 <button 
                   onClick={() => window.print()}
-                  className={`px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg transition-colors border-2 cursor-pointer shrink-0 flex items-center gap-2 ${
-                    isDark 
-                      ? 'bg-[#2C7FFF] text-white border-[#2C7FFF] hover:bg-[#1a5ce6] hover:border-[#1a5ce6]' 
-                      : 'bg-[#2C7FFF] text-white border-[#2C7FFF] hover:bg-[#1a5ce6] hover:border-[#1a5ce6]'
-                  }`}
+                  className={`px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg transition-colors border-2 cursor-pointer shrink-0 flex items-center gap-2 bg-[#2C7FFF] text-white border-[#2C7FFF] hover:bg-[#1a5ce6] hover:border-[#1a5ce6]`}
                   aria-label="Print Application"
                 >
                   <svg className="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
@@ -548,7 +545,7 @@ export default function EmployerApplications({ profile, refreshStats }) {
                   <button
                     type="button"
                     onClick={() => setIsAppDropdownOpen(!isAppDropdownOpen)}
-                    className={`w-full flex items-center justify-between p-3 border-2 rounded-xl font-bold text-sm outline-none transition cursor-pointer ${
+                    className={`w-full flex items-center justify-between p-3 border-2 rounded-xl font-bold text-sm outline-none transition cursor-pointer print:hidden ${
                       isDark 
                         ? 'bg-black border-white/30 text-white hover:border-white' 
                         : 'bg-[#f4f4f4] border-[#03045E]/20 text-[#03045E] hover:border-[#2C7FFF]'
@@ -571,11 +568,11 @@ export default function EmployerApplications({ profile, refreshStats }) {
                   {isAppDropdownOpen && (
                     <>
                       <div 
-                        className="fixed inset-0 z-40" 
+                        className="fixed inset-0 z-40 print:hidden" 
                         onClick={() => setIsAppDropdownOpen(false)}
                       ></div>
                       
-                      <div className={`absolute top-full left-0 right-0 mt-2 z-50 rounded-xl border-2 shadow-xl overflow-hidden animate-in fade-in slide-in-from-top-2 duration-200 ${
+                      <div className={`absolute top-full left-0 right-0 mt-2 z-50 rounded-xl border-2 shadow-xl overflow-hidden animate-in fade-in slide-in-from-top-2 duration-200 print:hidden ${
                         isDark ? 'bg-black border-white/30' : 'bg-white border-[#03045E]/20'
                       }`}>
                         {selectedApp.applicationsList.map(app => {
@@ -629,7 +626,7 @@ export default function EmployerApplications({ profile, refreshStats }) {
               <div
                 role="note"
                 aria-label="Applicant withdrawal reason"
-                className={`mb-6 p-4 rounded-xl border-2 ${
+                className={`mb-6 p-4 rounded-xl border-2 print:hidden ${
                   isHighContrastOrDarkComfort
                     ? 'bg-black border-white text-white'
                     : isDark
@@ -668,9 +665,9 @@ export default function EmployerApplications({ profile, refreshStats }) {
               <div className="flex flex-col gap-4 sm:gap-6">
                 <div>
                   
-                  <h4 className={`text-[10px] sm:text-xs font-extrabold uppercase tracking-wider mb-3 sm:mb-4 ${subtle} print:hidden`}>Application Documents</h4>
+                  <h4 className={`text-[10px] sm:text-xs font-extrabold uppercase tracking-wider mb-3 sm:mb-4 ${subtle}`}>Application Documents</h4>
                   
-                  {/* --- SCREEN VIEW ONLY (Hidden when printing) --- */}
+                  {/* --- SCREEN VIEW ONLY --- */}
                   <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 print:hidden">
                     {selectedApp.resume_path ? (
                       (() => {
@@ -739,7 +736,7 @@ export default function EmployerApplications({ profile, refreshStats }) {
                     )}
                   </div>
 
-                  {/* --- PRINT VIEW ONLY (Displays actual documents when printing) --- */}
+                  {/* --- PRINT VIEW ONLY (Displays actual documents) --- */}
                   <div className="hidden print:block w-full mt-4">
                     {selectedApp.resume_path && (
                       <div className="w-full mb-8 page-break-after-always">
@@ -821,7 +818,7 @@ export default function EmployerApplications({ profile, refreshStats }) {
                 </div>
 
                 {selectedApp.cover_letter && selectedApp.cover_letter.trim() !== '' && (
-                  <div className={`p-3 sm:p-5 rounded-lg sm:rounded-xl border-2 ${softPanel}`}>
+                  <div className={`p-3 sm:p-5 rounded-lg sm:rounded-xl border-2 print:hidden ${softPanel}`}>
                     <h5 className={`text-[10px] sm:text-xs font-extrabold uppercase tracking-wider mb-2 ${subtle}`}>Cover Letter / Message</h5>
                     <p className={`text-xs sm:text-sm font-medium whitespace-pre-wrap leading-relaxed ${pageText}`}>
                       {selectedApp.cover_letter}
@@ -831,7 +828,7 @@ export default function EmployerApplications({ profile, refreshStats }) {
               </div>
             </div>
 
-            <div className={`mt-auto pt-4 sm:pt-6 border-t-2 w-full ${dividerColor} print:hidden`}>
+            <div className={`mt-auto pt-4 sm:pt-6 border-t-2 w-full print:hidden ${dividerColor}`}>
               {nextSteps.isOpen ? (
                 <div className="flex flex-col gap-3">
                   <label className={`text-xs sm:text-sm font-bold ${pageText}`}>
