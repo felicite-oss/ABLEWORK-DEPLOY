@@ -491,10 +491,10 @@ export default function EmployerApplications({ profile, refreshStats }) {
 
       {selectedApp && (
         <div
-          className="fixed inset-0 z-[9999999] flex items-center justify-center p-4 backdrop-blur-[1px] animate-in fade-in transition-all duration-300"
+          className="fixed inset-0 z-[9999999] flex items-center justify-center p-4 backdrop-blur-[1px] animate-in fade-in transition-all duration-300 print:static print:p-0 print:bg-transparent print:block"
           style={{ backgroundColor: (isContrast || isDarkMode) ? 'rgba(0, 0, 0, 0.75)' : 'rgba(72, 71, 71, 0.6)', filter: 'none' }}
         >
-          <div className={`p-4 sm:p-8 rounded-xl sm:rounded-2xl max-w-5xl w-full max-h-[90vh] overflow-y-auto flex flex-col border-2 ${
+          <div className={`p-4 sm:p-8 rounded-xl sm:rounded-2xl max-w-5xl w-full max-h-[90vh] overflow-y-auto flex flex-col border-2 print:max-h-none print:overflow-visible print:border-none print:shadow-none print:p-0 print:w-full print:bg-white print:text-black ${
             isDark ? 'bg-black border-white text-white' : 'bg-white border-gray-200 text-[#03045E]'
           }`}>
             
@@ -510,20 +510,36 @@ export default function EmployerApplications({ profile, refreshStats }) {
                   Date Applied: {new Date(selectedApp.applied_at).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}
                 </p>
               </div>
-              <button 
-                onClick={() => { setSelectedApp(null); setIsAppDropdownOpen(false); }}
-                className={`p-1.5 sm:p-2 rounded-lg transition-colors border-2 cursor-pointer shrink-0 ${
-                  isDark 
-                    ? 'bg-black text-white border-white hover:bg-white hover:text-black' 
-                    : 'bg-white text-[#03045E] border-gray-200 hover:bg-gray-100'
-                }`}
-                aria-label="Close modal"
-              >
-                <svg className="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-                </svg>
-              </button>
-            </div>
+              <div className="flex items-center gap-2">
+                <button 
+                  onClick={() => window.print()}
+                  className={`px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg transition-colors border-2 cursor-pointer shrink-0 flex items-center gap-2 ${
+                    isDark 
+                      ? 'bg-[#2C7FFF] text-white border-[#2C7FFF] hover:bg-[#1a5ce6] hover:border-[#1a5ce6]' 
+                      : 'bg-[#2C7FFF] text-white border-[#2C7FFF] hover:bg-[#1a5ce6] hover:border-[#1a5ce6]'
+                  }`}
+                  aria-label="Print Application"
+                >
+                  <svg className="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+                  </svg>
+                  <span className="text-xs sm:text-sm font-bold hidden sm:inline">Print / Export</span>
+                </button>
+                <button 
+                  onClick={() => { setSelectedApp(null); setIsAppDropdownOpen(false); }}
+                  className={`p-1.5 sm:p-2 rounded-lg transition-colors border-2 cursor-pointer shrink-0 ${
+                    isDark 
+                      ? 'bg-black text-white border-white hover:bg-white hover:text-black' 
+                      : 'bg-white text-[#03045E] border-gray-200 hover:bg-gray-100'
+                  }`}
+                  aria-label="Close modal"
+                >
+                  <svg className="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
+              </div>
+            </div> {/* ✅ FIX: THIS CLOSING TAG WAS MISSING */}
 
             {selectedApp.applicationsList.length > 1 && (
                <div className="mb-6 flex flex-col gap-2 relative">
@@ -652,7 +668,7 @@ export default function EmployerApplications({ profile, refreshStats }) {
               <div className="flex flex-col gap-4 sm:gap-6">
                 <div>
                   
-                                  <h4 className={`text-[10px] sm:text-xs font-extrabold uppercase tracking-wider mb-3 sm:mb-4 ${subtle}`}>Application Documents</h4>
+                  <h4 className={`text-[10px] sm:text-xs font-extrabold uppercase tracking-wider mb-3 sm:mb-4 ${subtle}`}>Application Documents</h4>
                   
                   {/* --- SCREEN VIEW ONLY (Hidden when printing) --- */}
                   <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 print:hidden">
@@ -724,27 +740,23 @@ export default function EmployerApplications({ profile, refreshStats }) {
                   </div>
 
                   {/* --- PRINT VIEW ONLY (Displays actual documents when printing) --- */}
-                  <div className="absolute w-0 h-0 overflow-hidden opacity-0 print:relative print:w-full print:h-auto print:overflow-visible print:opacity-100 flex flex-col gap-6 mt-4">
+                  <div className="hidden print:block w-full mt-4">
                     {selectedApp.resume_path && (
-                      <div className="w-full page-break-after-always">
+                      <div className="w-full mb-8">
                         <h5 className="text-sm font-bold mb-2">Resume</h5>
                         <object 
                           data={(() => {
                             const rawPath = String(selectedApp.resume_path).trim();
-                            return rawPath.startsWith('http://') || rawPath.startsWith('https://')
-                              ? rawPath
-                              : `${API_BASE_URL}/uploads/${rawPath.replace(/^uploads[\\/]/, '')}`;
+                            return rawPath.startsWith('http://') || rawPath.startsWith('https://') ? rawPath : `${API_BASE_URL}/uploads/${rawPath.replace(/^uploads[\\/]/, '')}`;
                           })()} 
                           className="w-full h-[800px] border-2 border-gray-300 rounded-lg" 
                         >
                           <embed 
                             src={(() => {
                               const rawPath = String(selectedApp.resume_path).trim();
-                              return rawPath.startsWith('http://') || rawPath.startsWith('https://')
-                                ? rawPath
-                                : `${API_BASE_URL}/uploads/${rawPath.replace(/^uploads[\\/]/, '')}`;
+                              return rawPath.startsWith('http://') || rawPath.startsWith('https://') ? rawPath : `${API_BASE_URL}/uploads/${rawPath.replace(/^uploads[\\/]/, '')}`;
                             })()} 
-                            className="w-full h-[800px] border-2 border-gray-300 rounded-lg"
+                            className="w-full h-[800px]"
                           />
                         </object>
                       </div>
@@ -755,20 +767,16 @@ export default function EmployerApplications({ profile, refreshStats }) {
                         <object 
                           data={(() => {
                             const rawCertPath = String(selectedApp.certificate_path).trim();
-                            return rawCertPath.startsWith('http://') || rawCertPath.startsWith('https://')
-                              ? rawCertPath
-                              : `${API_BASE_URL}/uploads/${rawCertPath.replace(/^uploads[\\/]/, '')}`;
+                            return rawCertPath.startsWith('http://') || rawCertPath.startsWith('https://') ? rawCertPath : `${API_BASE_URL}/uploads/${rawCertPath.replace(/^uploads[\\/]/, '')}`;
                           })()} 
                           className="w-full h-[800px] border-2 border-gray-300 rounded-lg" 
                         >
                           <embed 
                             src={(() => {
                               const rawCertPath = String(selectedApp.certificate_path).trim();
-                              return rawCertPath.startsWith('http://') || rawCertPath.startsWith('https://')
-                                ? rawCertPath
-                                : `${API_BASE_URL}/uploads/${rawCertPath.replace(/^uploads[\\/]/, '')}`;
+                              return rawCertPath.startsWith('http://') || rawCertPath.startsWith('https://') ? rawCertPath : `${API_BASE_URL}/uploads/${rawCertPath.replace(/^uploads[\\/]/, '')}`;
                             })()} 
-                            className="w-full h-[800px] border-2 border-gray-300 rounded-lg"
+                            className="w-full h-[800px]"
                           />
                         </object>
                       </div>
