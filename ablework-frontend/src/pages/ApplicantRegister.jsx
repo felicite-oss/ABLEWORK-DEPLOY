@@ -756,8 +756,8 @@ const handleAddressType = (e) => {
 
               <div className="flex flex-col gap-4">
                  <div className="flex flex-col gap-1.5">
-  {/* Global Voice Input Button placed above the First Name label */}
-  <div className="flex justify-end mb-1">
+   {/* Global Voice Input Button placed above the First Name label */}
+  <div className="flex justify-start mb-1">
     <button
       type="button"
       onClick={handleGlobalVoiceToggle}
