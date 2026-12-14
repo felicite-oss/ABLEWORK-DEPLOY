@@ -4,6 +4,43 @@ import { useColorPalette } from '../../context/ColorPaletteContext';
 import API_BASE_URL from '../../../config';
 import { parseWithdrawalReasons, labelForReason } from '../../shared/withdrawalReasons';
 
+// ---------- PRINT / EXPORT HELPERS ----------
+const escapeHtml = (value) => {
+  if (value === null || value === undefined) return '';
+  return String(value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
+};
+
+const buildFileUrl = (rawPath) => {
+  if (!rawPath) return '';
+  const p = String(rawPath).trim();
+  if (!p) return '';
+  return p.startsWith('http://') || p.startsWith('https://')
+    ? p
+    : `${API_BASE_URL}/uploads/${p.replace(/^uploads[\\/]/, '')}`;
+};
+
+const parseListField = (value) => {
+  if (!value) return [];
+  if (Array.isArray(value)) return value;
+  try {
+    const parsed = JSON.parse(value);
+    return Array.isArray(parsed) ? parsed : [String(parsed)];
+  } catch {
+    return String(value).split(',').map(s => s.trim()).filter(Boolean);
+  }
+};
+
+const formatNiceDate = (dateStr) => {
+  if (!dateStr) return '—';
+  const d = new Date(dateStr);
+  if (isNaN(d.getTime())) return '—';
+  return d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+};
 
 export default function EmployerApplications({ profile, refreshStats }) {
   const { mode } = useContext(AccessibilityContext);
@@ -191,6 +228,160 @@ export default function EmployerApplications({ profile, refreshStats }) {
       case 'Rejected': return 'bg-white text-red-600 border-red-500';
       default: return 'bg-white text-[#03045E] border-gray-200';
     }
+  };
+
+  // ---------- PRINT ALL APPLICATIONS OF AN APPLICANT ----------
+  const handlePrintApplicant = (applicant) => {
+    if (!applicant) return;
+    const apps = applicant.applicationsList || [applicant];
+
+    const appsHtml = apps.map((app, idx) => {
+      const skills = parseListField(app.skills);
+      const accommodations = parseListField(app.accommodations_needed);
+      const resumeUrl = buildFileUrl(app.resume_path);
+      const certUrl = buildFileUrl(app.certificate_path);
+      const withdrawalReasons = app.withdrawal_reasons
+        ? parseWithdrawalReasons(app.withdrawal_reasons)
+        : [];
+
+      return `
+        <section class="app-section">
+          <div class="app-header">
+            <h2>Application #${idx + 1}: ${escapeHtml(app.job_title || 'Position')}</h2>
+            <span class="status">${escapeHtml(app.application_status || '')}</span>
+          </div>
+          <table class="meta">
+            <tr><td class="label">Date Applied</td><td>${formatNiceDate(app.applied_at)}</td></tr>
+            ${app.withdrawn_at ? `<tr><td class="label">Withdrawn On</td><td>${formatNiceDate(app.withdrawn_at)}</td></tr>` : ''}
+          </table>
+
+          <h3>Documents</h3>
+          <p><strong>Resume:</strong> ${resumeUrl ? `<a href="${escapeHtml(resumeUrl)}">${escapeHtml(resumeUrl)}</a>` : 'Not attached'}</p>
+          <p><strong>Certificate:</strong> ${certUrl ? `<a href="${escapeHtml(certUrl)}">${escapeHtml(certUrl)}</a>` : 'Not attached'}</p>
+
+          <h3>Skills</h3>
+          <p>${skills.length ? skills.map(s => `<span class="chip">${escapeHtml(s)}</span>`).join(' ') : 'None listed'}</p>
+
+          <h3>Accommodations</h3>
+          <p>${accommodations.length ? accommodations.map(s => `<span class="chip">${escapeHtml(s)}</span>`).join(' ') : 'None requested'}</p>
+
+          ${app.cover_letter && app.cover_letter.trim() ? `
+            <h3>Cover Letter / Message</h3>
+            <div class="cover">${escapeHtml(app.cover_letter).replace(/\n/g, '<br/>')}</div>
+          ` : ''}
+
+          ${withdrawalReasons.length ? `
+            <h3>Withdrawal Reason</h3>
+            <ul>${withdrawalReasons.map(k => `<li>${escapeHtml(labelForReason(k))}</li>`).join('')}</ul>
+            ${app.withdrawal_details ? `<p class="italic">"${escapeHtml(app.withdrawal_details)}"</p>` : ''}
+          ` : ''}
+        </section>
+      `;
+    }).join('');
+
+    const printHtml = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>${escapeHtml(applicant.firstname)} ${escapeHtml(applicant.lastname)} — Applications</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #03045E; margin: 24px; line-height: 1.5; }
+    h1 { font-size: 24px; margin: 0 0 4px; }
+    h2 { font-size: 16px; margin: 0; }
+    h3 { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: #2C7FFF; margin: 16px 0 6px; }
+    .subtitle { font-size: 12px; color: #555; margin-bottom: 20px; }
+    .app-section { border: 1px solid #d1d5db; border-radius: 10px; padding: 16px; margin-bottom: 16px; page-break-inside: avoid; }
+    .app-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 12px; }
+    .status { font-size: 11px; font-weight: 800; padding: 3px 10px; border-radius: 999px; background: #eef2ff; color: #2C7FFF; text-transform: uppercase; letter-spacing: .05em; white-space: nowrap; }
+    table.meta { width: 100%; font-size: 12px; border-collapse: collapse; margin-bottom: 6px; }
+    table.meta td { padding: 3px 0; vertical-align: top; }
+    .label { font-weight: 700; color: #555; width: 140px; }
+    .chip { display: inline-block; padding: 2px 8px; margin: 0 4px 4px 0; border: 1px solid #cbd5e1; border-radius: 999px; font-size: 11px; font-weight: 600; }
+    .cover { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px; font-size: 12px; white-space: pre-wrap; }
+    a { color: #2C7FFF; word-break: break-all; }
+    .italic { font-style: italic; color: #555; }
+    ul { margin: 6px 0; padding-left: 20px; font-size: 12px; }
+    .footer { margin-top: 24px; font-size: 10px; color: #888; text-align: center; }
+    @media print {
+      body { margin: 0.5in; }
+      .app-section { page-break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <h1>${escapeHtml(applicant.firstname)} ${escapeHtml(applicant.lastname)}</h1>
+  <div class="subtitle">
+    Total Applications: ${apps.length}${applicant.email ? ' • ' + escapeHtml(applicant.email) : ''}${applicant.phone ? ' • ' + escapeHtml(applicant.phone) : ''}
+  </div>
+  ${appsHtml}
+  <div class="footer">Generated on ${new Date().toLocaleString()}</div>
+  <script>window.onload = function(){ setTimeout(function(){ window.print(); }, 300); };</script>
+</body>
+</html>`;
+
+    const printWindow = window.open('', '_blank', 'width=900,height=700');
+    if (!printWindow) {
+      alert('Please allow pop-ups to print applications.');
+      return;
+    }
+    printWindow.document.open();
+    printWindow.document.write(printHtml);
+    printWindow.document.close();
+  };
+
+  // ---------- EXPORT ALL APPLICATIONS OF AN APPLICANT (CSV) ----------
+  const handleExportApplicant = (applicant) => {
+    if (!applicant) return;
+    const apps = applicant.applicationsList || [applicant];
+
+    const escapeCsv = (value) => {
+      if (value === null || value === undefined) return '""';
+      return `"${String(value).replace(/"/g, '""')}"`;
+    };
+
+    const headers = [
+      'Applicant Name', 'Email', 'Phone', 'Job Title', 'Status', 'Date Applied',
+      'Skills', 'Accommodations', 'Cover Letter', 'Resume URL', 'Certificate URL',
+      'Withdrawal Reasons', 'Withdrawal Details'
+    ];
+
+    const rows = apps.map(app => {
+      const skills = parseListField(app.skills).join('; ');
+      const acc = parseListField(app.accommodations_needed).join('; ');
+      const withdrawal = app.withdrawal_reasons
+        ? parseWithdrawalReasons(app.withdrawal_reasons).map(labelForReason).join('; ')
+        : '';
+
+      return [
+        `${applicant.firstname || ''} ${applicant.lastname || ''}`.trim(),
+        applicant.email || '',
+        applicant.phone || '',
+        app.job_title || '',
+        app.application_status || '',
+        formatNiceDate(app.applied_at),
+        skills,
+        acc,
+        app.cover_letter || '',
+        buildFileUrl(app.resume_path),
+        buildFileUrl(app.certificate_path),
+        withdrawal,
+        app.withdrawal_details || ''
+      ].map(escapeCsv).join(',');
+    });
+
+    const csv = [headers.map(escapeCsv).join(','), ...rows].join('\r\n');
+    const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    const safeName = `${applicant.firstname || 'applicant'}_${applicant.lastname || ''}`
+      .replace(/[^a-z0-9_-]/gi, '_');
+    link.href = url;
+    link.download = `${safeName}_applications_${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
   };
 
   // --- GROUP APPLICATIONS BY APPLICANT ---
@@ -510,19 +701,60 @@ export default function EmployerApplications({ profile, refreshStats }) {
                   Date Applied: {new Date(selectedApp.applied_at).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}
                 </p>
               </div>
-              <button 
-                onClick={() => { setSelectedApp(null); setIsAppDropdownOpen(false); }}
-                className={`p-1.5 sm:p-2 rounded-lg transition-colors border-2 cursor-pointer shrink-0 ${
-                  isDark 
-                    ? 'bg-black text-white border-white hover:bg-white hover:text-black' 
-                    : 'bg-white text-[#03045E] border-gray-200 hover:bg-gray-100'
-                }`}
-                aria-label="Close modal"
-              >
-                <svg className="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-                </svg>
-              </button>
+
+              {/* --- PRINT & EXPORT & CLOSE BUTTONS --- */}
+              <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 flex-wrap justify-end">
+                {/* PRINT ALL APPLICATIONS */}
+                <button
+                  type="button"
+                  onClick={() => handlePrintApplicant(selectedApp)}
+                  title="Print all applications of this applicant"
+                  aria-label="Print all applications"
+                  className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 sm:py-2 text-[10px] sm:text-xs font-black rounded-lg border-2 transition cursor-pointer ${
+                    isDark
+                      ? 'bg-black text-white border-white hover:bg-white hover:text-black'
+                      : 'bg-white text-[#03045E] border-gray-200 hover:bg-gray-100'
+                  }`}
+                >
+                  <svg className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24" aria-hidden="true">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M6.72 13.829c-.24.03-.48.062-.72.096m.72-.096a42.415 42.415 0 0110.56 0m-10.56 0L6.34 18m10.94-4.171c.24.03.48.062.72.096m-.72-.096L17.66 18m0 0l.229 2.523a1.125 1.125 0 01-1.12 1.227H7.231c-.662 0-1.18-.568-1.12-1.227L6.34 18m11.318 0h1.091A2.25 2.25 0 0021 15.75V9.456c0-1.081-.768-2.015-1.837-2.175a48.055 48.055 0 00-1.913-.247M6.34 18H5.25A2.25 2.25 0 013 15.75V9.456c0-1.081.768-2.015 1.837-2.175a48.041 48.041 0 011.913-.247m10.5 0a48.536 48.536 0 00-10.5 0m10.5 0V3.375c0-.621-.504-1.125-1.125-1.125h-8.25c-.621 0-1.125.504-1.125 1.125v3.659M18 10.5h.008v.008H18V10.5zm-3 0h.008v.008H15V10.5z" />
+                  </svg>
+                  <span className="hidden sm:inline">Print</span>
+                </button>
+
+                {/* EXPORT ALL APPLICATIONS AS CSV */}
+                <button
+                  type="button"
+                  onClick={() => handleExportApplicant(selectedApp)}
+                  title="Export all applications as CSV"
+                  aria-label="Export all applications as CSV"
+                  className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 sm:py-2 text-[10px] sm:text-xs font-black rounded-lg border-2 transition cursor-pointer ${
+                    isDark
+                      ? 'bg-black text-white border-white hover:bg-white hover:text-black'
+                      : 'bg-[#2C7FFF] text-white border-[#2C7FFF] hover:bg-[#1a5ce6] hover:border-[#1a5ce6]'
+                  }`}
+                >
+                  <svg className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24" aria-hidden="true">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+                  </svg>
+                  <span className="hidden sm:inline">Export</span>
+                </button>
+
+                {/* CLOSE */}
+                <button 
+                  onClick={() => { setSelectedApp(null); setIsAppDropdownOpen(false); }}
+                  className={`p-1.5 sm:p-2 rounded-lg transition-colors border-2 cursor-pointer shrink-0 ${
+                    isDark 
+                      ? 'bg-black text-white border-white hover:bg-white hover:text-black' 
+                      : 'bg-white text-[#03045E] border-gray-200 hover:bg-gray-100'
+                  }`}
+                  aria-label="Close modal"
+                >
+                  <svg className="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
+              </div>
             </div>
 
             {selectedApp.applicationsList.length > 1 && (
