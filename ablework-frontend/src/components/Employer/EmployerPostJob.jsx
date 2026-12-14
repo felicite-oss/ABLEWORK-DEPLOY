@@ -11,16 +11,18 @@ export default function EmployerPostJob({ profile, refreshData, setActiveTab }) 
   const isDark = isContrast || isDarkMode;
   const isHighContrastOrDarkComfort = paletteKey === 'highContrast' || paletteKey === 'darkComfort';
   const [jobTitle, setJobTitle] = useState('');
-   const [jobDescription, setJobDescription] = useState('');
+  const [jobDescription, setJobDescription] = useState('');
   const [selectedTemplates, setSelectedTemplates] = useState([]);
   const [selectedSkills, setSelectedSkills] = useState([]);
   const [currentSkill, setCurrentSkill] = useState(''); 
+  const [isSkillDropdownOpen, setIsSkillDropdownOpen] = useState(false);
   const [selectedAccommodations, setSelectedAccommodations] = useState([]);
   const [currentAccommodation, setCurrentAccommodation] = useState('');
+  const [isAccommodationDropdownOpen, setIsAccommodationDropdownOpen] = useState(false);
   const [currency, setCurrency] = useState('PHP');
   const [salaryRange, setSalaryRange] = useState('');
   const [salaryError, setSalaryError] = useState('');
-   const [maxApplications, setMaxApplications] = useState(50);
+  const [maxApplications, setMaxApplications] = useState(50);
   const [selectedBenefits, setSelectedBenefits] = useState([]);
   const [currentBenefit, setCurrentBenefit] = useState('');
   const [isBenefitDropdownOpen, setIsBenefitDropdownOpen] = useState(false);
@@ -187,11 +189,6 @@ const accommodationSuggestions = [
     setSelectedSkills(selectedSkills.filter(skill => skill !== skillToRemove));
   };
 
-  const activeSkillQuery = currentSkill.trim().toLowerCase();
-  const filteredSkills = activeSkillQuery === '' ? [] : skillSuggestions.filter(s => 
-    s.toLowerCase().includes(activeSkillQuery) && !selectedSkills.some(selected => selected.toLowerCase() === s.toLowerCase())
-  );
-
   const handleAccommodationKeyDown = (e) => {
     if (e.key === 'Enter') {
       e.preventDefault();
@@ -216,11 +213,6 @@ const accommodationSuggestions = [
   const removeAccommodation = (accToRemove) => {
     setSelectedAccommodations(selectedAccommodations.filter(acc => acc !== accToRemove));
   };
-
-  const activeAccQuery = currentAccommodation.trim().toLowerCase();
-  const filteredAccommodations = activeAccQuery === '' ? [] : accommodationSuggestions.filter(a => 
-    a.toLowerCase().includes(activeAccQuery) && !selectedAccommodations.some(selected => selected.toLowerCase() === a.toLowerCase())
-  );
 
   const handleBenefitKeyDown = (e) => {
     if (e.key === 'Enter') {
@@ -295,7 +287,7 @@ const accommodationSuggestions = [
         setStatusMessage({ type: 'success', text: 'Job posted successfully! Redirecting to dashboard...' });
         setJobTitle('');
         setJobDescription('');
-                setWorkingHours('');
+        setWorkingHours('');
         setWorkSchedule('');
         setScheduleDays([]);
         setStartTime('');
@@ -327,12 +319,12 @@ const accommodationSuggestions = [
     }
   };
 
-   const pageText = isDark ? 'text-white' : 'text-[var(--color-text)]';
+  const pageText = isDark ? 'text-white' : 'text-[var(--color-text)]';
   const muted = isDark ? 'text-white/70' : 'text-[#03045E]/70';
   const cardBg = isDark ? 'bg-black border-white' : 'bg-white border-gray-200';
   const softBg = isDark ? 'bg-black border-white' : 'bg-white border-gray-200';
   
-   const inputCls = isContrast
+  const inputCls = isContrast
     ? 'w-full p-2.5 sm:p-4 border-2 border-white rounded-lg bg-black text-white font-semibold placeholder:text-gray-400 focus:outline-none focus:border-white transition-all text-sm sm:text-base'
     : isDarkMode
       ? 'w-full p-2.5 sm:p-4 border-2 border-white rounded-lg bg-black text-white font-semibold placeholder:text-gray-400 focus:outline-none focus:border-white transition-all text-sm sm:text-base'
@@ -346,10 +338,6 @@ const accommodationSuggestions = [
   const chipContainer = isDark
     ? 'flex flex-wrap gap-1.5 sm:gap-2 mt-2 p-2 sm:p-3 bg-black rounded-lg border-2 border-white'
     : 'flex flex-wrap gap-1.5 sm:gap-2 mt-2 p-2 sm:p-3 bg-white rounded-lg border-2 border-gray-200';
-    
-  const suggestionBtn = isDark
-    ? 'px-2 sm:px-3 py-1 text-[10px] sm:text-xs font-bold rounded-full border-2 bg-black text-white border-white'
-    : 'px-2 sm:px-3 py-1 text-[10px] sm:text-xs font-bold rounded-full border-2 bg-white text-[#03045E] border-gray-200';
     
   const divider = isDark ? 'border-white' : 'border-gray-200';
 
@@ -612,7 +600,7 @@ const accommodationSuggestions = [
           </div>
         </div>
 
-               {/* --- UPDATED LAYOUT --- */}
+        {/* --- UPDATED LAYOUT --- */}
         <div className="flex flex-col gap-4 sm:gap-6 w-full">
 
           {/* 2-COLUMN GRID: Maximum Applications & Salary Range */}
@@ -686,14 +674,14 @@ const accommodationSuggestions = [
 
           </div>
 
-                 {/* Row 3: Benefits Package */}
+          {/* Row 3: Benefits Package */}
           <div className="flex flex-col gap-2 sm:gap-3 w-full">
             <label className={`text-xs sm:text-sm font-extrabold uppercase tracking-wider ${pageText}`}>
               Benefits Package
             </label>
             <p className={`text-[10px] sm:text-xs font-semibold mb-1 ${muted}`}>Select DOLE-mandated and company-initiated benefits.</p>
             
-                       {/* Dropdown Toggle */}
+            {/* Dropdown Toggle */}
             <button
               type="button"
               onClick={() => setIsBenefitDropdownOpen(prev => !prev)}
@@ -808,28 +796,85 @@ const accommodationSuggestions = [
             )}
           </div>
 
-          {/* Row 4: Required Skills */}
+          {/* Row 4: Required Skills (UPDATED TO DROPDOWN) */}
           <div className="flex flex-col gap-2 sm:gap-3 w-full">
             <label className={`text-xs sm:text-sm font-extrabold uppercase tracking-wider ${pageText}`}>
               Required Skills <span className={isDark ? 'text-white' : 'text-red-500'}>*</span>
             </label>
-            <p className={`text-[10px] sm:text-xs font-semibold mb-1 ${muted}`}>Type a skill and press <strong>Enter</strong> to add it. You can also add multiple skills separated by commas.</p>
-            <input
-              type="text" value={currentSkill} onChange={(e) => setCurrentSkill(e.target.value)} onKeyDown={handleSkillKeyDown}
-              placeholder="e.g. Python, Graphic Design..."
-              className={`${inputCls} w-full`}
-            />
-            {filteredSkills.length > 0 && (
-              <div className="flex flex-wrap gap-1.5 sm:gap-2 mt-1">
-                {filteredSkills.map(suggestion => (
-                  <button key={suggestion} type="button" onClick={() => addSkill(suggestion)} className={suggestionBtn}>
-                    + {suggestion}
+            <p className={`text-[10px] sm:text-xs font-semibold mb-1 ${muted}`}>Select required skills from the list or add a custom one.</p>
+            
+            {/* Dropdown Toggle */}
+            <button
+              type="button"
+              onClick={() => setIsSkillDropdownOpen(prev => !prev)}
+              className={`w-full flex items-center justify-between gap-2 px-4 py-3 rounded-lg border-2 font-bold transition ${
+                isDark
+                  ? `bg-black text-white ${isSkillDropdownOpen ? 'border-white' : 'border-white/30 hover:border-white'}`
+                  : `bg-white text-[#03045E] border-gray-200 hover:border-gray-300`
+              }`}
+            >
+              <span className="text-xs sm:text-sm">
+                {selectedSkills.length > 0
+                  ? `${selectedSkills.length} skill${selectedSkills.length > 1 ? 's' : ''} selected — tap to ${isSkillDropdownOpen ? 'hide' : 'edit'}`
+                  : 'Select skills'}
+              </span>
+              <svg
+                className={`w-4 h-4 shrink-0 transition-transform duration-300 ${isSkillDropdownOpen ? 'rotate-180' : ''}`}
+                fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24"
+              >
+                <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </button>
+
+            {/* Dropdown Panel */}
+            {isSkillDropdownOpen && (
+              <div className={`p-3 rounded-lg border animate-fadeIn max-h-72 overflow-y-auto ${isDark ? 'border-white/30 bg-black' : 'border-gray-200 bg-white'}`}>
+                
+                {/* Suggestions */}
+                <div className="flex flex-wrap gap-1.5 sm:gap-2 mb-4">
+                  {skillSuggestions.map(skill => {
+                    const isSelected = selectedSkills.includes(skill);
+                    return (
+                      <button
+                        type="button"
+                        key={skill}
+                        onClick={() => toggleSelection(skill, selectedSkills, setSelectedSkills)}
+                        className={`px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg text-[10px] sm:text-xs font-bold border-2 transition-colors ${
+                          isSelected
+                            ? (isDark ? 'bg-white text-black border-white' : 'bg-[#2C7FFF] text-white border-[#2C7FFF]')
+                            : (isDark ? 'bg-black text-white border-white/30 hover:border-white' : 'bg-white text-[#03045E] border-[#03045E]/20 hover:border-[#2C7FFF]')
+                        }`}
+                      >
+                        {skill} {isSelected ? '✓' : '+'}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Custom Input */}
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    value={currentSkill}
+                    onChange={(e) => setCurrentSkill(e.target.value)}
+                    onKeyDown={handleSkillKeyDown}
+                    placeholder="Add custom skill..."
+                    className={inputSmCls}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => addSkill(currentSkill)}
+                    className={`px-3 py-1.5 rounded-md text-xs font-bold ${isDark ? 'bg-white text-black' : 'bg-[#2C7FFF] text-white'}`}
+                  >
+                    Add
                   </button>
-                ))}
+                </div>
               </div>
             )}
+
+            {/* Selected Chips */}
             {selectedSkills.length > 0 && (
-              <div className={`${chipContainer} w-full`}>
+              <div className={`${chipContainer} w-full mt-2`}>
                 {selectedSkills.map(skill => (
                   <span key={skill} className={`inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-0.5 sm:py-1 text-[10px] sm:text-xs font-bold rounded-md border-2 ${isDark ? 'bg-black text-white border-white' : 'bg-white text-[#03045E] border-gray-200'}`}>
                     {skill} <button type="button" onClick={() => removeSkill(skill)} className={`font-bold ml-0.5 transition ${isDark ? 'text-white hover:text-red-500' : 'text-[#03045E] hover:text-red-500'}`}>✕</button>
@@ -839,28 +884,85 @@ const accommodationSuggestions = [
             )}
           </div>
 
-          {/* Row 5: Guaranteed Accommodations */}
+          {/* Row 5: Guaranteed Accommodations (UPDATED TO DROPDOWN) */}
           <div className="flex flex-col gap-2 sm:gap-3 w-full">
             <label className={`text-xs sm:text-sm font-extrabold uppercase tracking-wider ${pageText}`}>
               Guaranteed Accommodations
             </label>
-            <p className={`text-[10px] sm:text-xs font-semibold mb-1 ${muted}`}>Type an accommodation and press <strong>Enter</strong> to add it.</p>
-            <input
-              type="text" value={currentAccommodation} onChange={(e) => setCurrentAccommodation(e.target.value)} onKeyDown={handleAccommodationKeyDown}
-              placeholder="e.g. Wheelchair Access, Screen Reader..."
-              className={`${inputCls} w-full`}
-            />
-            {filteredAccommodations.length > 0 && (
-              <div className="flex flex-wrap gap-1.5 sm:gap-2 mt-1">
-                {filteredAccommodations.map(suggestion => (
-                  <button key={suggestion} type="button" onClick={() => addAccommodation(suggestion)} className={suggestionBtn}>
-                    + {suggestion}
+            <p className={`text-[10px] sm:text-xs font-semibold mb-1 ${muted}`}>Select guaranteed accommodations from the list or add a custom one.</p>
+            
+            {/* Dropdown Toggle */}
+            <button
+              type="button"
+              onClick={() => setIsAccommodationDropdownOpen(prev => !prev)}
+              className={`w-full flex items-center justify-between gap-2 px-4 py-3 rounded-lg border-2 font-bold transition ${
+                isDark
+                  ? `bg-black text-white ${isAccommodationDropdownOpen ? 'border-white' : 'border-white/30 hover:border-white'}`
+                  : `bg-white text-[#03045E] border-gray-200 hover:border-gray-300`
+              }`}
+            >
+              <span className="text-xs sm:text-sm">
+                {selectedAccommodations.length > 0
+                  ? `${selectedAccommodations.length} accommodation${selectedAccommodations.length > 1 ? 's' : ''} selected — tap to ${isAccommodationDropdownOpen ? 'hide' : 'edit'}`
+                  : 'Select accommodations'}
+              </span>
+              <svg
+                className={`w-4 h-4 shrink-0 transition-transform duration-300 ${isAccommodationDropdownOpen ? 'rotate-180' : ''}`}
+                fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24"
+              >
+                <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </button>
+
+            {/* Dropdown Panel */}
+            {isAccommodationDropdownOpen && (
+              <div className={`p-3 rounded-lg border animate-fadeIn max-h-72 overflow-y-auto ${isDark ? 'border-white/30 bg-black' : 'border-gray-200 bg-white'}`}>
+                
+                {/* Suggestions */}
+                <div className="flex flex-wrap gap-1.5 sm:gap-2 mb-4">
+                  {accommodationSuggestions.map(acc => {
+                    const isSelected = selectedAccommodations.includes(acc);
+                    return (
+                      <button
+                        type="button"
+                        key={acc}
+                        onClick={() => toggleSelection(acc, selectedAccommodations, setSelectedAccommodations)}
+                        className={`px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg text-[10px] sm:text-xs font-bold border-2 transition-colors ${
+                          isSelected
+                            ? (isDark ? 'bg-white text-black border-white' : 'bg-[#2C7FFF] text-white border-[#2C7FFF]')
+                            : (isDark ? 'bg-black text-white border-white/30 hover:border-white' : 'bg-white text-[#03045E] border-[#03045E]/20 hover:border-[#2C7FFF]')
+                        }`}
+                      >
+                        {acc} {isSelected ? '✓' : '+'}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Custom Input */}
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    value={currentAccommodation}
+                    onChange={(e) => setCurrentAccommodation(e.target.value)}
+                    onKeyDown={handleAccommodationKeyDown}
+                    placeholder="Add custom accommodation..."
+                    className={inputSmCls}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => addAccommodation(currentAccommodation)}
+                    className={`px-3 py-1.5 rounded-md text-xs font-bold ${isDark ? 'bg-white text-black' : 'bg-[#2C7FFF] text-white'}`}
+                  >
+                    Add
                   </button>
-                ))}
+                </div>
               </div>
             )}
+
+            {/* Selected Chips */}
             {selectedAccommodations.length > 0 && (
-              <div className={`${chipContainer} w-full`}>
+              <div className={`${chipContainer} w-full mt-2`}>
                 {selectedAccommodations.map(acc => (
                   <span key={acc} className={`inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-0.5 sm:py-1 text-[10px] sm:text-xs font-bold rounded-md border-2 ${isDark ? 'bg-black text-white border-white' : 'bg-white text-[#03045E] border-gray-200'}`}>
                     {acc} <button type="button" onClick={() => removeAccommodation(acc)} className={`font-bold ml-0.5 transition ${isDark ? 'text-white hover:text-red-500' : 'text-[#03045E] hover:text-red-500'}`}>✕</button>
@@ -875,7 +977,6 @@ const accommodationSuggestions = [
         <hr className={divider} />
 
         <div className={`flex flex-col gap-3 sm:gap-4 p-3 sm:p-5 rounded-xl border-2 ${softBg}`}>
-          {/* ... Keep your Accepted Disabilities section exactly the same ... */}
           <div>
             <label className={`text-xs sm:text-sm font-extrabold flex items-center gap-1.5 sm:gap-2 uppercase tracking-wider ${pageText}`}>
               <svg className={`w-4 h-4 sm:w-5 sm:h-5 ${isDark ? 'text-white' : 'text-[#2C7FFF]'}`} fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
