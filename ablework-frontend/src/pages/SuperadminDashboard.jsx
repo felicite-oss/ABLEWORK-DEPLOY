@@ -219,7 +219,6 @@ export default function SuperadminDashboard() {
       </header>
 
       {/* MAIN CONTENT */}
-      {/* Adjusted pt-28 to pt-24 to move the page up slightly */}
       <main className="flex-1 px-3 sm:px-6 md:px-10 pt-24 pb-12 w-full flex flex-col min-w-0 box-border">
         <div className="w-full flex-1 min-w-0 overflow-x-hidden flex flex-col gap-6 sm:gap-8">
           
@@ -233,62 +232,91 @@ export default function SuperadminDashboard() {
             </div>
           </div>
 
-          {/* Summary KPI Strip */}
+          {/* Summary KPI Strip - Redesigned to match EmployerOverview */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
             {/* Total Admins */}
-            <div className={`${cardBg} border-2 rounded-2xl p-5 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden`}>
-              <div className="absolute -right-4 -top-4 w-24 h-24 bg-[#2C7FFF]/10 rounded-full blur-xl pointer-events-none"></div>
-              <p className={`text-[11px] font-black uppercase tracking-wider ${muted}`}>Total Admins</p>
-              <div className="flex items-end gap-3 mt-2">
-                <p className={`text-3xl font-black leading-none ${pageText}`}>{adminsList.length}</p>
-                <span 
-                  className="text-[10px] font-bold px-2 py-0.5 rounded-md mb-0.5 border"
-                  style={{
-                    backgroundColor: isDark ? '#064e3b' : '#d1fae5',
-                    color: isDark ? '#6ee7b7' : '#065f46',
-                    borderColor: isDark ? '#047857' : '#10b981',
-                  }}
-                >
-                  {activeAdminsCount} Active
-                </span>
+            <div className={`text-left relative overflow-hidden p-2 sm:p-6 rounded-xl sm:rounded-2xl border shadow-sm flex flex-col lg:flex-row items-center justify-between group transition-all duration-300 ${isDark ? 'bg-black border-white/20' : 'bg-[#2C7FFF]/10 border-[#03045E]/10'}`}>
+              <div className="absolute top-0 right-0 w-16 sm:w-32 h-16 sm:h-32 rounded-bl-full pointer-events-none group-hover:scale-110 transition-transform bg-[#2C7FFF]/10"></div>
+              <div className="flex flex-col lg:flex-row items-center gap-1.5 sm:gap-4 relative z-10 w-full">
+                <div className="w-7 h-7 sm:w-16 sm:h-16 rounded-md sm:rounded-lg flex items-center justify-center shadow-sm group-hover:rotate-6 transition-transform shrink-0 bg-[#2C7FFF] text-white">
+                  <svg className="w-3.5 h-3.5 sm:w-8 sm:h-8" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+                  </svg>
+                </div>
+                <div className="text-center lg:text-left flex-1 min-w-0">
+                  <div className="flex items-center justify-center lg:justify-start gap-1 sm:gap-1.5 mb-0.5 sm:mb-1">
+                    <span className="w-1 h-1 sm:w-2 sm:h-2 rounded-full bg-[#2C7FFF]"></span>
+                    <p className={`text-[7px] sm:text-xs font-bold tracking-wider ${isDark ? 'text-gray-300' : 'text-[#03045E]'} uppercase leading-tight truncate`}>Total Admins</p>
+                  </div>
+                  <p className={`text-base sm:text-4xl font-black ${isDark ? 'text-white' : 'text-[#03045E]'} tracking-tight`}>{adminsList.length}</p>
+                  <span className={`text-[10px] font-bold px-2 py-0.5 rounded-md mt-1 inline-block border ${isDark ? 'bg-[#064e3b] text-[#6ee7b7] border-[#047857]' : 'bg-[#d1fae5] text-[#065f46] border-[#10b981]'}`}>
+                    {activeAdminsCount} Active
+                  </span>
+                </div>
               </div>
             </div>
 
             {/* Database Health */}
-            <div className={`${cardBg} border-2 rounded-2xl p-5 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden`}>
-              <div className="absolute -right-4 -top-4 w-24 h-24 bg-emerald-500/10 rounded-full blur-xl pointer-events-none"></div>
-              <p className={`text-[11px] font-black uppercase tracking-wider ${muted}`}>Database Health</p>
-              <div className="flex items-end gap-3 mt-2">
-                <p className={`text-2xl font-black leading-none ${systemHealth.status === 'Healthy' ? 'text-emerald-500' : 'text-red-500'}`}>
-                  {systemHealth.status}
-                </p>
+            <div className={`text-left relative overflow-hidden p-2 sm:p-6 rounded-xl sm:rounded-2xl border shadow-sm flex flex-col lg:flex-row items-center justify-between group transition-all duration-300 ${isDark ? 'bg-black border-white/20' : 'bg-[#10B981]/10 border-[#03045E]/10'}`}>
+              <div className="absolute top-0 right-0 w-16 sm:w-32 h-16 sm:h-32 rounded-bl-full pointer-events-none group-hover:scale-110 transition-transform bg-[#10B981]/10"></div>
+              <div className="flex flex-col lg:flex-row items-center gap-1.5 sm:gap-4 relative z-10 w-full">
+                <div className="w-7 h-7 sm:w-16 sm:h-16 rounded-md sm:rounded-lg flex items-center justify-center shadow-sm group-hover:rotate-6 transition-transform shrink-0 bg-[#10B981] text-white">
+                  <svg className="w-3.5 h-3.5 sm:w-8 sm:h-8" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4zm0 5c0 2.21 3.582 4 8 4s8-1.79 8-4" />
+                  </svg>
+                </div>
+                <div className="text-center lg:text-left flex-1 min-w-0">
+                  <div className="flex items-center justify-center lg:justify-start gap-1 sm:gap-1.5 mb-0.5 sm:mb-1">
+                    <span className="w-1 h-1 sm:w-2 sm:h-2 rounded-full bg-[#10B981]"></span>
+                    <p className={`text-[7px] sm:text-xs font-bold tracking-wider ${isDark ? 'text-gray-300' : 'text-[#03045E]'} uppercase leading-tight truncate`}>Database Health</p>
+                  </div>
+                  <p className={`text-base sm:text-3xl font-black ${systemHealth.status === 'Healthy' ? 'text-[#10B981]' : 'text-[#EF4444]'} tracking-tight`}>{systemHealth.status}</p>
+                  <p className={`text-[10px] font-bold mt-1 truncate ${isDark ? 'text-gray-400' : 'text-[#03045E]/70'}`}>
+                    {systemHealth.database}
+                    {systemHealth.latencyMs !== null && systemHealth.latencyMs !== undefined ? ` (${systemHealth.latencyMs}ms)` : ''}
+                  </p>
+                </div>
               </div>
-              <p className={`text-[10px] font-bold mt-2 truncate ${muted}`}>
-                {systemHealth.database}
-                {systemHealth.latencyMs !== null && systemHealth.latencyMs !== undefined ? ` (${systemHealth.latencyMs}ms)` : ''}
-              </p>
             </div>
 
-            {/* System Error Logs */}
-            <div className={`${cardBg} border-2 rounded-2xl p-5 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden`}>
-              <div className="absolute -right-4 -top-4 w-24 h-24 bg-red-500/10 rounded-full blur-xl pointer-events-none"></div>
-              <p className={`text-[11px] font-black uppercase tracking-wider ${muted}`}>System Errors</p>
-              <div className="flex items-end gap-3 mt-2">
-                <p className={`text-3xl font-black leading-none ${errorLogs.length > 0 ? 'text-red-500' : pageText}`}>
-                  {errorLogs.length}
-                </p>
+            {/* System Errors */}
+            <div className={`text-left relative overflow-hidden p-2 sm:p-6 rounded-xl sm:rounded-2xl border shadow-sm flex flex-col lg:flex-row items-center justify-between group transition-all duration-300 ${isDark ? 'bg-black border-white/20' : 'bg-[#EF4444]/10 border-[#03045E]/10'}`}>
+              <div className="absolute top-0 right-0 w-16 sm:w-32 h-16 sm:h-32 rounded-bl-full pointer-events-none group-hover:scale-110 transition-transform bg-[#EF4444]/10"></div>
+              <div className="flex flex-col lg:flex-row items-center gap-1.5 sm:gap-4 relative z-10 w-full">
+                <div className="w-7 h-7 sm:w-16 sm:h-16 rounded-md sm:rounded-lg flex items-center justify-center shadow-sm group-hover:rotate-6 transition-transform shrink-0 bg-[#EF4444] text-white">
+                  <svg className="w-3.5 h-3.5 sm:w-8 sm:h-8" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                  </svg>
+                </div>
+                <div className="text-center lg:text-left flex-1 min-w-0">
+                  <div className="flex items-center justify-center lg:justify-start gap-1 sm:gap-1.5 mb-0.5 sm:mb-1">
+                    <span className="w-1 h-1 sm:w-2 sm:h-2 rounded-full bg-[#EF4444]"></span>
+                    <p className={`text-[7px] sm:text-xs font-bold tracking-wider ${isDark ? 'text-gray-300' : 'text-[#03045E]'} uppercase leading-tight truncate`}>System Errors</p>
+                  </div>
+                  <p className={`text-base sm:text-4xl font-black ${errorLogs.length > 0 ? 'text-[#EF4444]' : (isDark ? 'text-white' : 'text-[#03045E]')} tracking-tight`}>{errorLogs.length}</p>
+                  <p className={`text-[10px] font-bold mt-1 ${isDark ? 'text-gray-400' : 'text-[#03045E]/70'}`}>Captured runtime & DB issues</p>
+                </div>
               </div>
-              <p className={`text-[10px] font-bold mt-2 ${muted}`}>Captured runtime & DB issues</p>
             </div>
 
             {/* Audit Events */}
-            <div className={`${cardBg} border-2 rounded-2xl p-5 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden`}>
-              <div className="absolute -right-4 -top-4 w-24 h-24 bg-amber-500/10 rounded-full blur-xl pointer-events-none"></div>
-              <p className={`text-[11px] font-black uppercase tracking-wider ${muted}`}>Audit Events</p>
-              <div className="flex items-end gap-3 mt-2">
-                <p className={`text-3xl font-black leading-none ${pageText}`}>{auditLogs.length}</p>
+            <div className={`text-left relative overflow-hidden p-2 sm:p-6 rounded-xl sm:rounded-2xl border shadow-sm flex flex-col lg:flex-row items-center justify-between group transition-all duration-300 ${isDark ? 'bg-black border-white/20' : 'bg-[#F59E0B]/10 border-[#03045E]/10'}`}>
+              <div className="absolute top-0 right-0 w-16 sm:w-32 h-16 sm:h-32 rounded-bl-full pointer-events-none group-hover:scale-110 transition-transform bg-[#F59E0B]/10"></div>
+              <div className="flex flex-col lg:flex-row items-center gap-1.5 sm:gap-4 relative z-10 w-full">
+                <div className="w-7 h-7 sm:w-16 sm:h-16 rounded-md sm:rounded-lg flex items-center justify-center shadow-sm group-hover:rotate-6 transition-transform shrink-0 bg-[#F59E0B] text-white">
+                  <svg className="w-3.5 h-3.5 sm:w-8 sm:h-8" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
+                  </svg>
+                </div>
+                <div className="text-center lg:text-left flex-1 min-w-0">
+                  <div className="flex items-center justify-center lg:justify-start gap-1 sm:gap-1.5 mb-0.5 sm:mb-1">
+                    <span className="w-1 h-1 sm:w-2 sm:h-2 rounded-full bg-[#F59E0B]"></span>
+                    <p className={`text-[7px] sm:text-xs font-bold tracking-wider ${isDark ? 'text-gray-300' : 'text-[#03045E]'} uppercase leading-tight truncate`}>Audit Events</p>
+                  </div>
+                  <p className={`text-base sm:text-4xl font-black ${isDark ? 'text-white' : 'text-[#03045E]'} tracking-tight`}>{auditLogs.length}</p>
+                  <p className={`text-[10px] font-bold mt-1 ${isDark ? 'text-gray-400' : 'text-[#03045E]/70'}`}>Recorded admin actions</p>
+                </div>
               </div>
-              <p className={`text-[10px] font-bold mt-2 ${muted}`}>Recorded admin actions</p>
             </div>
           </div>
 
