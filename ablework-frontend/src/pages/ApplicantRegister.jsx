@@ -196,9 +196,10 @@ const disabilityCategories = [
 
   const extendedDisabilities = disabilityCategories.flatMap(cat => cat.items);
 
-   const [selectedDisabilities, setSelectedDisabilities] = useState([]);
+  const [selectedDisabilities, setSelectedDisabilities] = useState([]);
   const [showOtherDisability, setShowOtherDisability] = useState(false);
   const [isDisabilityDropdownOpen, setIsDisabilityDropdownOpen] = useState(false);
+  const [openDisabilityGroup, setOpenDisabilityGroup] = useState(null);
   const [otherDisability, setOtherDisability] = useState('');
 
   const handleCustomDisabilityKeyDown = (e) => {
@@ -1306,47 +1307,90 @@ const handleAddressType = (e) => {
                   </svg>
                 </button>
 
-                              {/* Dropdown Panel (4 Sub-Categories, 2 Columns) */}
+                              {/* Dropdown Panel (Collapsible Category Accordions) */}
                 {isDisabilityDropdownOpen && (
                   <div
                     id="disability-dropdown"
                     role="group"
                     aria-label="Categorized physical and sensory condition options"
-                    className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-3 rounded-lg border border-[#03045E]/20 bg-white animate-fadeIn max-h-80 overflow-y-auto"
+                    className="flex flex-col gap-2 p-3 rounded-lg border border-[#03045E]/20 bg-white animate-fadeIn max-h-80 overflow-y-auto"
                   >
-                    {disabilityCategories.map((category) => (
-                      <div key={category.group} className="flex flex-col gap-2">
-                        <span className="text-[10px] font-black uppercase tracking-widest text-[#03045E]/70 border-b border-[#03045E]/15 pb-1 mb-0.5">
-                          {category.group}
-                        </span>
-                        <div className="flex flex-col gap-1.5">
-                          {category.items.map((disability) => (
-                            <button
-                              type="button"
-                              key={disability}
-                              onClick={() => toggleSelection(disability, selectedDisabilities, setSelectedDisabilities)}
-                              className={`w-full text-left px-3 py-2 rounded-lg text-[10px] sm:text-xs font-semibold border transition ${
-                                selectedDisabilities.includes(disability)
-                                  ? 'bg-[#03045E] text-white border-[#03045E]'
-                                  : 'bg-white text-[#03045E] border-[#03045E]/30 hover:border-[#2C7FFF]'
-                              }`}
-                              title={`Click to select or deselect ${disability}`}
-                              aria-label={`Select ${disability} under ${category.group}`}
-                              aria-pressed={selectedDisabilities.includes(disability)}
-                            >
-                              {disability} {selectedDisabilities.includes(disability) ? '✓' : '+'}
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-                    ))}
+                    {disabilityCategories.map((category) => {
+                      const isGroupOpen = openDisabilityGroup === category.group;
+                      const selectedCount = category.items.filter(item => selectedDisabilities.includes(item)).length;
 
-                    {/* Other Button (Spans both columns) */}
-                    <div className="sm:col-span-2 mt-1 pt-2 border-t border-[#03045E]/10">
+                      return (
+                        <div key={category.group} className="border border-[#03045E]/15 rounded-lg overflow-hidden">
+                          {/* Category Header Dropdown Toggle */}
+                          <button
+                            type="button"
+                            onClick={() => setOpenDisabilityGroup(isGroupOpen ? null : category.group)}
+                            aria-expanded={isGroupOpen}
+                            className={`w-full flex items-center justify-between gap-2 px-3.5 py-2.5 text-left text-[11px] sm:text-xs font-black uppercase tracking-wider transition ${
+                              isGroupOpen
+                                ? 'bg-[#03045E] text-white'
+                                : 'bg-[#f4f4f4] text-[#03045E] hover:bg-[#2C7FFF]/10'
+                            }`}
+                          >
+                            <span className="flex items-center gap-2">
+                              {category.group}
+                              {selectedCount > 0 && (
+                                <span
+                                  className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                                    isGroupOpen
+                                      ? 'bg-white text-[#03045E]'
+                                      : 'bg-[#2C7FFF] text-white'
+                                  }`}
+                                >
+                                  {selectedCount}
+                                </span>
+                              )}
+                            </span>
+                            <svg
+                              aria-hidden="true"
+                              className={`w-4 h-4 shrink-0 transition-transform duration-200 ${isGroupOpen ? 'rotate-180' : ''}`}
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth="2.5"
+                              viewBox="0 0 24 24"
+                            >
+                              <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+                            </svg>
+                          </button>
+
+                          {/* Conditions Under This Category */}
+                          {isGroupOpen && (
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 p-2.5 bg-white border-t border-[#03045E]/10">
+                              {category.items.map((disability) => (
+                                <button
+                                  type="button"
+                                  key={disability}
+                                  onClick={() => toggleSelection(disability, selectedDisabilities, setSelectedDisabilities)}
+                                  className={`w-full text-left px-3 py-2 rounded-lg text-[10px] sm:text-xs font-semibold border transition ${
+                                    selectedDisabilities.includes(disability)
+                                      ? 'bg-[#03045E] text-white border-[#03045E]'
+                                      : 'bg-white text-[#03045E] border-[#03045E]/30 hover:border-[#2C7FFF]'
+                                  }`}
+                                  title={`Click to select or deselect ${disability}`}
+                                  aria-label={`Select ${disability} under ${category.group}`}
+                                  aria-pressed={selectedDisabilities.includes(disability)}
+                                >
+                                  {disability} {selectedDisabilities.includes(disability) ? '✓' : '+'}
+                                </button>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+
+                    {/* Other Button */}
+                    <div className="mt-1 pt-2 border-t border-[#03045E]/10">
                       <button
                         type="button"
                         onClick={() => {
                           setIsDisabilityDropdownOpen(false);
+                          setOpenDisabilityGroup(null);
                           setShowOtherDisability(true);
                         }}
                         className={`w-full text-left px-3 py-2 rounded-lg text-[10px] sm:text-xs font-semibold border transition ${
