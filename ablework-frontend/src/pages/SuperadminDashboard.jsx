@@ -219,7 +219,8 @@ export default function SuperadminDashboard() {
       </header>
 
       {/* MAIN CONTENT */}
-      <main className="flex-1 px-3 sm:px-6 md:px-10 pt-28 pb-12 w-full flex flex-col min-w-0 box-border">
+      {/* Adjusted pt-28 to pt-24 to move the page up slightly */}
+      <main className="flex-1 px-3 sm:px-6 md:px-10 pt-24 pb-12 w-full flex flex-col min-w-0 box-border">
         <div className="w-full flex-1 min-w-0 overflow-x-hidden flex flex-col gap-6 sm:gap-8">
           
           {/* Page Header */}
