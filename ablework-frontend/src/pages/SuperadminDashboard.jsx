@@ -215,7 +215,7 @@ export default function SuperadminDashboard() {
       {/* MAIN CONTENT */}
       {/* MATCHED APPLICANT DASHBOARD MAIN CONTAINER MARGINS */}
       {/* FIXED: Increased top padding to pt-32 and separated px/pb classes to prevent override */}
-      <main className="flex-1 px-3 sm:px-6 md:px-10 pt-32 pb-12 w-full flex flex-col min-w-0 box-border">
+      <main className="flex-1 px-3 sm:px-6 md:px-10 pt-28 pb-12 w-full flex flex-col min-w-0 box-border">
         <div className="w-full flex-1 min-w-0 overflow-x-hidden flex flex-col gap-6 sm:gap-8">
           
           {/* Page Header */}
