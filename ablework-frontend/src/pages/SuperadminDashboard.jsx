@@ -197,7 +197,14 @@ export default function SuperadminDashboard() {
         <div className="w-full h-14 sm:h-16 pl-3 pr-3 sm:pl-4 sm:pr-4 md:pr-8 flex items-center justify-between">
           <div className="flex items-center gap-4">
             <img src={isDark ? headerLogoDark : headerLogo} alt="AbleWork Logo" className="h-9 sm:h-10 w-auto object-contain" />
-            <span className={`hidden sm:inline-flex items-center px-3 py-1 rounded-full text-[10px] font-black tracking-widest uppercase border-2 ${isDark ? 'bg-[#2C7FFF]/20 text-[#2C7FFF] border-[#2C7FFF]' : 'bg-[#2C7FFF]/10 text-[#2C7FFF] border-[#2C7FFF]/30'}`}>
+            <span 
+              className="hidden sm:inline-flex items-center px-3 py-1 rounded-full text-[10px] font-black tracking-widest uppercase border-2"
+              style={{
+                backgroundColor: isDark ? 'rgba(44, 127, 255, 0.2)' : 'rgba(44, 127, 255, 0.1)',
+                color: '#2C7FFF',
+                borderColor: isDark ? '#2C7FFF' : 'rgba(44, 127, 255, 0.3)'
+              }}
+            >
               Superadmin Console
             </span>
           </div>
@@ -212,7 +219,6 @@ export default function SuperadminDashboard() {
       </header>
 
       {/* MAIN CONTENT */}
-      {/* FIXED: Using pt-28 for safe top spacing */}
       <main className="flex-1 px-3 sm:px-6 md:px-10 pt-28 pb-12 w-full flex flex-col min-w-0 box-border">
         <div className="w-full flex-1 min-w-0 overflow-x-hidden flex flex-col gap-6 sm:gap-8">
           
@@ -234,9 +240,14 @@ export default function SuperadminDashboard() {
               <p className={`text-[11px] font-black uppercase tracking-wider ${muted}`}>Total Admins</p>
               <div className="flex items-end gap-3 mt-2">
                 <p className={`text-3xl font-black leading-none ${pageText}`}>{adminsList.length}</p>
-                <span className={`text-[10px] font-bold px-2 py-0.5 rounded-md mb-0.5 border ${
-                  isDark ? 'bg-emerald-900/40 text-emerald-300 border-emerald-700' : 'bg-emerald-100 text-emerald-800 border-emerald-300'
-                }`}>
+                <span 
+                  className="text-[10px] font-bold px-2 py-0.5 rounded-md mb-0.5 border"
+                  style={{
+                    backgroundColor: isDark ? '#064e3b' : '#d1fae5',
+                    color: isDark ? '#6ee7b7' : '#065f46',
+                    borderColor: isDark ? '#047857' : '#10b981',
+                  }}
+                >
                   {activeAdminsCount} Active
                 </span>
               </div>
@@ -318,11 +329,20 @@ export default function SuperadminDashboard() {
             </form>
 
             {superAdminMsg && (
-              <div className={`mt-4 p-3 rounded-xl border-2 text-xs font-bold text-center ${
-                superAdminMsg.includes('success') 
-                  ? isDark ? 'bg-emerald-900/40 text-emerald-300 border-emerald-700' : 'bg-emerald-100 text-emerald-800 border-emerald-300'
-                  : isDark ? 'bg-red-900/40 text-red-300 border-red-700' : 'bg-red-100 text-red-800 border-red-300'
-              }`}>
+              <div 
+                className="mt-4 p-3 rounded-xl border-2 text-xs font-bold text-center"
+                style={{
+                  backgroundColor: superAdminMsg.includes('success')
+                    ? (isDark ? '#064e3b' : '#d1fae5')
+                    : (isDark ? '#7f1d1d' : '#fee2e2'),
+                  color: superAdminMsg.includes('success')
+                    ? (isDark ? '#6ee7b7' : '#065f46')
+                    : (isDark ? '#fca5a5' : '#991b1b'),
+                  borderColor: superAdminMsg.includes('success')
+                    ? (isDark ? '#047857' : '#10b981')
+                    : (isDark ? '#b91c1c' : '#f87171'),
+                }}
+              >
                 {superAdminMsg}
               </div>
             )}
@@ -360,11 +380,18 @@ export default function SuperadminDashboard() {
                         <td className={`py-4 px-6 font-bold ${pageText}`}>{adm.email}</td>
                         <td className="py-4 px-6">
                           <span
-                            className={`inline-flex items-center px-3 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider border-2 ${
-                              isDisabled
-                                ? isDark ? 'bg-red-900/40 text-red-300 border-red-700' : 'bg-red-100 text-red-800 border-red-300'
-                                : isDark ? 'bg-emerald-900/40 text-emerald-300 border-emerald-700' : 'bg-emerald-100 text-emerald-800 border-emerald-300'
-                            }`}
+                            className="inline-flex items-center px-3 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider border-2"
+                            style={{
+                              backgroundColor: isDisabled 
+                                ? (isDark ? '#7f1d1d' : '#fee2e2') 
+                                : (isDark ? '#064e3b' : '#d1fae5'),
+                              color: isDisabled 
+                                ? (isDark ? '#fca5a5' : '#991b1b') 
+                                : (isDark ? '#6ee7b7' : '#065f46'),
+                              borderColor: isDisabled 
+                                ? (isDark ? '#b91c1c' : '#f87171') 
+                                : (isDark ? '#047857' : '#10b981'),
+                            }}
                           >
                             {adm.account_status}
                           </span>
@@ -416,11 +443,20 @@ export default function SuperadminDashboard() {
                   {systemHealth.latencyMs !== null && systemHealth.latencyMs !== undefined ? ` • Latency: ${systemHealth.latencyMs}ms` : ''}
                 </p>
               </div>
-              <span className={`px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-wider border-2 whitespace-nowrap ${
-                systemHealth.status === 'Healthy' 
-                  ? isDark ? 'bg-emerald-900/40 text-emerald-300 border-emerald-700' : 'bg-emerald-100 text-emerald-800 border-emerald-300'
-                  : isDark ? 'bg-red-900/40 text-red-300 border-red-700' : 'bg-red-100 text-red-800 border-red-300'
-              }`}>
+              <span 
+                className="px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-wider border-2 whitespace-nowrap"
+                style={{
+                  backgroundColor: systemHealth.status === 'Healthy'
+                    ? (isDark ? '#064e3b' : '#d1fae5')
+                    : (isDark ? '#7f1d1d' : '#fee2e2'),
+                  color: systemHealth.status === 'Healthy'
+                    ? (isDark ? '#6ee7b7' : '#065f46')
+                    : (isDark ? '#fca5a5' : '#991b1b'),
+                  borderColor: systemHealth.status === 'Healthy'
+                    ? (isDark ? '#047857' : '#10b981')
+                    : (isDark ? '#b91c1c' : '#f87171'),
+                }}
+              >
                 {systemHealth.status}
               </span>
             </div>
@@ -465,11 +501,20 @@ export default function SuperadminDashboard() {
                     return combinedRows.map((errLog) => (
                       <tr key={errLog.id} className={`transition-colors ${isDark ? 'hover:bg-white/5' : 'hover:bg-[#f4f4f4]'}`}>
                         <td className="py-4 px-6 whitespace-nowrap">
-                          <span className={`inline-flex items-center px-2.5 py-1 rounded-md text-[10px] font-black uppercase tracking-wider border-2 ${
-                            errLog.level === 'CRITICAL' 
-                              ? isDark ? 'bg-red-900/40 text-red-300 border-red-700' : 'bg-red-100 text-red-800 border-red-300'
-                              : isDark ? 'bg-amber-900/40 text-amber-300 border-amber-700' : 'bg-amber-100 text-amber-800 border-amber-300'
-                          }`}>
+                          <span 
+                            className="inline-flex items-center px-2.5 py-1 rounded-md text-[10px] font-black uppercase tracking-wider border-2"
+                            style={{
+                              backgroundColor: errLog.level === 'CRITICAL'
+                                ? (isDark ? '#7f1d1d' : '#fee2e2')
+                                : (isDark ? '#78350f' : '#fef3c7'),
+                              color: errLog.level === 'CRITICAL'
+                                ? (isDark ? '#fca5a5' : '#991b1b')
+                                : (isDark ? '#fcd34d' : '#92400e'),
+                              borderColor: errLog.level === 'CRITICAL'
+                                ? (isDark ? '#b91c1c' : '#f87171')
+                                : (isDark ? '#b45309' : '#fbbf24'),
+                            }}
+                          >
                             {errLog.level}
                           </span>
                         </td>
