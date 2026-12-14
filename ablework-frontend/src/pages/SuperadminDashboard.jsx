@@ -194,7 +194,6 @@ export default function SuperadminDashboard() {
 
       {/* TOP HEADER */}
       <header className={`w-full fixed top-0 left-0 z-50 border-b-2 transition-colors duration-300 ${isDark ? 'bg-black border-white/20' : 'bg-white border-[#03045E]/15'} shadow-sm`}>
-        {/* MATCHED APPLICANT DASHBOARD HEADER PADDING */}
         <div className="w-full h-14 sm:h-16 pl-3 pr-3 sm:pl-4 sm:pr-4 md:pr-8 flex items-center justify-between">
           <div className="flex items-center gap-4">
             <img src={isDark ? headerLogoDark : headerLogo} alt="AbleWork Logo" className="h-9 sm:h-10 w-auto object-contain" />
@@ -213,9 +212,8 @@ export default function SuperadminDashboard() {
       </header>
 
       {/* MAIN CONTENT */}
-      {/* MATCHED APPLICANT DASHBOARD MAIN CONTAINER MARGINS */}
-      {/* FIXED: Increased top padding to pt-32 and separated px/pb classes to prevent override */}
-      <main className="flex-1 px-3 sm:px-6 md:px-10 pt-26 pb-12 w-full flex flex-col min-w-0 box-border">
+      {/* FIXED: Using pt-28 for safe top spacing */}
+      <main className="flex-1 px-3 sm:px-6 md:px-10 pt-28 pb-12 w-full flex flex-col min-w-0 box-border">
         <div className="w-full flex-1 min-w-0 overflow-x-hidden flex flex-col gap-6 sm:gap-8">
           
           {/* Page Header */}
@@ -236,7 +234,11 @@ export default function SuperadminDashboard() {
               <p className={`text-[11px] font-black uppercase tracking-wider ${muted}`}>Total Admins</p>
               <div className="flex items-end gap-3 mt-2">
                 <p className={`text-3xl font-black leading-none ${pageText}`}>{adminsList.length}</p>
-                <span className="text-xs font-bold text-emerald-500 bg-emerald-500/10 px-2 py-0.5 rounded-md mb-0.5">{activeAdminsCount} Active</span>
+                <span className={`text-[10px] font-bold px-2 py-0.5 rounded-md mb-0.5 border ${
+                  isDark ? 'bg-emerald-900/40 text-emerald-300 border-emerald-700' : 'bg-emerald-100 text-emerald-800 border-emerald-300'
+                }`}>
+                  {activeAdminsCount} Active
+                </span>
               </div>
             </div>
 
@@ -318,8 +320,8 @@ export default function SuperadminDashboard() {
             {superAdminMsg && (
               <div className={`mt-4 p-3 rounded-xl border-2 text-xs font-bold text-center ${
                 superAdminMsg.includes('success') 
-                  ? 'bg-emerald-500/10 text-emerald-500 border-emerald-500/30' 
-                  : 'bg-red-500/10 text-red-500 border-red-500/30'
+                  ? isDark ? 'bg-emerald-900/40 text-emerald-300 border-emerald-700' : 'bg-emerald-100 text-emerald-800 border-emerald-300'
+                  : isDark ? 'bg-red-900/40 text-red-300 border-red-700' : 'bg-red-100 text-red-800 border-red-300'
               }`}>
                 {superAdminMsg}
               </div>
@@ -360,8 +362,8 @@ export default function SuperadminDashboard() {
                           <span
                             className={`inline-flex items-center px-3 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider border-2 ${
                               isDisabled
-                                ? 'bg-red-500/10 text-red-500 border-red-500/30'
-                                : 'bg-emerald-500/10 text-emerald-500 border-emerald-500/30'
+                                ? isDark ? 'bg-red-900/40 text-red-300 border-red-700' : 'bg-red-100 text-red-800 border-red-300'
+                                : isDark ? 'bg-emerald-900/40 text-emerald-300 border-emerald-700' : 'bg-emerald-100 text-emerald-800 border-emerald-300'
                             }`}
                           >
                             {adm.account_status}
@@ -416,8 +418,8 @@ export default function SuperadminDashboard() {
               </div>
               <span className={`px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-wider border-2 whitespace-nowrap ${
                 systemHealth.status === 'Healthy' 
-                  ? 'bg-emerald-500/10 text-emerald-500 border-emerald-500/30' 
-                  : 'bg-red-500/10 text-red-500 border-red-500/30'
+                  ? isDark ? 'bg-emerald-900/40 text-emerald-300 border-emerald-700' : 'bg-emerald-100 text-emerald-800 border-emerald-300'
+                  : isDark ? 'bg-red-900/40 text-red-300 border-red-700' : 'bg-red-100 text-red-800 border-red-300'
               }`}>
                 {systemHealth.status}
               </span>
@@ -465,8 +467,8 @@ export default function SuperadminDashboard() {
                         <td className="py-4 px-6 whitespace-nowrap">
                           <span className={`inline-flex items-center px-2.5 py-1 rounded-md text-[10px] font-black uppercase tracking-wider border-2 ${
                             errLog.level === 'CRITICAL' 
-                              ? 'bg-red-500/10 text-red-500 border-red-500/30' 
-                              : 'bg-amber-500/10 text-amber-500 border-amber-500/30'
+                              ? isDark ? 'bg-red-900/40 text-red-300 border-red-700' : 'bg-red-100 text-red-800 border-red-300'
+                              : isDark ? 'bg-amber-900/40 text-amber-300 border-amber-700' : 'bg-amber-100 text-amber-800 border-amber-300'
                           }`}>
                             {errLog.level}
                           </span>
