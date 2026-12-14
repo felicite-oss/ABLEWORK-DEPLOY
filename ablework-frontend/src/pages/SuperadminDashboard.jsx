@@ -149,20 +149,27 @@ export default function SuperadminDashboard() {
     }
   };
 
-  const txtMain = isDark ? 'text-white' : 'text-[#0F172A]';
-  const txtMuted = isDark ? 'text-slate-400' : 'text-slate-500';
-  const cardBg = isDark ? 'bg-slate-950' : 'bg-white';
-  const panelBg = isDark ? 'bg-slate-900/70' : 'bg-slate-50';
-  const bdrMain = isDark ? 'border-slate-800' : 'border-slate-200';
-  const rowHover = isDark ? 'hover:bg-slate-900/60' : 'hover:bg-slate-50/90';
+  // --- REDESIGNED UI TOKENS ---
+  const pageText = isDark ? 'text-white' : 'text-[#03045E]';
+  const muted = isDark ? 'text-white/70' : 'text-[#03045E]/70';
+  const cardBg = isDark ? 'bg-black border-white' : 'bg-white border-[#03045E]/15';
+  const panelBg = isDark ? 'bg-[#1A1A1A] border-white/20' : 'bg-[#f4f4f4] border-[#03045E]/10';
+  const divider = isDark ? 'border-white/20' : 'border-[#03045E]/10';
+  
+  const inputCls = isDark
+    ? 'w-full p-3 border-2 border-white rounded-xl bg-black text-white font-semibold placeholder-white/40 focus:outline-none focus:border-[#2C7FFF] transition-all text-sm'
+    : 'w-full p-3 border-2 border-[#03045E]/20 rounded-xl bg-white text-[#03045E] font-semibold placeholder-[#03045E]/40 focus:outline-none focus:border-[#2C7FFF] transition-all text-sm';
 
   if (!isSubdomainAllowed) {
     return (
-      <div className="min-h-screen flex items-center justify-center p-6 bg-slate-100 text-slate-900">
-        <div className="max-w-md w-full bg-white border border-red-300 rounded-xl p-6 text-center shadow-sm">
-          <h1 className="text-lg font-bold text-red-600 mb-2">Subdomain Access Required</h1>
-          <p className="text-xs text-slate-600">
-            Superadmin is accessible on the superadmin subdomain only ({window.location.hostname}).
+      <div className={`min-h-screen flex items-center justify-center p-6 ${isDark ? 'bg-black' : 'bg-[#f4f4f4]'}`}>
+        <div className={`max-w-md w-full border-2 rounded-3xl p-8 text-center shadow-xl ${isDark ? 'bg-black border-red-500' : 'bg-white border-red-500'}`}>
+          <div className="w-16 h-16 mx-auto bg-red-500/10 rounded-full flex items-center justify-center mb-6 text-red-500">
+            <svg className="w-8 h-8" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" /></svg>
+          </div>
+          <h1 className={`text-2xl font-black mb-2 ${pageText}`}>Access Denied</h1>
+          <p className={`text-sm font-semibold ${muted}`}>
+            Superadmin is strictly accessible on the superadmin subdomain only ({window.location.hostname}).
           </p>
         </div>
       </div>
@@ -172,36 +179,31 @@ export default function SuperadminDashboard() {
   const activeAdminsCount = adminsList.filter((a) => a.account_status === 'Active').length;
 
   return (
-    <div className={`min-h-screen flex flex-col ${isDark ? 'bg-[#090D16] text-white' : 'bg-[#F8FAFC] text-[#0F172A]'}`}>
+    <div className={`min-h-screen flex flex-col font-sans transition-colors duration-300 ${isDark ? 'bg-black text-white' : 'bg-[#f4f4f4] text-[#03045E]'}`}>
+      
+      {/* LOADING OVERLAY */}
       {isLoading && (
-        <div
-          className="fixed inset-0 z-[9999999] flex items-center justify-center p-4 backdrop-blur-[1px]"
-          style={{ backgroundColor: isDark ? 'rgba(2, 6, 23, 0.75)' : 'rgba(15, 23, 42, 0.45)' }}
-        >
-          <div className={`border ${bdrMain} ${cardBg} px-8 py-8 rounded-xl flex flex-col items-center max-w-xs w-full shadow-lg`}>
-            <div className="w-9 h-9 rounded-full border-2 border-t-[#2563EB] border-r-transparent border-b-[#0F172A] border-l-transparent animate-spin mb-3" />
-            <h3 className={`text-sm font-bold ${txtMain}`}>Loading Superadmin Panel</h3>
-            <p className={`text-xs mt-1 ${txtMuted}`}>Syncing admin roster & telemetry...</p>
+        <div className="fixed inset-0 z-[9999999] flex items-center justify-center p-4 backdrop-blur-sm" style={{ backgroundColor: isDark ? 'rgba(0,0,0,0.85)' : 'rgba(244,244,244,0.85)' }}>
+          <div className={`border-2 ${cardBg} px-10 py-8 rounded-3xl flex flex-col items-center max-w-sm w-full shadow-2xl`}>
+            <div className="w-12 h-12 rounded-full border-4 border-[#2C7FFF]/30 border-t-[#2C7FFF] animate-spin mb-4" />
+            <h3 className={`text-lg font-black ${pageText}`}>Syncing Console...</h3>
+            <p className={`text-xs font-semibold mt-1 ${muted}`}>Fetching admin roster & telemetry</p>
           </div>
         </div>
       )}
 
-      {/* Top Console Header (No Logout or Standard Admin Badge) */}
-      <header className={`w-full ${cardBg} border-b ${bdrMain} fixed top-0 left-0 z-50`}>
+      {/* TOP HEADER */}
+      <header className={`w-full fixed top-0 left-0 z-50 border-b-2 transition-colors duration-300 ${isDark ? 'bg-black border-white/20' : 'bg-white border-[#03045E]/15'} shadow-sm`}>
         <div className="max-w-7xl mx-auto h-16 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <img
-              src={isDark ? headerLogoDark : headerLogo}
-              alt="AbleWork Logo"
-              className="h-9 w-auto object-contain"
-            />
-            <span className="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-md text-[11px] font-semibold tracking-wide uppercase bg-blue-500/10 text-blue-500 border border-blue-500/20">
+          <div className="flex items-center gap-4">
+            <img src={isDark ? headerLogoDark : headerLogo} alt="AbleWork Logo" className="h-9 sm:h-10 w-auto object-contain" />
+            <span className={`hidden sm:inline-flex items-center px-3 py-1 rounded-full text-[10px] font-black tracking-widest uppercase border-2 ${isDark ? 'bg-[#2C7FFF]/20 text-[#2C7FFF] border-[#2C7FFF]' : 'bg-[#2C7FFF]/10 text-[#2C7FFF] border-[#2C7FFF]/30'}`}>
               Superadmin Console
             </span>
           </div>
 
-          <div className="flex items-center gap-3">
-            <span className={`hidden md:inline-block text-xs font-mono ${txtMuted}`}>
+          <div className="flex items-center gap-4">
+            <span className={`hidden md:inline-block text-xs font-bold ${muted}`}>
               {superAdminUser?.email}
             </span>
             <DarkModeToggle isDark={isDark} onToggle={handleToggleDark} />
@@ -209,68 +211,84 @@ export default function SuperadminDashboard() {
         </div>
       </header>
 
-      <main className="flex-1 pt-24 pb-12 px-4 sm:px-6 lg:px-8 max-w-7xl w-full mx-auto flex flex-col gap-6">
+      {/* MAIN CONTENT */}
+      <main className="flex-1 pt-24 pb-12 px-4 sm:px-6 lg:px-8 max-w-7xl w-full mx-auto flex flex-col gap-8">
+        
         {/* Page Header */}
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h1 className={`text-2xl font-bold tracking-tight ${txtMain}`}>Superadmin Control Panel</h1>
-            <p className={`text-xs sm:text-sm mt-0.5 ${txtMuted}`}>
-              Create and manage admin accounts, monitor database health, and inspect system logs. Auto-syncs every 5 seconds.
+            <h1 className={`text-2xl sm:text-3xl font-black tracking-tight ${pageText}`}>Superadmin Control Panel</h1>
+            <p className={`text-xs sm:text-sm font-semibold mt-1 ${muted}`}>
+              Create admin accounts, monitor database health, and inspect system logs. Auto-syncs every 5 seconds.
             </p>
           </div>
         </div>
 
         {/* Summary KPI Strip */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className={`${cardBg} border ${bdrMain} rounded-xl p-4`}>
-            <p className={`text-[11px] font-semibold uppercase tracking-wider ${txtMuted}`}>Total Admins</p>
-            <p className={`text-2xl font-bold mt-1 ${txtMain}`}>{adminsList.length}</p>
-            <p className="text-xs text-emerald-500 font-medium mt-1">{activeAdminsCount} active</p>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+          {/* Total Admins */}
+          <div className={`${cardBg} border-2 rounded-2xl p-5 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden`}>
+            <div className="absolute -right-4 -top-4 w-24 h-24 bg-[#2C7FFF]/10 rounded-full blur-xl pointer-events-none"></div>
+            <p className={`text-[11px] font-black uppercase tracking-wider ${muted}`}>Total Admins</p>
+            <div className="flex items-end gap-3 mt-2">
+              <p className={`text-3xl font-black leading-none ${pageText}`}>{adminsList.length}</p>
+              <span className="text-xs font-bold text-emerald-500 bg-emerald-500/10 px-2 py-0.5 rounded-md mb-0.5">{activeAdminsCount} Active</span>
+            </div>
           </div>
 
-          <div className={`${cardBg} border ${bdrMain} rounded-xl p-4`}>
-            <p className={`text-[11px] font-semibold uppercase tracking-wider ${txtMuted}`}>Database Health</p>
-            <p className={`text-lg font-bold mt-1 ${systemHealth.status === 'Healthy' ? 'text-emerald-500' : 'text-red-500'}`}>
-              {systemHealth.status}
-            </p>
-            <p className={`text-xs mt-1 ${txtMuted}`}>
+          {/* Database Health */}
+          <div className={`${cardBg} border-2 rounded-2xl p-5 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden`}>
+            <div className="absolute -right-4 -top-4 w-24 h-24 bg-emerald-500/10 rounded-full blur-xl pointer-events-none"></div>
+            <p className={`text-[11px] font-black uppercase tracking-wider ${muted}`}>Database Health</p>
+            <div className="flex items-end gap-3 mt-2">
+              <p className={`text-2xl font-black leading-none ${systemHealth.status === 'Healthy' ? 'text-emerald-500' : 'text-red-500'}`}>
+                {systemHealth.status}
+              </p>
+            </div>
+            <p className={`text-[10px] font-bold mt-2 truncate ${muted}`}>
               {systemHealth.database}
               {systemHealth.latencyMs !== null && systemHealth.latencyMs !== undefined ? ` (${systemHealth.latencyMs}ms)` : ''}
             </p>
           </div>
 
-          <div className={`${cardBg} border ${bdrMain} rounded-xl p-4`}>
-            <p className={`text-[11px] font-semibold uppercase tracking-wider ${txtMuted}`}>System Error Logs</p>
-            <p className={`text-2xl font-bold mt-1 ${errorLogs.length > 0 ? 'text-red-500' : txtMain}`}>
-              {errorLogs.length}
-            </p>
-            <p className={`text-xs mt-1 ${txtMuted}`}>Captured runtime & DB issues</p>
+          {/* System Error Logs */}
+          <div className={`${cardBg} border-2 rounded-2xl p-5 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden`}>
+            <div className="absolute -right-4 -top-4 w-24 h-24 bg-red-500/10 rounded-full blur-xl pointer-events-none"></div>
+            <p className={`text-[11px] font-black uppercase tracking-wider ${muted}`}>System Errors</p>
+            <div className="flex items-end gap-3 mt-2">
+              <p className={`text-3xl font-black leading-none ${errorLogs.length > 0 ? 'text-red-500' : pageText}`}>
+                {errorLogs.length}
+              </p>
+            </div>
+            <p className={`text-[10px] font-bold mt-2 ${muted}`}>Captured runtime & DB issues</p>
           </div>
 
-          <div className={`${cardBg} border ${bdrMain} rounded-xl p-4`}>
-            <p className={`text-[11px] font-semibold uppercase tracking-wider ${txtMuted}`}>Audit Events</p>
-            <p className={`text-2xl font-bold mt-1 ${txtMain}`}>{auditLogs.length}</p>
-            <p className={`text-xs mt-1 ${txtMuted}`}>Recorded admin actions</p>
+          {/* Audit Events */}
+          <div className={`${cardBg} border-2 rounded-2xl p-5 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden`}>
+            <div className="absolute -right-4 -top-4 w-24 h-24 bg-amber-500/10 rounded-full blur-xl pointer-events-none"></div>
+            <p className={`text-[11px] font-black uppercase tracking-wider ${muted}`}>Audit Events</p>
+            <div className="flex items-end gap-3 mt-2">
+              <p className={`text-3xl font-black leading-none ${pageText}`}>{auditLogs.length}</p>
+            </div>
+            <p className={`text-[10px] font-bold mt-2 ${muted}`}>Recorded admin actions</p>
           </div>
         </div>
 
         {/* Create Admin Account */}
-        <section className={`${cardBg} border ${bdrMain} rounded-xl p-5`}>
-          <div className="mb-4">
-            <h2 className={`text-base font-bold ${txtMain}`}>Create Admin Account</h2>
-            <p className={`text-xs mt-0.5 ${txtMuted}`}>Provision a new administrator account for operational access.</p>
+        <section className={`${cardBg} border-2 rounded-2xl p-6 sm:p-8 shadow-sm`}>
+          <div className="mb-6">
+            <h2 className={`text-lg sm:text-xl font-black ${pageText}`}>Create Admin Account</h2>
+            <p className={`text-xs font-semibold mt-1 ${muted}`}>Provision a new administrator account for operational access.</p>
           </div>
 
-          <form onSubmit={handleCreateAdmin} className="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <form onSubmit={handleCreateAdmin} className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <input
               type="email"
               required
               value={newAdminEmail}
               onChange={(e) => setNewAdminEmail(e.target.value)}
               placeholder="Admin email address"
-              className={`px-3.5 py-2.5 rounded-lg border text-xs font-medium outline-none focus:ring-2 focus:ring-blue-500/40 ${
-                isDark ? 'bg-slate-900 border-slate-700 text-white' : 'bg-slate-50 border-slate-300 text-slate-900'
-              }`}
+              className={inputCls}
             />
             <input
               type="password"
@@ -278,84 +296,92 @@ export default function SuperadminDashboard() {
               value={newAdminPassword}
               onChange={(e) => setNewAdminPassword(e.target.value)}
               placeholder="Strong password"
-              className={`px-3.5 py-2.5 rounded-lg border text-xs font-medium outline-none focus:ring-2 focus:ring-blue-500/40 ${
-                isDark ? 'bg-slate-900 border-slate-700 text-white' : 'bg-slate-50 border-slate-300 text-slate-900'
-              }`}
+              className={inputCls}
             />
             <button
               type="submit"
               disabled={creatingAdmin}
-              className="px-4 py-2.5 rounded-lg bg-[#2563EB] hover:bg-blue-700 text-white font-semibold text-xs whitespace-nowrap cursor-pointer transition-colors disabled:opacity-50"
+              className={`px-6 py-3 rounded-xl font-black text-xs uppercase tracking-wider transition-all shadow-md disabled:opacity-50 cursor-pointer ${
+                isDark 
+                  ? 'bg-white text-black hover:bg-[#2C7FFF] hover:text-white border-2 border-white hover:border-[#2C7FFF]' 
+                  : 'bg-[#2C7FFF] text-white hover:bg-[#1a5ce6] border-2 border-[#2C7FFF] hover:border-[#1a5ce6]'
+              }`}
             >
               {creatingAdmin ? 'Creating Admin...' : '+ Create Admin'}
             </button>
           </form>
 
           {superAdminMsg && (
-            <p className={`mt-3 text-xs font-semibold ${txtMain}`}>{superAdminMsg}</p>
+            <div className={`mt-4 p-3 rounded-xl border-2 text-xs font-bold text-center ${
+              superAdminMsg.includes('success') 
+                ? 'bg-emerald-500/10 text-emerald-500 border-emerald-500/30' 
+                : 'bg-red-500/10 text-red-500 border-red-500/30'
+            }`}>
+              {superAdminMsg}
+            </div>
           )}
         </section>
 
         {/* Admin Accounts Data Table */}
-        <section className={`${cardBg} border ${bdrMain} rounded-xl overflow-hidden`}>
-          <div className={`px-5 py-4 border-b ${bdrMain} flex items-center justify-between`}>
+        <section className={`${cardBg} border-2 rounded-2xl overflow-hidden shadow-sm`}>
+          <div className={`px-6 py-5 border-b-2 ${divider} flex flex-col sm:flex-row sm:items-center justify-between gap-2`}>
             <div>
-              <h2 className={`text-base font-bold ${txtMain}`}>Admin Accounts</h2>
-              <p className={`text-xs ${txtMuted}`}>Enable or disable administrator access</p>
+              <h2 className={`text-lg font-black ${pageText}`}>Admin Accounts</h2>
+              <p className={`text-xs font-semibold ${muted}`}>Enable or disable administrator access</p>
             </div>
-            <span className={`text-xs font-semibold px-2.5 py-1 rounded-md ${panelBg} ${txtMuted}`}>
-              {adminsList.length} total
+            <span className={`text-xs font-black px-3 py-1 rounded-lg border-2 ${panelBg} ${pageText}`}>
+              {adminsList.length} Total
             </span>
           </div>
 
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className={`border-b ${bdrMain} ${panelBg} text-[11px] font-semibold uppercase tracking-wider ${txtMuted}`}>
-                  <th className="py-3 px-5">Admin ID</th>
-                  <th className="py-3 px-5">Email</th>
-                  <th className="py-3 px-5">Status</th>
-                  <th className="py-3 px-5">Created</th>
-                  <th className="py-3 px-5 text-right">Action</th>
+                <tr className={`border-b-2 ${divider} ${panelBg} text-[11px] font-black uppercase tracking-wider ${pageText}`}>
+                  <th className="py-4 px-6">Admin ID</th>
+                  <th className="py-4 px-6">Email</th>
+                  <th className="py-4 px-6">Status</th>
+                  <th className="py-4 px-6">Created</th>
+                  <th className="py-4 px-6 text-right">Action</th>
                 </tr>
               </thead>
-              <tbody className={`divide-y ${bdrMain} text-xs`}>
+              <tbody className={`divide-y-2 ${divider} text-sm`}>
                 {adminsList.map((adm) => {
                   const isDisabled = adm.account_status === 'Disabled';
                   return (
-                    <tr key={adm.id} className={rowHover}>
-                      <td className={`py-3.5 px-5 font-mono ${txtMuted}`}>#{adm.id}</td>
-                      <td className={`py-3.5 px-5 font-semibold ${txtMain}`}>{adm.email}</td>
-                      <td className="py-3.5 px-5">
+                    <tr key={adm.id} className={`transition-colors ${isDark ? 'hover:bg-white/5' : 'hover:bg-[#f4f4f4]'}`}>
+                      <td className={`py-4 px-6 font-mono font-bold ${muted}`}>#{adm.id}</td>
+                      <td className={`py-4 px-6 font-bold ${pageText}`}>{adm.email}</td>
+                      <td className="py-4 px-6">
                         <span
-                          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold whitespace-nowrap ${
+                          className={`inline-flex items-center px-3 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider border-2 ${
                             isDisabled
-                              ? 'bg-red-600 text-white'
-                              : 'bg-emerald-600 text-white'
+                              ? 'bg-red-500/10 text-red-500 border-red-500/30'
+                              : 'bg-emerald-500/10 text-emerald-500 border-emerald-500/30'
                           }`}
                         >
                           {adm.account_status}
                         </span>
                       </td>
-                      <td className={`py-3.5 px-5 ${txtMuted}`}>
+                      <td className={`py-4 px-6 font-semibold ${muted}`}>
                         {adm.created_at ? new Date(adm.created_at).toLocaleDateString() : '—'}
                       </td>
-                      <td className="py-3.5 px-5 text-right whitespace-nowrap">
+                      <td className="py-4 px-6 text-right whitespace-nowrap">
                         {isDisabled ? (
                           <button
                             type="button"
                             onClick={() => handleToggleAdminStatus(adm.id, 'Active')}
-                            className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs whitespace-nowrap cursor-pointer transition-colors"
+                            className="px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-white font-black text-[10px] uppercase tracking-wider transition-colors shadow-sm cursor-pointer"
                           >
-                            Enable Admin
+                            Enable
                           </button>
                         ) : (
                           <button
                             type="button"
                             onClick={() => handleToggleAdminStatus(adm.id, 'Disabled')}
-                            className="px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white font-bold text-xs whitespace-nowrap cursor-pointer transition-colors"
+                            className="px-4 py-2 rounded-lg bg-red-500 hover:bg-red-600 text-white font-black text-[10px] uppercase tracking-wider transition-colors shadow-sm cursor-pointer"
                           >
-                            Disable Admin
+                            Disable
                           </button>
                         )}
                       </td>
@@ -364,7 +390,7 @@ export default function SuperadminDashboard() {
                 })}
                 {adminsList.length === 0 && (
                   <tr>
-                    <td colSpan={5} className={`py-8 px-5 text-center text-xs ${txtMuted}`}>
+                    <td colSpan={5} className={`py-10 px-6 text-center text-sm font-bold ${muted}`}>
                       No admin accounts found.
                     </td>
                   </tr>
@@ -375,42 +401,39 @@ export default function SuperadminDashboard() {
         </section>
 
         {/* System & Database Error Logs Table */}
-        <section className={`${cardBg} border ${bdrMain} rounded-xl overflow-hidden`}>
-          <div className={`px-5 py-4 border-b ${bdrMain} flex flex-wrap items-center justify-between gap-2`}>
+        <section className={`${cardBg} border-2 rounded-2xl overflow-hidden shadow-sm`}>
+          <div className={`px-6 py-5 border-b-2 ${divider} flex flex-col sm:flex-row sm:items-center justify-between gap-3`}>
             <div>
-              <h2 className={`text-base font-bold ${txtMain}`}>System & Database Error Logs</h2>
-              <p className={`text-xs ${txtMuted}`}>
-                DB:{' '}
-                <span className={`font-semibold ${txtMain}`}>
-                  {systemHealth.database}
-                </span>
-                {systemHealth.latencyMs !== null && systemHealth.latencyMs !== undefined
-                  ? ` • Latency: ${systemHealth.latencyMs}ms`
-                  : ''}
+              <h2 className={`text-lg font-black ${pageText}`}>System & Database Error Logs</h2>
+              <p className={`text-xs font-semibold mt-1 ${muted}`}>
+                DB: <span className={`font-bold ${pageText}`}>{systemHealth.database}</span>
+                {systemHealth.latencyMs !== null && systemHealth.latencyMs !== undefined ? ` • Latency: ${systemHealth.latencyMs}ms` : ''}
               </p>
             </div>
-            <span className={`px-3 py-1 rounded-full text-xs font-bold whitespace-nowrap ${panelBg} ${txtMain} border ${bdrMain}`}>
+            <span className={`px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-wider border-2 whitespace-nowrap ${
+              systemHealth.status === 'Healthy' 
+                ? 'bg-emerald-500/10 text-emerald-500 border-emerald-500/30' 
+                : 'bg-red-500/10 text-red-500 border-red-500/30'
+            }`}>
               {systemHealth.status}
             </span>
           </div>
 
-         <div className="overflow-x-auto">
+          <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className={`border-b ${bdrMain} ${panelBg} text-[11px] font-bold uppercase tracking-wider ${txtMuted}`}>
-                  <th className="py-3 px-5">Severity</th>
-                  <th className="py-3 px-5">Source</th>
-                  <th className="py-3 px-5">Message</th>
-                  <th className="py-3 px-5">Timestamp</th>
+                <tr className={`border-b-2 ${divider} ${panelBg} text-[11px] font-black uppercase tracking-wider ${pageText}`}>
+                  <th className="py-4 px-6">Severity</th>
+                  <th className="py-4 px-6">Source</th>
+                  <th className="py-4 px-6">Message</th>
+                  <th className="py-4 px-6">Timestamp</th>
                 </tr>
               </thead>
-              <tbody className={`divide-y ${bdrMain} text-xs`}>
+              <tbody className={`divide-y-2 ${divider} text-sm`}>
                 {(() => {
                   const combinedRows = [...errorLogs];
                   if (systemHealth.error) {
-                    const alreadyListed = combinedRows.some(
-                      (row) => row.message === systemHealth.error
-                    );
+                    const alreadyListed = combinedRows.some((row) => row.message === systemHealth.error);
                     if (!alreadyListed) {
                       combinedRows.unshift({
                         id: 'live-health-error',
@@ -426,7 +449,7 @@ export default function SuperadminDashboard() {
                   if (combinedRows.length === 0) {
                     return (
                       <tr>
-                        <td colSpan={4} className={`py-8 px-5 text-center text-xs font-medium ${txtMuted}`}>
+                        <td colSpan={4} className={`py-10 px-6 text-center text-sm font-bold ${muted}`}>
                           No system or database errors recorded.
                         </td>
                       </tr>
@@ -434,20 +457,26 @@ export default function SuperadminDashboard() {
                   }
 
                   return combinedRows.map((errLog) => (
-                    <tr key={errLog.id} className={rowHover}>
-                      <td className="py-3 px-5 whitespace-nowrap">
-                        <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full border ${bdrMain} ${panelBg} ${txtMain} font-bold text-[11px]`}>
+                    <tr key={errLog.id} className={`transition-colors ${isDark ? 'hover:bg-white/5' : 'hover:bg-[#f4f4f4]'}`}>
+                      <td className="py-4 px-6 whitespace-nowrap">
+                        <span className={`inline-flex items-center px-2.5 py-1 rounded-md text-[10px] font-black uppercase tracking-wider border-2 ${
+                          errLog.level === 'CRITICAL' 
+                            ? 'bg-red-500/10 text-red-500 border-red-500/30' 
+                            : 'bg-amber-500/10 text-amber-500 border-amber-500/30'
+                        }`}>
                           {errLog.level}
                         </span>
                       </td>
-                      <td className={`py-3 px-5 font-mono font-semibold ${txtMain}`}>{errLog.source}</td>
-                      <td className={`py-3 px-5 ${txtMain}`}>
-                        <p className="font-semibold">{errLog.message}</p>
+                      <td className={`py-4 px-6 font-mono font-bold text-xs ${pageText}`}>{errLog.source}</td>
+                      <td className={`py-4 px-6`}>
+                        <p className={`font-bold text-sm ${pageText}`}>{errLog.message}</p>
                         {errLog.details && (
-                          <p className={`text-[11px] font-mono mt-0.5 break-all ${txtMuted}`}>{errLog.details}</p>
+                          <p className={`text-[11px] font-mono font-semibold mt-1.5 p-2 rounded bg-black/5 dark:bg-white/5 break-all ${muted}`}>
+                            {errLog.details}
+                          </p>
                         )}
                       </td>
-                      <td className={`py-3 px-5 whitespace-nowrap ${txtMuted}`}>
+                      <td className={`py-4 px-6 whitespace-nowrap text-xs font-semibold ${muted}`}>
                         {errLog.created_at ? new Date(errLog.created_at).toLocaleString() : '—'}
                       </td>
                     </tr>
@@ -459,44 +488,44 @@ export default function SuperadminDashboard() {
         </section>
 
         {/* System Audit Logs Table */}
-        <section className={`${cardBg} border ${bdrMain} rounded-xl overflow-hidden`}>
-          <div className={`px-5 py-4 border-b ${bdrMain} flex items-center justify-between`}>
+        <section className={`${cardBg} border-2 rounded-2xl overflow-hidden shadow-sm`}>
+          <div className={`px-6 py-5 border-b-2 ${divider} flex flex-col sm:flex-row sm:items-center justify-between gap-2`}>
             <div>
-              <h2 className={`text-base font-bold ${txtMain}`}>Audit Logs</h2>
-              <p className={`text-xs ${txtMuted}`}>Chronological record of admin provisioning and status changes</p>
+              <h2 className={`text-lg font-black ${pageText}`}>Audit Logs</h2>
+              <p className={`text-xs font-semibold mt-1 ${muted}`}>Chronological record of admin provisioning and status changes</p>
             </div>
-            <span className={`text-xs font-semibold px-2.5 py-1 rounded-md ${panelBg} ${txtMuted}`}>
-              {auditLogs.length} entries
+            <span className={`text-xs font-black px-3 py-1 rounded-lg border-2 ${panelBg} ${pageText}`}>
+              {auditLogs.length} Entries
             </span>
           </div>
 
-          <div className="overflow-x-auto max-h-[380px]">
+          <div className="overflow-x-auto max-h-[400px]">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className={`border-b ${bdrMain} ${panelBg} text-[11px] font-semibold uppercase tracking-wider ${txtMuted}`}>
-                  <th className="py-3 px-5">Action</th>
-                  <th className="py-3 px-5">Actor</th>
-                  <th className="py-3 px-5">Target ID</th>
-                  <th className="py-3 px-5">Timestamp</th>
+                <tr className={`border-b-2 ${divider} ${panelBg} text-[11px] font-black uppercase tracking-wider ${pageText}`}>
+                  <th className="py-4 px-6">Action</th>
+                  <th className="py-4 px-6">Actor</th>
+                  <th className="py-4 px-6">Target ID</th>
+                  <th className="py-4 px-6">Timestamp</th>
                 </tr>
               </thead>
-              <tbody className={`divide-y ${bdrMain} text-xs`}>
+              <tbody className={`divide-y-2 ${divider} text-sm`}>
                 {auditLogs.map((log) => (
-                  <tr key={log.id} className={rowHover}>
-                    <td className={`py-3 px-5 font-semibold ${txtMain}`}>{log.action}</td>
-                    <td className={`py-3 px-5 ${txtMuted}`}>
-                      {log.actor_email || (log.actor_id ? `User #${log.actor_id}` : 'Superadmin Subdomain')}
+                  <tr key={log.id} className={`transition-colors ${isDark ? 'hover:bg-white/5' : 'hover:bg-[#f4f4f4]'}`}>
+                    <td className={`py-4 px-6 font-bold ${pageText}`}>{log.action}</td>
+                    <td className={`py-4 px-6 font-semibold text-xs ${muted}`}>
+                      {log.actor_email || (log.actor_id ? `User #${log.actor_id}` : 'Superadmin')}
                       {log.actor_role ? ` (${log.actor_role})` : ''}
                     </td>
-                    <td className={`py-3 px-5 font-mono ${txtMuted}`}>{log.target_user_id ?? '—'}</td>
-                    <td className={`py-3 px-5 whitespace-nowrap ${txtMuted}`}>
+                    <td className={`py-4 px-6 font-mono font-bold text-xs ${pageText}`}>{log.target_user_id ?? '—'}</td>
+                    <td className={`py-4 px-6 whitespace-nowrap text-xs font-semibold ${muted}`}>
                       {new Date(log.created_at).toLocaleString()}
                     </td>
                   </tr>
                 ))}
                 {auditLogs.length === 0 && (
                   <tr>
-                    <td colSpan={4} className={`py-8 px-5 text-center text-xs ${txtMuted}`}>
+                    <td colSpan={4} className={`py-10 px-6 text-center text-sm font-bold ${muted}`}>
                       No audit log entries recorded yet.
                     </td>
                   </tr>
