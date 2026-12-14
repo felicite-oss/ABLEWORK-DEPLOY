@@ -194,7 +194,8 @@ export default function SuperadminDashboard() {
 
       {/* TOP HEADER */}
       <header className={`w-full fixed top-0 left-0 z-50 border-b-2 transition-colors duration-300 ${isDark ? 'bg-black border-white/20' : 'bg-white border-[#03045E]/15'} shadow-sm`}>
-        <div className="max-w-7xl mx-auto h-16 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
+        {/* MATCHED APPLICANT DASHBOARD HEADER PADDING */}
+        <div className="w-full h-14 sm:h-16 pl-3 pr-3 sm:pl-4 sm:pr-4 md:pr-8 flex items-center justify-between">
           <div className="flex items-center gap-4">
             <img src={isDark ? headerLogoDark : headerLogo} alt="AbleWork Logo" className="h-9 sm:h-10 w-auto object-contain" />
             <span className={`hidden sm:inline-flex items-center px-3 py-1 rounded-full text-[10px] font-black tracking-widest uppercase border-2 ${isDark ? 'bg-[#2C7FFF]/20 text-[#2C7FFF] border-[#2C7FFF]' : 'bg-[#2C7FFF]/10 text-[#2C7FFF] border-[#2C7FFF]/30'}`}>
@@ -212,328 +213,331 @@ export default function SuperadminDashboard() {
       </header>
 
       {/* MAIN CONTENT */}
-      <main className="flex-1 pt-24 pb-12 px-4 sm:px-6 lg:px-8 max-w-7xl w-full mx-auto flex flex-col gap-8">
-        
-        {/* Page Header */}
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <h1 className={`text-2xl sm:text-3xl font-black tracking-tight ${pageText}`}>Superadmin Control Panel</h1>
-            <p className={`text-xs sm:text-sm font-semibold mt-1 ${muted}`}>
-              Create admin accounts, monitor database health, and inspect system logs. Auto-syncs every 5 seconds.
-            </p>
-          </div>
-        </div>
-
-        {/* Summary KPI Strip */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-          {/* Total Admins */}
-          <div className={`${cardBg} border-2 rounded-2xl p-5 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden`}>
-            <div className="absolute -right-4 -top-4 w-24 h-24 bg-[#2C7FFF]/10 rounded-full blur-xl pointer-events-none"></div>
-            <p className={`text-[11px] font-black uppercase tracking-wider ${muted}`}>Total Admins</p>
-            <div className="flex items-end gap-3 mt-2">
-              <p className={`text-3xl font-black leading-none ${pageText}`}>{adminsList.length}</p>
-              <span className="text-xs font-bold text-emerald-500 bg-emerald-500/10 px-2 py-0.5 rounded-md mb-0.5">{activeAdminsCount} Active</span>
-            </div>
-          </div>
-
-          {/* Database Health */}
-          <div className={`${cardBg} border-2 rounded-2xl p-5 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden`}>
-            <div className="absolute -right-4 -top-4 w-24 h-24 bg-emerald-500/10 rounded-full blur-xl pointer-events-none"></div>
-            <p className={`text-[11px] font-black uppercase tracking-wider ${muted}`}>Database Health</p>
-            <div className="flex items-end gap-3 mt-2">
-              <p className={`text-2xl font-black leading-none ${systemHealth.status === 'Healthy' ? 'text-emerald-500' : 'text-red-500'}`}>
-                {systemHealth.status}
-              </p>
-            </div>
-            <p className={`text-[10px] font-bold mt-2 truncate ${muted}`}>
-              {systemHealth.database}
-              {systemHealth.latencyMs !== null && systemHealth.latencyMs !== undefined ? ` (${systemHealth.latencyMs}ms)` : ''}
-            </p>
-          </div>
-
-          {/* System Error Logs */}
-          <div className={`${cardBg} border-2 rounded-2xl p-5 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden`}>
-            <div className="absolute -right-4 -top-4 w-24 h-24 bg-red-500/10 rounded-full blur-xl pointer-events-none"></div>
-            <p className={`text-[11px] font-black uppercase tracking-wider ${muted}`}>System Errors</p>
-            <div className="flex items-end gap-3 mt-2">
-              <p className={`text-3xl font-black leading-none ${errorLogs.length > 0 ? 'text-red-500' : pageText}`}>
-                {errorLogs.length}
-              </p>
-            </div>
-            <p className={`text-[10px] font-bold mt-2 ${muted}`}>Captured runtime & DB issues</p>
-          </div>
-
-          {/* Audit Events */}
-          <div className={`${cardBg} border-2 rounded-2xl p-5 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden`}>
-            <div className="absolute -right-4 -top-4 w-24 h-24 bg-amber-500/10 rounded-full blur-xl pointer-events-none"></div>
-            <p className={`text-[11px] font-black uppercase tracking-wider ${muted}`}>Audit Events</p>
-            <div className="flex items-end gap-3 mt-2">
-              <p className={`text-3xl font-black leading-none ${pageText}`}>{auditLogs.length}</p>
-            </div>
-            <p className={`text-[10px] font-bold mt-2 ${muted}`}>Recorded admin actions</p>
-          </div>
-        </div>
-
-        {/* Create Admin Account */}
-        <section className={`${cardBg} border-2 rounded-2xl p-6 sm:p-8 shadow-sm`}>
-          <div className="mb-6">
-            <h2 className={`text-lg sm:text-xl font-black ${pageText}`}>Create Admin Account</h2>
-            <p className={`text-xs font-semibold mt-1 ${muted}`}>Provision a new administrator account for operational access.</p>
-          </div>
-
-          <form onSubmit={handleCreateAdmin} className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <input
-              type="email"
-              required
-              value={newAdminEmail}
-              onChange={(e) => setNewAdminEmail(e.target.value)}
-              placeholder="Admin email address"
-              className={inputCls}
-            />
-            <input
-              type="password"
-              required
-              value={newAdminPassword}
-              onChange={(e) => setNewAdminPassword(e.target.value)}
-              placeholder="Strong password"
-              className={inputCls}
-            />
-            <button
-              type="submit"
-              disabled={creatingAdmin}
-              className={`px-6 py-3 rounded-xl font-black text-xs uppercase tracking-wider transition-all shadow-md disabled:opacity-50 cursor-pointer ${
-                isDark 
-                  ? 'bg-white text-black hover:bg-[#2C7FFF] hover:text-white border-2 border-white hover:border-[#2C7FFF]' 
-                  : 'bg-[#2C7FFF] text-white hover:bg-[#1a5ce6] border-2 border-[#2C7FFF] hover:border-[#1a5ce6]'
-              }`}
-            >
-              {creatingAdmin ? 'Creating Admin...' : '+ Create Admin'}
-            </button>
-          </form>
-
-          {superAdminMsg && (
-            <div className={`mt-4 p-3 rounded-xl border-2 text-xs font-bold text-center ${
-              superAdminMsg.includes('success') 
-                ? 'bg-emerald-500/10 text-emerald-500 border-emerald-500/30' 
-                : 'bg-red-500/10 text-red-500 border-red-500/30'
-            }`}>
-              {superAdminMsg}
-            </div>
-          )}
-        </section>
-
-        {/* Admin Accounts Data Table */}
-        <section className={`${cardBg} border-2 rounded-2xl overflow-hidden shadow-sm`}>
-          <div className={`px-6 py-5 border-b-2 ${divider} flex flex-col sm:flex-row sm:items-center justify-between gap-2`}>
+      {/* MATCHED APPLICANT DASHBOARD MAIN CONTAINER MARGINS */}
+      <main className="flex-1 pt-24 pb-12 p-3 sm:p-6 md:p-10 w-full flex flex-col min-w-0 box-border">
+        <div className="w-full flex-1 min-w-0 overflow-x-hidden flex flex-col gap-6 sm:gap-8">
+          
+          {/* Page Header */}
+          <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
-              <h2 className={`text-lg font-black ${pageText}`}>Admin Accounts</h2>
-              <p className={`text-xs font-semibold ${muted}`}>Enable or disable administrator access</p>
+              <h1 className={`text-2xl sm:text-3xl font-black tracking-tight ${pageText}`}>Superadmin Control Panel</h1>
+              <p className={`text-xs sm:text-sm font-semibold mt-1 ${muted}`}>
+                Create admin accounts, monitor database health, and inspect system logs. Auto-syncs every 5 seconds.
+              </p>
             </div>
-            <span className={`text-xs font-black px-3 py-1 rounded-lg border-2 ${panelBg} ${pageText}`}>
-              {adminsList.length} Total
-            </span>
           </div>
 
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className={`border-b-2 ${divider} ${panelBg} text-[11px] font-black uppercase tracking-wider ${pageText}`}>
-                  <th className="py-4 px-6">Admin ID</th>
-                  <th className="py-4 px-6">Email</th>
-                  <th className="py-4 px-6">Status</th>
-                  <th className="py-4 px-6">Created</th>
-                  <th className="py-4 px-6 text-right">Action</th>
-                </tr>
-              </thead>
-              <tbody className={`divide-y-2 ${divider} text-sm`}>
-                {adminsList.map((adm) => {
-                  const isDisabled = adm.account_status === 'Disabled';
-                  return (
-                    <tr key={adm.id} className={`transition-colors ${isDark ? 'hover:bg-white/5' : 'hover:bg-[#f4f4f4]'}`}>
-                      <td className={`py-4 px-6 font-mono font-bold ${muted}`}>#{adm.id}</td>
-                      <td className={`py-4 px-6 font-bold ${pageText}`}>{adm.email}</td>
-                      <td className="py-4 px-6">
-                        <span
-                          className={`inline-flex items-center px-3 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider border-2 ${
-                            isDisabled
-                              ? 'bg-red-500/10 text-red-500 border-red-500/30'
-                              : 'bg-emerald-500/10 text-emerald-500 border-emerald-500/30'
-                          }`}
-                        >
-                          {adm.account_status}
-                        </span>
-                      </td>
-                      <td className={`py-4 px-6 font-semibold ${muted}`}>
-                        {adm.created_at ? new Date(adm.created_at).toLocaleDateString() : '—'}
-                      </td>
-                      <td className="py-4 px-6 text-right whitespace-nowrap">
-                        {isDisabled ? (
-                          <button
-                            type="button"
-                            onClick={() => handleToggleAdminStatus(adm.id, 'Active')}
-                            className="px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-white font-black text-[10px] uppercase tracking-wider transition-colors shadow-sm cursor-pointer"
-                          >
-                            Enable
-                          </button>
-                        ) : (
-                          <button
-                            type="button"
-                            onClick={() => handleToggleAdminStatus(adm.id, 'Disabled')}
-                            className="px-4 py-2 rounded-lg bg-red-500 hover:bg-red-600 text-white font-black text-[10px] uppercase tracking-wider transition-colors shadow-sm cursor-pointer"
-                          >
-                            Disable
-                          </button>
-                        )}
-                      </td>
-                    </tr>
-                  );
-                })}
-                {adminsList.length === 0 && (
-                  <tr>
-                    <td colSpan={5} className={`py-10 px-6 text-center text-sm font-bold ${muted}`}>
-                      No admin accounts found.
-                    </td>
+          {/* Summary KPI Strip */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+            {/* Total Admins */}
+            <div className={`${cardBg} border-2 rounded-2xl p-5 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden`}>
+              <div className="absolute -right-4 -top-4 w-24 h-24 bg-[#2C7FFF]/10 rounded-full blur-xl pointer-events-none"></div>
+              <p className={`text-[11px] font-black uppercase tracking-wider ${muted}`}>Total Admins</p>
+              <div className="flex items-end gap-3 mt-2">
+                <p className={`text-3xl font-black leading-none ${pageText}`}>{adminsList.length}</p>
+                <span className="text-xs font-bold text-emerald-500 bg-emerald-500/10 px-2 py-0.5 rounded-md mb-0.5">{activeAdminsCount} Active</span>
+              </div>
+            </div>
+
+            {/* Database Health */}
+            <div className={`${cardBg} border-2 rounded-2xl p-5 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden`}>
+              <div className="absolute -right-4 -top-4 w-24 h-24 bg-emerald-500/10 rounded-full blur-xl pointer-events-none"></div>
+              <p className={`text-[11px] font-black uppercase tracking-wider ${muted}`}>Database Health</p>
+              <div className="flex items-end gap-3 mt-2">
+                <p className={`text-2xl font-black leading-none ${systemHealth.status === 'Healthy' ? 'text-emerald-500' : 'text-red-500'}`}>
+                  {systemHealth.status}
+                </p>
+              </div>
+              <p className={`text-[10px] font-bold mt-2 truncate ${muted}`}>
+                {systemHealth.database}
+                {systemHealth.latencyMs !== null && systemHealth.latencyMs !== undefined ? ` (${systemHealth.latencyMs}ms)` : ''}
+              </p>
+            </div>
+
+            {/* System Error Logs */}
+            <div className={`${cardBg} border-2 rounded-2xl p-5 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden`}>
+              <div className="absolute -right-4 -top-4 w-24 h-24 bg-red-500/10 rounded-full blur-xl pointer-events-none"></div>
+              <p className={`text-[11px] font-black uppercase tracking-wider ${muted}`}>System Errors</p>
+              <div className="flex items-end gap-3 mt-2">
+                <p className={`text-3xl font-black leading-none ${errorLogs.length > 0 ? 'text-red-500' : pageText}`}>
+                  {errorLogs.length}
+                </p>
+              </div>
+              <p className={`text-[10px] font-bold mt-2 ${muted}`}>Captured runtime & DB issues</p>
+            </div>
+
+            {/* Audit Events */}
+            <div className={`${cardBg} border-2 rounded-2xl p-5 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden`}>
+              <div className="absolute -right-4 -top-4 w-24 h-24 bg-amber-500/10 rounded-full blur-xl pointer-events-none"></div>
+              <p className={`text-[11px] font-black uppercase tracking-wider ${muted}`}>Audit Events</p>
+              <div className="flex items-end gap-3 mt-2">
+                <p className={`text-3xl font-black leading-none ${pageText}`}>{auditLogs.length}</p>
+              </div>
+              <p className={`text-[10px] font-bold mt-2 ${muted}`}>Recorded admin actions</p>
+            </div>
+          </div>
+
+          {/* Create Admin Account */}
+          <section className={`${cardBg} border-2 rounded-2xl p-6 sm:p-8 shadow-sm`}>
+            <div className="mb-6">
+              <h2 className={`text-lg sm:text-xl font-black ${pageText}`}>Create Admin Account</h2>
+              <p className={`text-xs font-semibold mt-1 ${muted}`}>Provision a new administrator account for operational access.</p>
+            </div>
+
+            <form onSubmit={handleCreateAdmin} className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <input
+                type="email"
+                required
+                value={newAdminEmail}
+                onChange={(e) => setNewAdminEmail(e.target.value)}
+                placeholder="Admin email address"
+                className={inputCls}
+              />
+              <input
+                type="password"
+                required
+                value={newAdminPassword}
+                onChange={(e) => setNewAdminPassword(e.target.value)}
+                placeholder="Strong password"
+                className={inputCls}
+              />
+              <button
+                type="submit"
+                disabled={creatingAdmin}
+                className={`px-6 py-3 rounded-xl font-black text-xs uppercase tracking-wider transition-all shadow-md disabled:opacity-50 cursor-pointer ${
+                  isDark 
+                    ? 'bg-white text-black hover:bg-[#2C7FFF] hover:text-white border-2 border-white hover:border-[#2C7FFF]' 
+                    : 'bg-[#2C7FFF] text-white hover:bg-[#1a5ce6] border-2 border-[#2C7FFF] hover:border-[#1a5ce6]'
+                }`}
+              >
+                {creatingAdmin ? 'Creating Admin...' : '+ Create Admin'}
+              </button>
+            </form>
+
+            {superAdminMsg && (
+              <div className={`mt-4 p-3 rounded-xl border-2 text-xs font-bold text-center ${
+                superAdminMsg.includes('success') 
+                  ? 'bg-emerald-500/10 text-emerald-500 border-emerald-500/30' 
+                  : 'bg-red-500/10 text-red-500 border-red-500/30'
+              }`}>
+                {superAdminMsg}
+              </div>
+            )}
+          </section>
+
+          {/* Admin Accounts Data Table */}
+          <section className={`${cardBg} border-2 rounded-2xl overflow-hidden shadow-sm`}>
+            <div className={`px-6 py-5 border-b-2 ${divider} flex flex-col sm:flex-row sm:items-center justify-between gap-2`}>
+              <div>
+                <h2 className={`text-lg font-black ${pageText}`}>Admin Accounts</h2>
+                <p className={`text-xs font-semibold ${muted}`}>Enable or disable administrator access</p>
+              </div>
+              <span className={`text-xs font-black px-3 py-1 rounded-lg border-2 ${panelBg} ${pageText}`}>
+                {adminsList.length} Total
+              </span>
+            </div>
+
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className={`border-b-2 ${divider} ${panelBg} text-[11px] font-black uppercase tracking-wider ${pageText}`}>
+                    <th className="py-4 px-6">Admin ID</th>
+                    <th className="py-4 px-6">Email</th>
+                    <th className="py-4 px-6">Status</th>
+                    <th className="py-4 px-6">Created</th>
+                    <th className="py-4 px-6 text-right">Action</th>
                   </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
-        </section>
-
-        {/* System & Database Error Logs Table */}
-        <section className={`${cardBg} border-2 rounded-2xl overflow-hidden shadow-sm`}>
-          <div className={`px-6 py-5 border-b-2 ${divider} flex flex-col sm:flex-row sm:items-center justify-between gap-3`}>
-            <div>
-              <h2 className={`text-lg font-black ${pageText}`}>System & Database Error Logs</h2>
-              <p className={`text-xs font-semibold mt-1 ${muted}`}>
-                DB: <span className={`font-bold ${pageText}`}>{systemHealth.database}</span>
-                {systemHealth.latencyMs !== null && systemHealth.latencyMs !== undefined ? ` • Latency: ${systemHealth.latencyMs}ms` : ''}
-              </p>
-            </div>
-            <span className={`px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-wider border-2 whitespace-nowrap ${
-              systemHealth.status === 'Healthy' 
-                ? 'bg-emerald-500/10 text-emerald-500 border-emerald-500/30' 
-                : 'bg-red-500/10 text-red-500 border-red-500/30'
-            }`}>
-              {systemHealth.status}
-            </span>
-          </div>
-
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className={`border-b-2 ${divider} ${panelBg} text-[11px] font-black uppercase tracking-wider ${pageText}`}>
-                  <th className="py-4 px-6">Severity</th>
-                  <th className="py-4 px-6">Source</th>
-                  <th className="py-4 px-6">Message</th>
-                  <th className="py-4 px-6">Timestamp</th>
-                </tr>
-              </thead>
-              <tbody className={`divide-y-2 ${divider} text-sm`}>
-                {(() => {
-                  const combinedRows = [...errorLogs];
-                  if (systemHealth.error) {
-                    const alreadyListed = combinedRows.some((row) => row.message === systemHealth.error);
-                    if (!alreadyListed) {
-                      combinedRows.unshift({
-                        id: 'live-health-error',
-                        level: 'CRITICAL',
-                        source: 'database',
-                        message: systemHealth.error,
-                        details: systemHealth.database || null,
-                        created_at: new Date().toISOString()
-                      });
-                    }
-                  }
-
-                  if (combinedRows.length === 0) {
+                </thead>
+                <tbody className={`divide-y-2 ${divider} text-sm`}>
+                  {adminsList.map((adm) => {
+                    const isDisabled = adm.account_status === 'Disabled';
                     return (
-                      <tr>
-                        <td colSpan={4} className={`py-10 px-6 text-center text-sm font-bold ${muted}`}>
-                          No system or database errors recorded.
+                      <tr key={adm.id} className={`transition-colors ${isDark ? 'hover:bg-white/5' : 'hover:bg-[#f4f4f4]'}`}>
+                        <td className={`py-4 px-6 font-mono font-bold ${muted}`}>#{adm.id}</td>
+                        <td className={`py-4 px-6 font-bold ${pageText}`}>{adm.email}</td>
+                        <td className="py-4 px-6">
+                          <span
+                            className={`inline-flex items-center px-3 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider border-2 ${
+                              isDisabled
+                                ? 'bg-red-500/10 text-red-500 border-red-500/30'
+                                : 'bg-emerald-500/10 text-emerald-500 border-emerald-500/30'
+                            }`}
+                          >
+                            {adm.account_status}
+                          </span>
+                        </td>
+                        <td className={`py-4 px-6 font-semibold ${muted}`}>
+                          {adm.created_at ? new Date(adm.created_at).toLocaleDateString() : '—'}
+                        </td>
+                        <td className="py-4 px-6 text-right whitespace-nowrap">
+                          {isDisabled ? (
+                            <button
+                              type="button"
+                              onClick={() => handleToggleAdminStatus(adm.id, 'Active')}
+                              className="px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-white font-black text-[10px] uppercase tracking-wider transition-colors shadow-sm cursor-pointer"
+                            >
+                              Enable
+                            </button>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => handleToggleAdminStatus(adm.id, 'Disabled')}
+                              className="px-4 py-2 rounded-lg bg-red-500 hover:bg-red-600 text-white font-black text-[10px] uppercase tracking-wider transition-colors shadow-sm cursor-pointer"
+                            >
+                              Disable
+                            </button>
+                          )}
                         </td>
                       </tr>
                     );
-                  }
-
-                  return combinedRows.map((errLog) => (
-                    <tr key={errLog.id} className={`transition-colors ${isDark ? 'hover:bg-white/5' : 'hover:bg-[#f4f4f4]'}`}>
-                      <td className="py-4 px-6 whitespace-nowrap">
-                        <span className={`inline-flex items-center px-2.5 py-1 rounded-md text-[10px] font-black uppercase tracking-wider border-2 ${
-                          errLog.level === 'CRITICAL' 
-                            ? 'bg-red-500/10 text-red-500 border-red-500/30' 
-                            : 'bg-amber-500/10 text-amber-500 border-amber-500/30'
-                        }`}>
-                          {errLog.level}
-                        </span>
-                      </td>
-                      <td className={`py-4 px-6 font-mono font-bold text-xs ${pageText}`}>{errLog.source}</td>
-                      <td className={`py-4 px-6`}>
-                        <p className={`font-bold text-sm ${pageText}`}>{errLog.message}</p>
-                        {errLog.details && (
-                          <p className={`text-[11px] font-mono font-semibold mt-1.5 p-2 rounded bg-black/5 dark:bg-white/5 break-all ${muted}`}>
-                            {errLog.details}
-                          </p>
-                        )}
-                      </td>
-                      <td className={`py-4 px-6 whitespace-nowrap text-xs font-semibold ${muted}`}>
-                        {errLog.created_at ? new Date(errLog.created_at).toLocaleString() : '—'}
+                  })}
+                  {adminsList.length === 0 && (
+                    <tr>
+                      <td colSpan={5} className={`py-10 px-6 text-center text-sm font-bold ${muted}`}>
+                        No admin accounts found.
                       </td>
                     </tr>
-                  ));
-                })()}
-              </tbody>
-            </table>
-          </div>
-        </section>
-
-        {/* System Audit Logs Table */}
-        <section className={`${cardBg} border-2 rounded-2xl overflow-hidden shadow-sm`}>
-          <div className={`px-6 py-5 border-b-2 ${divider} flex flex-col sm:flex-row sm:items-center justify-between gap-2`}>
-            <div>
-              <h2 className={`text-lg font-black ${pageText}`}>Audit Logs</h2>
-              <p className={`text-xs font-semibold mt-1 ${muted}`}>Chronological record of admin provisioning and status changes</p>
+                  )}
+                </tbody>
+              </table>
             </div>
-            <span className={`text-xs font-black px-3 py-1 rounded-lg border-2 ${panelBg} ${pageText}`}>
-              {auditLogs.length} Entries
-            </span>
-          </div>
+          </section>
 
-          <div className="overflow-x-auto max-h-[400px]">
-            <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className={`border-b-2 ${divider} ${panelBg} text-[11px] font-black uppercase tracking-wider ${pageText}`}>
-                  <th className="py-4 px-6">Action</th>
-                  <th className="py-4 px-6">Actor</th>
-                  <th className="py-4 px-6">Target ID</th>
-                  <th className="py-4 px-6">Timestamp</th>
-                </tr>
-              </thead>
-              <tbody className={`divide-y-2 ${divider} text-sm`}>
-                {auditLogs.map((log) => (
-                  <tr key={log.id} className={`transition-colors ${isDark ? 'hover:bg-white/5' : 'hover:bg-[#f4f4f4]'}`}>
-                    <td className={`py-4 px-6 font-bold ${pageText}`}>{log.action}</td>
-                    <td className={`py-4 px-6 font-semibold text-xs ${muted}`}>
-                      {log.actor_email || (log.actor_id ? `User #${log.actor_id}` : 'Superadmin')}
-                      {log.actor_role ? ` (${log.actor_role})` : ''}
-                    </td>
-                    <td className={`py-4 px-6 font-mono font-bold text-xs ${pageText}`}>{log.target_user_id ?? '—'}</td>
-                    <td className={`py-4 px-6 whitespace-nowrap text-xs font-semibold ${muted}`}>
-                      {new Date(log.created_at).toLocaleString()}
-                    </td>
+          {/* System & Database Error Logs Table */}
+          <section className={`${cardBg} border-2 rounded-2xl overflow-hidden shadow-sm`}>
+            <div className={`px-6 py-5 border-b-2 ${divider} flex flex-col sm:flex-row sm:items-center justify-between gap-3`}>
+              <div>
+                <h2 className={`text-lg font-black ${pageText}`}>System & Database Error Logs</h2>
+                <p className={`text-xs font-semibold mt-1 ${muted}`}>
+                  DB: <span className={`font-bold ${pageText}`}>{systemHealth.database}</span>
+                  {systemHealth.latencyMs !== null && systemHealth.latencyMs !== undefined ? ` • Latency: ${systemHealth.latencyMs}ms` : ''}
+                </p>
+              </div>
+              <span className={`px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-wider border-2 whitespace-nowrap ${
+                systemHealth.status === 'Healthy' 
+                  ? 'bg-emerald-500/10 text-emerald-500 border-emerald-500/30' 
+                  : 'bg-red-500/10 text-red-500 border-red-500/30'
+              }`}>
+                {systemHealth.status}
+              </span>
+            </div>
+
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className={`border-b-2 ${divider} ${panelBg} text-[11px] font-black uppercase tracking-wider ${pageText}`}>
+                    <th className="py-4 px-6">Severity</th>
+                    <th className="py-4 px-6">Source</th>
+                    <th className="py-4 px-6">Message</th>
+                    <th className="py-4 px-6">Timestamp</th>
                   </tr>
-                ))}
-                {auditLogs.length === 0 && (
-                  <tr>
-                    <td colSpan={4} className={`py-10 px-6 text-center text-sm font-bold ${muted}`}>
-                      No audit log entries recorded yet.
-                    </td>
+                </thead>
+                <tbody className={`divide-y-2 ${divider} text-sm`}>
+                  {(() => {
+                    const combinedRows = [...errorLogs];
+                    if (systemHealth.error) {
+                      const alreadyListed = combinedRows.some((row) => row.message === systemHealth.error);
+                      if (!alreadyListed) {
+                        combinedRows.unshift({
+                          id: 'live-health-error',
+                          level: 'CRITICAL',
+                          source: 'database',
+                          message: systemHealth.error,
+                          details: systemHealth.database || null,
+                          created_at: new Date().toISOString()
+                        });
+                      }
+                    }
+
+                    if (combinedRows.length === 0) {
+                      return (
+                        <tr>
+                          <td colSpan={4} className={`py-10 px-6 text-center text-sm font-bold ${muted}`}>
+                            No system or database errors recorded.
+                          </td>
+                        </tr>
+                      );
+                    }
+
+                    return combinedRows.map((errLog) => (
+                      <tr key={errLog.id} className={`transition-colors ${isDark ? 'hover:bg-white/5' : 'hover:bg-[#f4f4f4]'}`}>
+                        <td className="py-4 px-6 whitespace-nowrap">
+                          <span className={`inline-flex items-center px-2.5 py-1 rounded-md text-[10px] font-black uppercase tracking-wider border-2 ${
+                            errLog.level === 'CRITICAL' 
+                              ? 'bg-red-500/10 text-red-500 border-red-500/30' 
+                              : 'bg-amber-500/10 text-amber-500 border-amber-500/30'
+                          }`}>
+                            {errLog.level}
+                          </span>
+                        </td>
+                        <td className={`py-4 px-6 font-mono font-bold text-xs ${pageText}`}>{errLog.source}</td>
+                        <td className={`py-4 px-6`}>
+                          <p className={`font-bold text-sm ${pageText}`}>{errLog.message}</p>
+                          {errLog.details && (
+                            <p className={`text-[11px] font-mono font-semibold mt-1.5 p-2 rounded bg-black/5 dark:bg-white/5 break-all ${muted}`}>
+                              {errLog.details}
+                            </p>
+                          )}
+                        </td>
+                        <td className={`py-4 px-6 whitespace-nowrap text-xs font-semibold ${muted}`}>
+                          {errLog.created_at ? new Date(errLog.created_at).toLocaleString() : '—'}
+                        </td>
+                      </tr>
+                    ));
+                  })()}
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          {/* System Audit Logs Table */}
+          <section className={`${cardBg} border-2 rounded-2xl overflow-hidden shadow-sm`}>
+            <div className={`px-6 py-5 border-b-2 ${divider} flex flex-col sm:flex-row sm:items-center justify-between gap-2`}>
+              <div>
+                <h2 className={`text-lg font-black ${pageText}`}>Audit Logs</h2>
+                <p className={`text-xs font-semibold mt-1 ${muted}`}>Chronological record of admin provisioning and status changes</p>
+              </div>
+              <span className={`text-xs font-black px-3 py-1 rounded-lg border-2 ${panelBg} ${pageText}`}>
+                {auditLogs.length} Entries
+              </span>
+            </div>
+
+            <div className="overflow-x-auto max-h-[400px]">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className={`border-b-2 ${divider} ${panelBg} text-[11px] font-black uppercase tracking-wider ${pageText}`}>
+                    <th className="py-4 px-6">Action</th>
+                    <th className="py-4 px-6">Actor</th>
+                    <th className="py-4 px-6">Target ID</th>
+                    <th className="py-4 px-6">Timestamp</th>
                   </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
-        </section>
+                </thead>
+                <tbody className={`divide-y-2 ${divider} text-sm`}>
+                  {auditLogs.map((log) => (
+                    <tr key={log.id} className={`transition-colors ${isDark ? 'hover:bg-white/5' : 'hover:bg-[#f4f4f4]'}`}>
+                      <td className={`py-4 px-6 font-bold ${pageText}`}>{log.action}</td>
+                      <td className={`py-4 px-6 font-semibold text-xs ${muted}`}>
+                        {log.actor_email || (log.actor_id ? `User #${log.actor_id}` : 'Superadmin')}
+                        {log.actor_role ? ` (${log.actor_role})` : ''}
+                      </td>
+                      <td className={`py-4 px-6 font-mono font-bold text-xs ${pageText}`}>{log.target_user_id ?? '—'}</td>
+                      <td className={`py-4 px-6 whitespace-nowrap text-xs font-semibold ${muted}`}>
+                        {new Date(log.created_at).toLocaleString()}
+                      </td>
+                    </tr>
+                  ))}
+                  {auditLogs.length === 0 && (
+                    <tr>
+                      <td colSpan={4} className={`py-10 px-6 text-center text-sm font-bold ${muted}`}>
+                        No audit log entries recorded yet.
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
       </main>
     </div>
   );
