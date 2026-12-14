@@ -1307,36 +1307,36 @@ const handleAddressType = (e) => {
                   </svg>
                 </button>
 
-                              {/* Dropdown Panel (Collapsible Category Accordions) */}
+                             {/* Dropdown Panel (Collapsible Category Accordions) */}
                 {isDisabilityDropdownOpen && (
                   <div
                     id="disability-dropdown"
                     role="group"
                     aria-label="Categorized physical and sensory condition options"
-                    className="flex flex-col gap-2 p-3 rounded-lg border border-[#03045E]/20 bg-white animate-fadeIn max-h-80 overflow-y-auto"
+                    className="flex flex-col gap-2.5 p-3 rounded-lg border border-[#03045E]/20 bg-white animate-fadeIn"
                   >
                     {disabilityCategories.map((category) => {
                       const isGroupOpen = openDisabilityGroup === category.group;
                       const selectedCount = category.items.filter(item => selectedDisabilities.includes(item)).length;
 
                       return (
-                        <div key={category.group} className="border border-[#03045E]/15 rounded-lg overflow-hidden">
+                        <div key={category.group} className="shrink-0 border border-[#03045E]/15 rounded-lg overflow-hidden">
                           {/* Category Header Dropdown Toggle */}
                           <button
                             type="button"
                             onClick={() => setOpenDisabilityGroup(isGroupOpen ? null : category.group)}
                             aria-expanded={isGroupOpen}
-                            className={`w-full flex items-center justify-between gap-2 px-3.5 py-2.5 text-left text-[11px] sm:text-xs font-black uppercase tracking-wider transition ${
+                            className={`w-full flex items-center justify-between gap-2 px-3.5 py-3 text-left text-[11px] sm:text-xs font-black uppercase tracking-wider leading-snug transition ${
                               isGroupOpen
                                 ? 'bg-[#03045E] text-white'
                                 : 'bg-[#f4f4f4] text-[#03045E] hover:bg-[#2C7FFF]/10'
                             }`}
                           >
-                            <span className="flex items-center gap-2">
-                              {category.group}
+                            <span className="flex items-center flex-wrap gap-2">
+                              <span>{category.group}</span>
                               {selectedCount > 0 && (
                                 <span
-                                  className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                                  className={`px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${
                                     isGroupOpen
                                       ? 'bg-white text-[#03045E]'
                                       : 'bg-[#2C7FFF] text-white'
@@ -1360,13 +1360,13 @@ const handleAddressType = (e) => {
 
                           {/* Conditions Under This Category */}
                           {isGroupOpen && (
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 p-2.5 bg-white border-t border-[#03045E]/10">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 p-3 bg-white border-t border-[#03045E]/10">
                               {category.items.map((disability) => (
                                 <button
                                   type="button"
                                   key={disability}
                                   onClick={() => toggleSelection(disability, selectedDisabilities, setSelectedDisabilities)}
-                                  className={`w-full text-left px-3 py-2 rounded-lg text-[10px] sm:text-xs font-semibold border transition ${
+                                  className={`w-full text-left px-3 py-2.5 rounded-lg text-[11px] sm:text-xs font-semibold leading-snug border transition ${
                                     selectedDisabilities.includes(disability)
                                       ? 'bg-[#03045E] text-white border-[#03045E]'
                                       : 'bg-white text-[#03045E] border-[#03045E]/30 hover:border-[#2C7FFF]'
@@ -1385,7 +1385,7 @@ const handleAddressType = (e) => {
                     })}
 
                     {/* Other Button */}
-                    <div className="mt-1 pt-2 border-t border-[#03045E]/10">
+                    <div className="shrink-0 mt-1 pt-2 border-t border-[#03045E]/10">
                       <button
                         type="button"
                         onClick={() => {
@@ -1393,7 +1393,7 @@ const handleAddressType = (e) => {
                           setOpenDisabilityGroup(null);
                           setShowOtherDisability(true);
                         }}
-                        className={`w-full text-left px-3 py-2 rounded-lg text-[10px] sm:text-xs font-semibold border transition ${
+                        className={`w-full text-left px-3.5 py-2.5 rounded-lg text-[11px] sm:text-xs font-semibold border transition ${
                           showOtherDisability
                             ? 'bg-[#03045E] text-white border-[#03045E]'
                             : 'bg-white text-[#03045E] border-[#03045E]/30 hover:border-[#2C7FFF]'
