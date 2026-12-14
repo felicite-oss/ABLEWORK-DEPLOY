@@ -173,7 +173,7 @@ export default function EmployerOverview({ profile, stats, setActiveTab }) {
     </>
   );
 
-  const positionsData = stats?.jobPositionData || mockJobPositionData;
+  const positionsData = Array.isArray(stats?.jobPositionData) ? stats.jobPositionData : mockJobPositionData;
   const totalApps = positionsData.reduce((acc, curr) => acc + (curr.count || 0), 0);
 
   return (
@@ -530,41 +530,57 @@ export default function EmployerOverview({ profile, stats, setActiveTab }) {
           <p className={`text-[10px] sm:text-sm font-semibold ${isDark ? 'text-gray-300' : 'text-[#03045E]/80'} mb-6`}>The most common skills found across all job applications.</p>
           
           {(() => {
-            const skillsData = stats?.topSkillsData || mockTopSkillsData;
+            const skillsData = Array.isArray(stats?.topSkillsData) ? stats.topSkillsData : mockTopSkillsData;
+            const topSkill = skillsData[0];
+
             return (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 w-full flex-1">
-                {skillsData.map((skill, index) => (
-                  <div key={index} className={`flex items-center justify-between p-3 rounded-xl border ${isDark ? 'bg-zinc-900 border-white/20' : 'bg-white border-[#03045E]/10'}`}>
-                    <div className="flex items-center gap-3">
-                      <div className={`w-8 h-8 rounded-full flex items-center justify-center font-black text-sm ${isDark ? 'bg-[#2C7FFF]/20 text-[#2C7FFF]' : 'bg-[#03045E]/10 text-[#03045E]'}`}>
-                        #{index + 1}
+              <>
+                {skillsData.length > 0 ? (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 w-full flex-1">
+                    {skillsData.map((skill, index) => (
+                      <div key={index} className={`flex items-center justify-between p-3 rounded-xl border ${isDark ? 'bg-zinc-900 border-white/20' : 'bg-white border-[#03045E]/10'}`}>
+                        <div className="flex items-center gap-3">
+                          <div className={`w-8 h-8 rounded-full flex items-center justify-center font-black text-sm ${isDark ? 'bg-[#2C7FFF]/20 text-[#2C7FFF]' : 'bg-[#03045E]/10 text-[#03045E]'}`}>
+                            #{index + 1}
+                          </div>
+                          <span className={`text-sm font-bold ${isDark ? 'text-white' : 'text-[#03045E]'}`}>{skill.name}</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <span className={`text-xs font-black px-2.5 py-1 rounded-md ${isDark ? 'bg-black text-white border border-white/20' : 'bg-[#f4f4f4] text-[#03045E] border border-[#03045E]/20'}`}>
+                            {skill.count} {skill.count === 1 ? 'applicant' : 'applicants'}
+                          </span>
+                        </div>
                       </div>
-                      <span className={`text-sm font-bold ${isDark ? 'text-white' : 'text-[#03045E]'}`}>{skill.name}</span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <span className={`text-xs font-black px-2.5 py-1 rounded-md ${isDark ? 'bg-black text-white border border-white/20' : 'bg-[#f4f4f4] text-[#03045E] border border-[#03045E]/20'}`}>
-                        {skill.count} applicants
-                      </span>
-                    </div>
+                    ))}
                   </div>
-                ))}
-              </div>
+                ) : (
+                  <div className={`p-6 rounded-xl border text-center text-xs font-semibold ${isDark ? 'bg-zinc-900 border-white/20 text-gray-300' : 'bg-white border-[#03045E]/10 text-[#03045E]/70'}`}>
+                    No applicant skill data recorded for your job postings yet.
+                  </div>
+                )}
+
+                <div className={`mt-6 p-4 rounded-xl border flex items-start gap-3 ${isDark ? 'bg-zinc-900 border-white/20' : 'bg-white border-[#03045E]/10'}`}>
+                  <div className={`p-2 rounded-lg shrink-0 ${isDark ? 'bg-[#2C7FFF]' : 'bg-[#10B981]'}`}>
+                    <svg className="w-5 h-5" fill="none" stroke="#FFFFFF" strokeWidth="2.5" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                  </div>
+                  <div>
+                    <h4 className={`text-sm font-black ${isDark ? 'text-white' : 'text-[#03045E]'}`}>Talent Insight</h4>
+                    {topSkill ? (
+                      <p className={`text-xs font-semibold mt-1 leading-relaxed ${isDark ? 'text-white/90' : 'text-[#03045E]'}`}>
+                        The most common skill among your applicants is <span className={`font-bold underline decoration-2 underline-offset-2 ${isDark ? 'text-white decoration-[#2C7FFF]' : 'text-[#2C7FFF] decoration-[#2C7FFF]'}`}>{topSkill.name}</span> ({topSkill.count} {topSkill.count === 1 ? 'applicant' : 'applicants'}). Consider highlighting this in your next job post!
+                      </p>
+                    ) : (
+                      <p className={`text-xs font-semibold mt-1 leading-relaxed ${isDark ? 'text-white/80' : 'text-[#03045E]/80'}`}>
+                        Skill insights will appear once candidates apply to your active job postings.
+                      </p>
+                    )}
+                  </div>
+                </div>
+              </>
             );
           })()}
-          
-          <div className={`mt-6 p-4 rounded-xl border flex items-start gap-3 ${isDark ? 'bg-zinc-900 border-white/20' : 'bg-white border-[#03045E]/10'}`}>
-            <div className={`p-2 rounded-lg shrink-0 ${isDark ? 'bg-[#2C7FFF]' : 'bg-[#10B981]'}`}>
-              <svg className="w-5 h-5" fill="none" stroke="#FFFFFF" strokeWidth="2.5" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-            </div>
-            <div>
-              <h4 className={`text-sm font-black ${isDark ? 'text-white' : 'text-[#03045E]'}`}>Talent Insight</h4>
-              <p className={`text-xs font-semibold mt-1 leading-relaxed ${isDark ? 'text-white/90' : 'text-[#03045E]'}`}>
-                The most in-demand skill among your applicants is <span className={`font-bold underline decoration-2 underline-offset-2 ${isDark ? 'text-white decoration-[#2C7FFF]' : 'text-[#2C7FFF] decoration-[#2C7FFF]'}`}>{mockTopSkillsData[0]?.name}</span>. Consider highlighting this in your next job post!
-              </p>
-            </div>
-          </div>
         </div>
       </div>
 

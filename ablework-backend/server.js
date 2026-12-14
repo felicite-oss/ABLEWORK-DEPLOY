@@ -1553,6 +1553,84 @@ app.get('/api/employer/:id/dashboard-stats', async (req, res) => {
 
         disabilityData.sort((a, b) => b.value - a.value);
 
+        const [applicantPositionRows] = await db.execute(
+            `SELECT j.job_title, ap.skills
+             FROM applications a
+             JOIN job_postings j ON a.job_id = j.id
+             JOIN applicant_profiles ap ON a.applicant_id = ap.user_id
+             WHERE j.employer_id = ?`,
+            [employerId]
+        );
+
+        const positionPalette = ['#2C7FFF', '#10B981', '#03045E', '#8B5CF6', '#F59E0B', '#EC4899'];
+        const positionBuckets = new Map();
+        const skillApplicantSets = new Map();
+
+        applicantPositionRows.forEach((row, idx) => {
+            const positionName = (row.job_title || 'General Role').trim();
+            if (!positionBuckets.has(positionName)) {
+                positionBuckets.set(positionName, {
+                    name: positionName,
+                    count: 0,
+                    color: positionPalette[positionBuckets.size % positionPalette.length],
+                    key: `pos_${positionBuckets.size}`,
+                    skillFreq: new Map()
+                });
+            }
+
+            const bucket = positionBuckets.get(positionName);
+            bucket.count += 1;
+
+            const parsedSkills = safeParseArray(row.skills);
+            const uniqueSkillsForApplicant = new Set(
+                parsedSkills.map(s => String(s || '').trim()).filter(Boolean)
+            );
+
+            uniqueSkillsForApplicant.forEach(skill => {
+                bucket.skillFreq.set(skill, (bucket.skillFreq.get(skill) || 0) + 1);
+
+                const lowerSkill = skill.toLowerCase();
+                if (!skillApplicantSets.has(lowerSkill)) {
+                    skillApplicantSets.set(lowerSkill, {
+                        name: skill,
+                        applicantKeys: new Set()
+                    });
+                }
+                skillApplicantSets.get(lowerSkill).applicantKeys.add(`${idx}_${row.job_title || ''}`);
+            });
+        });
+
+        const totalPositionApps = Array.from(positionBuckets.values())
+            .reduce((sum, item) => sum + item.count, 0);
+
+        const jobPositionData = Array.from(positionBuckets.values())
+            .map(bucket => {
+                const topSkills = Array.from(bucket.skillFreq.entries())
+                    .sort((a, b) => b[1] - a[1])
+                    .slice(0, 3)
+                    .map(([skillName]) => skillName);
+
+                return {
+                    name: bucket.name,
+                    count: bucket.count,
+                    value: totalPositionApps > 0 ? Math.round((bucket.count / totalPositionApps) * 100) : 0,
+                    color: bucket.color,
+                    key: bucket.key,
+                    topSkills
+                };
+            })
+            .sort((a, b) => b.count - a.count);
+
+        const skillPalette = ['#2C7FFF', '#10B981', '#03045E', '#8B5CF6', '#EC4899', '#F59E0B'];
+        const topSkillsData = Array.from(skillApplicantSets.values())
+            .map((entry, idx) => ({
+                name: entry.name,
+                count: entry.applicantKeys.size,
+                color: skillPalette[idx % skillPalette.length]
+            }))
+            .sort((a, b) => b.count - a.count)
+            .slice(0, 6);
+
         res.status(200).json({
             activeJobs: activeJobs[0].count || 0,
             pendingApps: appStats[0].pending_count || 0,
@@ -1560,7 +1638,9 @@ app.get('/api/employer/:id/dashboard-stats', async (req, res) => {
             recentActivity: recentActivity,
             chartData: chartData,
             disabilityData: disabilityData,
-            totalDisabilitiesCount: totalMatchedCategories
+            totalDisabilitiesCount: totalMatchedCategories,
+            jobPositionData: jobPositionData,
+            topSkillsData: topSkillsData
         });
 
     } catch (error) {
