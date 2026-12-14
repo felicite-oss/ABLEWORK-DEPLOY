@@ -39,8 +39,9 @@ export default function EmployerPostJob({ profile, refreshData, setActiveTab }) 
   const [workingHours, setWorkingHours] = useState('');
   const [workSchedule, setWorkSchedule] = useState('');
   const [scheduleDays, setScheduleDays] = useState([]);
-  const [startTime, setStartTime] = useState('');
-  const [endTime, setEndTime] = useState('');
+  // CHANGED: Initialized to '00:00' instead of empty string
+  const [startTime, setStartTime] = useState('00:00');
+  const [endTime, setEndTime] = useState('00:00');
 
   // Synchronize the widget selections into the single `workSchedule` string for the backend
   useEffect(() => {
@@ -290,8 +291,9 @@ const accommodationSuggestions = [
         setWorkingHours('');
         setWorkSchedule('');
         setScheduleDays([]);
-        setStartTime('');
-        setEndTime('');
+        // CHANGED: Reset back to '00:00'
+        setStartTime('00:00');
+        setEndTime('00:00');
         setSelectedSkills([]);
         setCurrentSkill('');
         setSelectedAccommodations([]);
