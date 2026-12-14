@@ -234,6 +234,7 @@ export default function SuperadminDashboard() {
 
           {/* Summary KPI Strip - Redesigned to match EmployerOverview */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+            
             {/* Total Admins */}
             <div className={`text-left relative overflow-hidden p-2 sm:p-6 rounded-xl sm:rounded-2xl border shadow-sm flex flex-col lg:flex-row items-center justify-between group transition-all duration-300 ${isDark ? 'bg-black border-white/20' : 'bg-[#2C7FFF]/10 border-[#03045E]/10'}`}>
               <div className="absolute top-0 right-0 w-16 sm:w-32 h-16 sm:h-32 rounded-bl-full pointer-events-none group-hover:scale-110 transition-transform bg-[#2C7FFF]/10"></div>
@@ -248,10 +249,12 @@ export default function SuperadminDashboard() {
                     <span className="w-1 h-1 sm:w-2 sm:h-2 rounded-full bg-[#2C7FFF]"></span>
                     <p className={`text-[7px] sm:text-xs font-bold tracking-wider ${isDark ? 'text-gray-300' : 'text-[#03045E]'} uppercase leading-tight truncate`}>Total Admins</p>
                   </div>
-                  <p className={`text-base sm:text-4xl font-black ${isDark ? 'text-white' : 'text-[#03045E]'} tracking-tight`}>{adminsList.length}</p>
-                  <span className={`text-[10px] font-bold px-2 py-0.5 rounded-md mt-1 inline-block border ${isDark ? 'bg-[#064e3b] text-[#6ee7b7] border-[#047857]' : 'bg-[#d1fae5] text-[#065f46] border-[#10b981]'}`}>
-                    {activeAdminsCount} Active
-                  </span>
+                  <div className="flex items-center justify-center lg:justify-start gap-2">
+                    <p className={`text-base sm:text-4xl font-black ${isDark ? 'text-white' : 'text-[#03045E]'} tracking-tight`}>{adminsList.length}</p>
+                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded-md border ${isDark ? 'bg-emerald-900/40 text-emerald-300 border-emerald-700' : 'bg-emerald-100 text-emerald-800 border-emerald-300'}`}>
+                      {activeAdminsCount} Active
+                    </span>
+                  </div>
                 </div>
               </div>
             </div>
@@ -318,6 +321,7 @@ export default function SuperadminDashboard() {
                 </div>
               </div>
             </div>
+
           </div>
 
           {/* Create Admin Account */}
